@@ -285,7 +285,7 @@ html.lightbox-all :where(.slidev-layout, .slidev-page) img:not(.slide-footer-log
   background: rgba(10, 10, 16, 0.86);
   backdrop-filter: blur(6px);
   cursor: zoom-out;
-  animation: fade-in 0.2s ease both;
+  animation: fade-in 0.2s var(--motion-ease) both;
 }
 
 .lightbox-img {

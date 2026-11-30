@@ -108,8 +108,8 @@ const box = (b: Block) => ({
   border-radius: 14px;
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus-color, var(--one-dark-yellow)) 20%, transparent);
   pointer-events: none;
-  transition: left var(--motion-base, 0.4s) var(--motion-ease, ease), top var(--motion-base, 0.4s) var(--motion-ease, ease),
-    width var(--motion-base, 0.4s) var(--motion-ease, ease), height var(--motion-base, 0.4s) var(--motion-ease, ease);
+  transition: left var(--motion-base, 0.4s) var(--motion-ease-move), top var(--motion-base, 0.4s) var(--motion-ease-move),
+    width var(--motion-base, 0.4s) var(--motion-ease-move), height var(--motion-base, 0.4s) var(--motion-ease-move);
 }
 
 .bd-caption {

@@ -412,7 +412,7 @@ img.asset-missing { display: none; }
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
-  transition: left var(--parallax-duration, 0.8s) var(--motion-ease, ease);
+  transition: left var(--parallax-duration, 0.8s) var(--motion-ease-move);
   pointer-events: none;
 }
 

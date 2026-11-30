@@ -92,7 +92,7 @@ const zoomStyle = computed(() => (props.mode === 'zoom' && spot.value ? tourZoom
   margin: 0;
   border-radius: 0;
   transform-origin: 0 0;
-  transition: transform var(--motion-slow, 1.2s) var(--motion-ease, ease);
+  transition: transform var(--motion-slow, 1.2s) var(--motion-ease-move);
 }
 
 .tour-mask {
@@ -100,7 +100,7 @@ const zoomStyle = computed(() => (props.mode === 'zoom' && spot.value ? tourZoom
   border-radius: 6px;
   outline: 2px solid var(--tour-color, var(--one-dark-yellow));
   box-shadow: 0 0 0 200vmax rgba(0, 0, 0, var(--tour-dim, 0.6));
-  transition: all var(--motion-base, 0.4s) var(--motion-ease, ease);
+  transition: all var(--motion-base, 0.4s) var(--motion-ease-move);
   pointer-events: none;
 }
 
