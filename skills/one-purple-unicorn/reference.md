@@ -278,6 +278,7 @@ A bar or line chart, drawn in SVG (no chart library): one or several series over
 | `data` (required) | Array |  | Numbers (one series), or [{ name, values, color }] |
 | `labels` | Array | `[]` |  |
 | `max` | Number |  | The top of the axis; by default a round number above the largest value |
+| `smooth` | Boolean | `true` | Lines: a smooth curve through the points (monotone: no overshoot); false: straight segments |
 | `title` | String | `""` |  |
 | `type` | String | `"bar"` | bar (default) \| line |
 | `unit` | String | `""` |  |

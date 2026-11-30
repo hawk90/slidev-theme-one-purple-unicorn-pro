@@ -500,6 +500,11 @@
           "type": "Number",
           "description": "The top of the axis; by default a round number above the largest value"
         },
+        "smooth": {
+          "type": "Boolean",
+          "default": true,
+          "description": "Lines: a smooth curve through the points (monotone: no overshoot); false: straight segments"
+        },
         "title": {
           "type": "String",
           "default": ""

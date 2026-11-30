@@ -1050,7 +1050,7 @@ The slow part was the copy, not the kernel: two days of tuning for 3%.
 
 </div>
 
-`<Chart type data labels unit max title>`: bars or lines in SVG, no library, in the theme's colors; they grow in on arrival.
+`<Chart type data labels unit max title smooth>`: bars or lines in SVG, no library, in the theme's colors; they grow in on arrival. Lines are smooth curves that never overshoot a value (`:smooth="false"` for straight segments).
 
 ---
 

@@ -42,3 +42,77 @@ export function shortNumber(n: number): string {
 
 /** The theme's series colors, in order (CSS variables, so they follow light mode and themeConfig) */
 export const SERIES_COLORS = ['var(--primary-400)', 'var(--one-dark-cyan)', 'var(--one-dark-yellow)', 'var(--one-dark-green)', 'var(--one-dark-red)', 'var(--secondary-400)']
+
+type Point = [number, number]
+const r2 = (n: number) => Math.round(n * 100) / 100
+
+/**
+ * An SVG path through the points (x increasing): straight segments, or with
+ * `smooth` a monotone cubic (Fritsch–Carlson): it never overshoots a value,
+ * so a peak stays the peak and a flat run stays flat.
+ */
+export function linePath(pts: Point[], smooth = true): string {
+  if (!pts.length) return ''
+  const [x0, y0] = pts[0]
+  if (!smooth || pts.length < 3)
+    return `M${r2(x0)},${r2(y0)}${pts.slice(1).map(([x, y]) => `L${r2(x)},${r2(y)}`).join('')}`
+  const n = pts.length
+  const d = pts.slice(1).map(([x, y], k) => (y - pts[k][1]) / (x - pts[k][0]))
+  const m = pts.map((_, k) => (k === 0 ? d[0] : k === n - 1 ? d[n - 2] : d[k - 1] * d[k] <= 0 ? 0 : (d[k - 1] + d[k]) / 2))
+  for (let k = 0; k < n - 1; k++) {
+    if (d[k] === 0) { m[k] = 0; m[k + 1] = 0; continue }
+    const a = m[k] / d[k]
+    const b = m[k + 1] / d[k]
+    const s = a * a + b * b
+    if (s > 9) {
+      const t = 3 / Math.sqrt(s)
+      m[k] = t * a * d[k]
+      m[k + 1] = t * b * d[k]
+    }
+  }
+  let path = `M${r2(x0)},${r2(y0)}`
+  for (let k = 0; k < n - 1; k++) {
+    const [xa, ya] = pts[k]
+    const [xb, yb] = pts[k + 1]
+    const h = (xb - xa) / 3
+    path += `C${r2(xa + h)},${r2(ya + m[k] * h)} ${r2(xb - h)},${r2(yb - m[k + 1] * h)} ${r2(xb)},${r2(yb)}`
+  }
+  return path
+}
+
+/** How far along the line (0..1) each point is, by the straight distance */
+export function pointFractions(pts: Point[]): number[] {
+  const acc = [0]
+  for (let k = 1; k < pts.length; k++) acc.push(acc[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]))
+  const total = acc[acc.length - 1]
+  return acc.map(a => (total ? a / total : 0))
+}
+
+const KEYWORDS: Record<string, [number, number, number, number]> = {
+  'linear': [0, 0, 1, 1],
+  'ease': [0.25, 0.1, 0.25, 1],
+  'ease-in': [0.42, 0, 1, 1],
+  'ease-out': [0, 0, 0.58, 1],
+  'ease-in-out': [0.42, 0, 0.58, 1],
+}
+
+/**
+ * When (0..1 of the duration) a transition with this timing function (a
+ * computed `transition-timing-function`) reaches `progress`: so something
+ * can appear as a drawn line reaches it. Unknown functions count as linear.
+ */
+export function timeAtProgress(timing: string, progress: number): number {
+  const p = Math.max(0, Math.min(1, progress))
+  const c = /cubic-bezier\(([^)]+)\)/.exec(timing)?.[1].split(',').map(Number)
+  const [x1, y1, x2, y2] = c?.length === 4 && c.every(Number.isFinite) ? c : KEYWORDS[timing.trim()] ?? KEYWORDS.linear
+  const bez = (a: number, b: number, s: number) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3
+  // the first curve parameter where the progress reaches p (bisection)
+  let lo = 0
+  let hi = 1
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2
+    if (bez(y1, y2, mid) < p) lo = mid
+    else hi = mid
+  }
+  return p === 0 ? 0 : bez(x1, x2, hi)
+}

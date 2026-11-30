@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { niceScale, radarPoints, shortNumber, toSeries } from '../utils/chart.ts'
+import { linePath, niceScale, pointFractions, radarPoints, shortNumber, timeAtProgress, toSeries } from '../utils/chart.ts'
 
 describe('chart helpers', () => {
   it('niceScale', () => {
@@ -20,5 +20,34 @@ describe('chart helpers', () => {
   })
   it('shortNumber', () => {
     assert.deepEqual([12, 1200, 2500000, 3e9, 0.125].map(shortNumber), ['12', '1.2k', '2.5M', '3G', '0.13'])
+  })
+})
+
+describe('line helpers', () => {
+  it('linePath: straight, or a monotone curve through every point', () => {
+    assert.equal(linePath([[0, 0], [10, 5], [20, 0]], false), 'M0,0L10,5L20,0')
+    assert.equal(linePath([[0, 0], [10, 5]]), 'M0,0L10,5')
+    assert.equal(linePath([]), '')
+    const p = linePath([[0, 10], [10, 0], [20, 0], [30, 10]])
+    assert.match(p, /^M0,10C/)
+    // the flat run stays flat: both control points of the middle segment at y = 0
+    assert.match(p, /C13\.33,0 16\.67,0 20,0/)
+  })
+  it('linePath: no overshoot past a peak', () => {
+    const p = linePath([[0, 50], [10, 0], [20, 50], [30, 48]])
+    const ys = [...p.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(m => Number(m[2]))
+    assert.ok(Math.min(...ys) >= 0 && Math.max(...ys) <= 50, p)
+  })
+  it('pointFractions', () => {
+    assert.deepEqual(pointFractions([[0, 0], [3, 4], [6, 8]]), [0, 0.5, 1])
+    assert.deepEqual(pointFractions([[1, 1]]), [0])
+  })
+  it('timeAtProgress', () => {
+    assert.ok(Math.abs(timeAtProgress('linear', 0.3) - 0.3) < 1e-6)
+    assert.ok(Math.abs(timeAtProgress('bogus', 0.3) - 0.3) < 1e-6)
+    // an ease-out gets there early
+    assert.ok(timeAtProgress('cubic-bezier(0.22, 1, 0.36, 1)', 0.5) < 0.2)
+    assert.equal(timeAtProgress('ease', 0), 0)
+    assert.ok(Math.abs(timeAtProgress('ease', 1) - 1) < 1e-6)
   })
 })

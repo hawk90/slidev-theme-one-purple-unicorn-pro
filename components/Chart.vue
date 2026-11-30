@@ -35,8 +35,17 @@
       <!-- lines -->
       <template v-else>
         <g v-for="(s, si) in series" :key="si" :style="{ '--_c': color(s, si) }">
-          <polyline class="chart-line" :points="s.values.map((v, i) => `${cx(i)},${y(v)}`).join(' ')" pathLength="1" />
-          <circle v-for="(v, i) in s.values" :key="i" class="chart-dot" :cx="cx(i)" :cy="y(v)" r="3.5">
+          <path class="chart-line" :d="linePath(points[si], smooth)" pathLength="1" />
+          <!-- each dot comes in as the line reaches it -->
+          <circle
+            v-for="(v, i) in s.values"
+            :key="i"
+            class="chart-dot"
+            :cx="cx(i)"
+            :cy="y(v)"
+            r="3.5"
+            :style="{ transitionDelay: dotDelay(si, i) }"
+          >
             <title>{{ s.name ? `${s.name}: ` : '' }}{{ labels[i] }} {{ v }}{{ unitSuffix }}</title>
           </circle>
         </g>
@@ -51,7 +60,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { colorValue } from '../utils/colors'
-import { niceScale, SERIES_COLORS, shortNumber, toSeries } from '../utils/chart'
+import { linePath, niceScale, pointFractions, SERIES_COLORS, shortNumber, timeAtProgress, toSeries } from '../utils/chart'
 import { onSlideArrival } from '../utils/slide-motion'
 
 const props = defineProps({
@@ -64,6 +73,8 @@ const props = defineProps({
   unit: { type: String, default: '' },
   /** The top of the axis; by default a round number above the largest value */
   max: { type: Number, default: undefined },
+  /** Lines: a smooth curve through the points (monotone: no overshoot); false: straight segments */
+  smooth: { type: Boolean, default: true },
 })
 
 const W = 600
@@ -84,9 +95,25 @@ const y = (v: number) => PAD_T + (1 - Math.max(0, Math.min(1, v / scale.value.to
 const color = (s: { color?: string }, i: number) => (s.color ? colorValue(s.color) : undefined) ?? SERIES_COLORS[i % SERIES_COLORS.length]
 const unitSuffix = computed(() => (props.unit ? ` ${props.unit}` : ''))
 
+const points = computed(() => series.value.map(s => s.values.map((v, i): [number, number] => [cx(i), y(v)])))
+const fractions = computed(() => points.value.map(pointFractions))
+
 const root = ref<HTMLElement>()
 const growing = ref(false)
-onSlideArrival(root, () => { growing.value = true }, () => requestAnimationFrame(() => { growing.value = false }))
+// The line's own duration and curve, read when it plays (theme variables)
+const lineTiming = ref({ fn: 'linear', ms: 0 })
+// (the last one as the line is all but drawn: an ease-out's tail is long)
+const dotDelay = (si: number, i: number) => `${Math.round(lineTiming.value.ms * timeAtProgress(lineTiming.value.fn, Math.min(0.97, fractions.value[si]?.[i] ?? 0)))}ms`
+onSlideArrival(root, () => {
+  // read before .chart-growing turns the transitions off
+  const line = growing.value ? null : root.value?.querySelector('.chart-line')
+  if (line) {
+    const cs = getComputedStyle(line)
+    // computed durations are in seconds
+    lineTiming.value = { fn: cs.transitionTimingFunction, ms: (Number.parseFloat(cs.transitionDuration) || 0) * 1000 }
+  }
+  growing.value = true
+}, () => requestAnimationFrame(() => { growing.value = false }))
 </script>
 
 <style scoped>
@@ -134,7 +161,15 @@ onSlideArrival(root, () => { growing.value = true }, () => requestAnimationFrame
 }
 .chart-growing .chart-line { stroke-dashoffset: 1; transition: none; }
 
-.chart-dot { fill: var(--_c); stroke: var(--slide-bg, var(--dark-bg)); stroke-width: 1.5; }
+.chart-dot {
+  fill: var(--_c);
+  stroke: var(--slide-bg, var(--dark-bg));
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.2s var(--motion-ease, ease), scale var(--motion-base, 0.4s) var(--motion-ease, ease);
+}
+.chart-growing .chart-dot { opacity: 0; scale: 0; transition: none; }
 
 .chart-legend {
   display: flex;
