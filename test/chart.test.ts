@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { linePath, niceScale, pointFractions, radarPoints, shortNumber, timeAtProgress, toSeries } from '../utils/chart.ts'
+import { easingOf, linePath, niceScale, pointFractions, radarPoints, shortNumber, timeAtProgress, toSeries } from '../utils/chart.ts'
 
 describe('chart helpers', () => {
   it('niceScale', () => {
@@ -49,5 +49,13 @@ describe('line helpers', () => {
     assert.ok(timeAtProgress('cubic-bezier(0.22, 1, 0.36, 1)', 0.5) < 0.2)
     assert.equal(timeAtProgress('ease', 0), 0)
     assert.ok(Math.abs(timeAtProgress('ease', 1) - 1) < 1e-6)
+  })
+  it('easingOf: the inverse of timeAtProgress', () => {
+    const f = easingOf('cubic-bezier(0.22, 1, 0.36, 1)')
+    assert.equal(f(0), 0)
+    assert.equal(f(1), 1)
+    for (const p of [0.2, 0.5, 0.9]) assert.ok(Math.abs(f(timeAtProgress('cubic-bezier(0.22, 1, 0.36, 1)', p)) - p) < 1e-4)
+    assert.ok(Math.abs(easingOf('linear')(0.3) - 0.3) < 1e-6)
+    assert.ok(Math.abs(easingOf(' ease-out ')(0.5) - easingOf('cubic-bezier(0, 0, 0.58, 1)')(0.5)) < 1e-9)
   })
 })

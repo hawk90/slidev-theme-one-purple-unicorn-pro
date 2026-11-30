@@ -103,16 +103,37 @@ const KEYWORDS: Record<string, [number, number, number, number]> = {
  */
 export function timeAtProgress(timing: string, progress: number): number {
   const p = Math.max(0, Math.min(1, progress))
+  const [x1, y1, x2, y2] = bezierOf(timing)
+  return p === 0 ? 0 : bez(x1, x2, solve(y1, y2, p))
+}
+
+/**
+ * The timing function (a CSS `cubic-bezier()` or keyword) as a JS easing,
+ * time (0..1) → progress: for ECharts, so it moves on the theme's curve.
+ */
+export function easingOf(timing: string): (t: number) => number {
+  const [x1, y1, x2, y2] = bezierOf(timing)
+  return (t) => {
+    const k = Math.max(0, Math.min(1, t))
+    return k === 0 || k === 1 ? k : bez(y1, y2, solve(x1, x2, k))
+  }
+}
+
+function bezierOf(timing: string): [number, number, number, number] {
   const c = /cubic-bezier\(([^)]+)\)/.exec(timing)?.[1].split(',').map(Number)
-  const [x1, y1, x2, y2] = c?.length === 4 && c.every(Number.isFinite) ? c : KEYWORDS[timing.trim()] ?? KEYWORDS.linear
-  const bez = (a: number, b: number, s: number) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3
-  // the first curve parameter where the progress reaches p (bisection)
+  return c?.length === 4 && c.every(Number.isFinite) ? c as [number, number, number, number] : KEYWORDS[timing.trim()] ?? KEYWORDS.linear
+}
+
+const bez = (a: number, b: number, s: number) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3
+
+/** The first curve parameter where the coordinate (control points a, b) reaches v (bisection) */
+function solve(a: number, b: number, v: number): number {
   let lo = 0
   let hi = 1
   for (let i = 0; i < 40; i++) {
     const mid = (lo + hi) / 2
-    if (bez(y1, y2, mid) < p) lo = mid
+    if (bez(a, b, mid) < v) lo = mid
     else hi = mid
   }
-  return p === 0 ? 0 : bez(x1, x2, hi)
+  return hi
 }

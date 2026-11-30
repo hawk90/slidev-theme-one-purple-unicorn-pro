@@ -12,7 +12,7 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { SERIES_COLORS } from '../utils/chart'
+import { easingOf, SERIES_COLORS } from '../utils/chart'
 import { durationMs } from '../utils/number'
 import { isPrintMode } from '../utils/print-mode'
 import { onSlideArrival } from '../utils/slide-motion'
@@ -40,9 +40,9 @@ function palette(el: HTMLElement) {
     line: cs.getPropertyValue('--border-default').trim() || 'rgba(171,178,191,0.2)',
     font: cs.fontFamily,
     // the theme's timing, so it moves with the <Chart>s and <Radar>s beside it
-    // (ECharts' quinticOut is close to the default --motion-ease)
     slow: durationMs(cs.getPropertyValue('--motion-slow'), 1200),
     base: durationMs(cs.getPropertyValue('--motion-base'), 400),
+    ease: easingOf(cs.getPropertyValue('--motion-ease') || 'ease'),
   }
 }
 
@@ -82,9 +82,18 @@ async function draw(replay = false) {
   // series labels (a pie's) in the theme's text, without an outline: ECharts 6
   // draws them #333 with a white text border, which the global textStyle
   // doesn't reach; labels inside a shape keep ECharts' own contrast
+  // The theme's timing, on each series: a series has its own defaults (a pie
+  // ~1s), which the top-level settings don't reach. The option's own top-level
+  // values, then a series' own, still win.
+  const timing = {
+    animationDuration: option.animationDuration ?? p.slow,
+    animationEasing: option.animationEasing ?? p.ease,
+    animationDurationUpdate: option.animationDurationUpdate ?? p.base,
+    animationEasingUpdate: option.animationEasingUpdate ?? p.ease,
+  }
   const plain = (s: any) => {
     const inside = /inside|center/i.test(String(s?.label?.position ?? ''))
-    return { ...s, label: { ...(inside ? {} : { color: p.text }), textBorderWidth: 0, textBorderColor: 'transparent', textShadowBlur: 0, ...s?.label } }
+    return { ...timing, ...s, label: { ...(inside ? {} : { color: p.text }), textBorderWidth: 0, textBorderColor: 'transparent', textShadowBlur: 0, ...s?.label } }
   }
   if (option.series) option.series = Array.isArray(option.series) ? option.series.map(plain) : plain(option.series)
   chart.setOption({
@@ -92,10 +101,7 @@ async function draw(replay = false) {
     textStyle: { color: p.text, fontFamily: p.font, textBorderWidth: 0 },
     legend: { textStyle: { color: p.text } },
     animation: !still(),
-    animationDuration: p.slow,
-    animationEasing: 'quinticOut',
-    animationDurationUpdate: p.base,
-    animationEasingUpdate: 'quinticOut',
+    ...timing,
     ...option,
   }, { notMerge: replay })
 }
