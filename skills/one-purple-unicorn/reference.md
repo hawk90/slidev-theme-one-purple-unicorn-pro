@@ -633,7 +633,7 @@ url (empty: this deck), slide (true: this slide, or a number), size (preset or a
 
 ### `<Radar>`
 
-A radar (spider) chart in SVG: one polygon per series over the axes
+A radar (spider) chart in SVG: one polygon per series over the axes; the series grow out from the centre once the slide has arrived (exports show it drawn)
 
 | Prop | Type | Default | |
 |---|---|---|---|

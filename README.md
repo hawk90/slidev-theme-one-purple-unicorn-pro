@@ -199,7 +199,7 @@ Code uses Slidev's own syntax; the theme styles it:
 | `<Lesson>` | `title`, `kicker` (`Lesson learned`); its slot is the story |
 | `<ProsCons>` | `pros`, `cons` (lists), `prosTitle`, `consTitle` |
 | `<Chart>` | `type` (`bar` / `line`), `data` (numbers, or `[{ name, values, color }]`), `labels`, `unit`, `max`, `title`, `smooth` (lines: a monotone curve, default; `false` for straight segments): SVG, no library, in the theme's colors; grows in on arrival, a line's dots coming in as it reaches them |
-| `<Radar>` | `axes`, `data` (as `Chart`), `max`, `title` (`--radar-height`) |
+| `<Radar>` | `axes`, `data` (as `Chart`), `max`, `title` (`--radar-height`): grows out from the centre on arrival |
 | `<EChart>` | `option` (an Apache ECharts option), `height` (18rem): the theme's palette, text and grid colors; SVG renderer, no animation in exports. ECharts is an optional peer dependency: `npm i -D echarts` in a deck that uses it |
 | `<GoogleForm>` | `url` (the form's link), `embed` (the form beside the code), `results` (a published Google Sheet chart's address, shown instead), `link` (the text under the code), `prompt`, `qrSize`: a quiz or poll the room answers on their phones; exports show the code and the link instead of the frames (`--gform-height`) |
 | `<ImageTour>` | `src`, `alt`, `spots` (`[{ x, y, w, h, label }]` in fractions of the image), `mode` (`callout`: numbered pins with notes / `mask`: the rest dims / `zoom`: the image zooms onto the spot), `width`: one spot per click (counts in the slide's clicks; `--tour-color`, `--tour-dim`) |

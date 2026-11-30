@@ -1,6 +1,8 @@
 <template>
-  <!-- A radar (spider) chart in SVG: one polygon per series over the axes -->
-  <figure class="radar">
+  <!-- A radar (spider) chart in SVG: one polygon per series over the axes;
+       the series grow out from the centre once the slide has arrived
+       (exports show it drawn) -->
+  <figure ref="root" class="radar" :class="{ 'radar-growing': growing }">
     <svg viewBox="-150 -130 300 260" class="radar-svg" role="img" :aria-label="title || 'Radar chart'">
       <g class="radar-grid">
         <polygon v-for="k in rings" :key="k" :points="attr(axes.map(() => (k / rings) * top))" />
@@ -15,7 +17,7 @@
         :text-anchor="Math.abs(label(i)[0]) < 5 ? 'middle' : label(i)[0] > 0 ? 'start' : 'end'"
         dy="0.32em"
       >{{ a }}</text>
-      <g v-for="(s, si) in series" :key="si" :style="{ '--_c': color(s, si) }">
+      <g v-for="(s, si) in series" :key="si" class="radar-series" :style="{ '--_c': color(s, si), transitionDelay: `${si * 120}ms` }">
         <polygon class="radar-area" :points="attr(s.values)" />
         <circle v-for="(p, i) in pts(s.values)" :key="i" :cx="p[0]" :cy="p[1]" r="3" class="radar-dot" />
       </g>
@@ -27,9 +29,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { colorValue } from '../utils/colors'
 import { radarPoints, SERIES_COLORS, toSeries } from '../utils/chart'
+import { onSlideArrival } from '../utils/slide-motion'
 
 const props = defineProps({
   axes: { type: Array as () => string[], required: true },
@@ -48,6 +51,11 @@ const pts = (values: number[]) => radarPoints(values, top.value, R)
 const attr = (values: number[]) => pts(values).map(p => p.join(',')).join(' ')
 const label = (i: number) => radarPoints(props.axes.map((_, j) => (j === i ? top.value : 0)), top.value, R + 14)[i]
 const color = (s: { color?: string }, i: number) => (s.color ? colorValue(s.color) : undefined) ?? SERIES_COLORS[i % SERIES_COLORS.length]
+
+// Like <Chart>: the series grow out from the centre once the slide has arrived
+const root = ref<HTMLElement>()
+const growing = ref(false)
+onSlideArrival(root, () => { growing.value = true }, () => requestAnimationFrame(() => { growing.value = false }))
 </script>
 
 <style scoped>
@@ -58,6 +66,9 @@ const color = (s: { color?: string }, i: number) => (s.color ? colorValue(s.colo
 .radar-axis { fill: var(--text-secondary); font-size: 10px; }
 .radar-area { fill: color-mix(in srgb, var(--_c) 22%, transparent); stroke: var(--_c); stroke-width: 2; stroke-linejoin: round; }
 .radar-dot { fill: var(--_c); }
+/* scaled about the centre, the SVG origin (0, 0) */
+.radar-series { transition: scale var(--motion-slow, 1.2s) var(--motion-ease, ease); }
+.radar-growing .radar-series { scale: 0; transition: none; }
 
 .chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1rem; font-size: 0.75rem; color: var(--text-secondary); }
 .chart-key::before { content: ''; display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.35rem; border-radius: 2px; background: var(--_c); vertical-align: -0.05rem; }
