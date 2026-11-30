@@ -262,6 +262,8 @@
   /* Something going from one place to another: slide transitions, a frame
      or a zoom moving between spots, code morphs (an ease-in-out) */
   --motion-ease-move: cubic-bezier(0.4, 0, 0.2, 1);
+  /* A pop: a small overshoot past the final size */
+  --motion-ease-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
   --motion-distance: 0.75rem;
 }
 
@@ -415,12 +417,19 @@
    ============================================ */
 /* --pop-scale (0.9 start size), --anim-duration (0.35s), --anim-delay */
 .anim-pop {
-  animation: scale-pop var(--anim-duration, 0.35s) cubic-bezier(0.34, 1.56, 0.64, 1) var(--anim-delay, 0s) both;
+  /* one movement: it is fully there early (the first 40%), then the size
+     settles with a small overshoot */
+  animation:
+    pop-fade calc(var(--anim-duration, 0.35s) * 0.4) var(--motion-ease) var(--anim-delay, 0s) both,
+    scale-pop var(--anim-duration, 0.35s) var(--motion-ease-pop) var(--anim-delay, 0s) both;
 }
 
+@keyframes pop-fade {
+  from { opacity: 0; }
+}
 @keyframes scale-pop {
-  from { opacity: 0; transform: scale(var(--pop-scale, 0.9)); }
-  to   { opacity: 1; transform: scale(1); }
+  from { transform: scale(var(--pop-scale, 0.9)); }
+  to   { transform: scale(1); }
 }
 
 /* ============================================
@@ -556,10 +565,11 @@
   transition:
     opacity var(--motion-base) var(--motion-ease),
     translate var(--motion-base) var(--motion-ease),
-    scale var(--motion-base) cubic-bezier(0.34, 1.56, 0.64, 1),
+    scale var(--motion-base) var(--motion-ease-pop),
     filter var(--motion-base) var(--motion-ease);
 }
-/* grows in with a little overshoot */
+/* grows in with a little overshoot, there before the size settles */
+.slidev-vclick-target.slidev-vclick-anim-pop { transition-duration: calc(var(--motion-base) * 0.4), var(--motion-base), var(--motion-base), var(--motion-base); }
 .slidev-vclick-hidden.slidev-vclick-anim-pop { scale: var(--pop-scale, 0.85); }
 /* comes up the theme's entrance distance */
 .slidev-vclick-hidden.slidev-vclick-anim-rise { translate: 0 var(--motion-distance); }
