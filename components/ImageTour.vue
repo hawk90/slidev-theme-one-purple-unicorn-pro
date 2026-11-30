@@ -8,7 +8,9 @@
     <div class="tour-stage">
       <img :src="resolveAssetUrl(src)" :alt="alt" class="tour-img" :style="zoomStyle">
       <!-- mask: a frame around the spot with a huge shadow dims the rest -->
-      <div v-if="mode === 'mask' && spot" class="tour-mask" :style="box(spot)" />
+      <div v-if="mode === 'mask'" class="tour-spotlight-layer">
+        <div v-if="spot" class="tour-spotlight" :style="box(spot)" />
+      </div>
       <template v-if="mode === 'callout'">
         <div
           v-for="(s, i) in shownSpots"
@@ -65,10 +67,12 @@ const index = computed(() => (clicks && info ? Math.min(props.spots.length - 1, 
 const spot = computed(() => (index.value >= 0 ? props.spots[index.value] : null))
 const shownSpots = computed(() => props.spots.slice(0, index.value + 1))
 
+// The mask's place (moved by translate, in the layer's container units:
+// smooth to the subpixel) and size
 const box = (s: Spot) => {
   const w = s.w ?? 0.2
   const h = s.h ?? 0.2
-  return { left: `${(s.x - w / 2) * 100}%`, top: `${(s.y - h / 2) * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }
+  return { '--_x': (s.x - w / 2) * 100, '--_y': (s.y - h / 2) * 100, 'width': `${w * 100}%`, 'height': `${h * 100}%` }
 }
 const zoomStyle = computed(() => (props.mode === 'zoom' && spot.value ? tourZoom(spot.value) : undefined))
 </script>
@@ -95,12 +99,23 @@ const zoomStyle = computed(() => (props.mode === 'zoom' && spot.value ? tourZoom
   transition: transform var(--motion-slow, 1.2s) var(--motion-ease-move);
 }
 
-.tour-mask {
+.tour-spotlight {
   position: absolute;
   border-radius: 6px;
   outline: 2px solid var(--tour-color, var(--one-dark-yellow));
   box-shadow: 0 0 0 200vmax rgba(0, 0, 0, var(--tour-dim, 0.6));
-  transition: all var(--motion-base, 0.4s) var(--motion-ease-move);
+  left: 0;
+  top: 0;
+  translate: calc(var(--_x) * 1cqw) calc(var(--_y) * 1cqh);
+  transition: translate var(--motion-base, 0.4s) var(--motion-ease-move),
+    width var(--motion-base, 0.4s) var(--motion-ease-move), height var(--motion-base, 0.4s) var(--motion-ease-move);
+  pointer-events: none;
+}
+
+.tour-spotlight-layer {
+  position: absolute;
+  inset: 0;
+  container-type: size;
   pointer-events: none;
 }
 

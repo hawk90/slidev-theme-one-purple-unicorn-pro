@@ -13,7 +13,9 @@
       <span class="bd-label" v-html="richText(b.label ?? b.id)" />
       <span v-if="b.sub" class="bd-sub" v-html="richText(b.sub)" />
     </div>
-    <div v-if="focused" class="bd-frame" :style="box(focused)" />
+    <div class="bd-frame-layer">
+      <div v-if="focused" class="bd-frame" :style="frameBox(focused)" />
+    </div>
     <div v-if="caption" class="bd-caption" v-html="richText(caption)" />
   </div>
 </template>
@@ -69,6 +71,9 @@ const box = (b: Block) => ({
   left: `${b.x}%`, top: `${b.y}%`, width: `${b.w}%`, height: `${b.h}%`,
   ...(b.color ? { '--_bd': colorValue(b.color) } : {}),
 })
+// The frame moves by translate (in the layer's container units), smooth to
+// the subpixel; only its size is laid out again
+const frameBox = (b: Block) => ({ '--_x': b.x, '--_y': b.y, 'width': `${b.w}%`, 'height': `${b.h}%` })
 </script>
 
 <style scoped>
@@ -101,15 +106,26 @@ const box = (b: Block) => ({
 /* The frame glides from block to block */
 .bd-frame {
   position: absolute;
-  margin: -6px;
+  /* the padding and the border outside the block: the same 6px gap all round */
+  margin: -8px;
   padding: 6px;
   box-sizing: content-box;
   border: 2px solid var(--focus-color, var(--one-dark-yellow));
   border-radius: 14px;
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus-color, var(--one-dark-yellow)) 20%, transparent);
   pointer-events: none;
-  transition: left var(--motion-base, 0.4s) var(--motion-ease-move), top var(--motion-base, 0.4s) var(--motion-ease-move),
+  left: 0;
+  top: 0;
+  translate: calc(var(--_x) * 1cqw) calc(var(--_y) * 1cqh);
+  transition: translate var(--motion-base, 0.4s) var(--motion-ease-move),
     width var(--motion-base, 0.4s) var(--motion-ease-move), height var(--motion-base, 0.4s) var(--motion-ease-move);
+}
+
+.bd-frame-layer {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
 }
 
 .bd-caption {
