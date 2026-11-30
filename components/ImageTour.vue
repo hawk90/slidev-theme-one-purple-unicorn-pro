@@ -24,7 +24,12 @@
         </div>
       </template>
     </div>
-    <figcaption v-if="mode !== 'callout' && spot?.label" class="tour-caption" v-html="richText(spot.label)" />
+    <!-- the caption crossfades as the mask or zoom moves (the old one out quickly) -->
+    <figcaption v-if="mode !== 'callout' && spots.some(s => s.label)" class="tour-caption">
+      <Transition name="tour-cap">
+        <span v-if="spot?.label" :key="index" v-html="richText(spot.label)" />
+      </Transition>
+    </figcaption>
   </figure>
 </template>
 
@@ -161,9 +166,16 @@ const zoomStyle = computed(() => (props.mode === 'zoom' && spot.value ? tourZoom
 .tour-pin-current .tour-note { opacity: 1; }
 
 .tour-caption {
+  display: grid;
+  min-height: 1lh; /* a line kept before the first spot: nothing below jumps */
   margin-top: 0.4rem;
   text-align: center;
   font-size: 0.85rem;
   color: var(--text-secondary);
 }
+.tour-caption > * { grid-area: 1 / 1; }
+.tour-cap-enter-active { transition: opacity calc(var(--motion-base, 0.4s) * 0.75) var(--motion-ease) calc(var(--motion-base, 0.4s) * 0.25); }
+.tour-cap-leave-active { transition: opacity calc(var(--motion-base, 0.4s) * 0.25) var(--motion-ease); }
+.tour-cap-enter-from,
+.tour-cap-leave-to { opacity: 0; }
 </style>

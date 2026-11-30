@@ -16,7 +16,12 @@
     <div class="bd-frame-layer">
       <div v-if="focused" class="bd-frame" :style="frameBox(focused)" />
     </div>
-    <div v-if="caption" class="bd-caption" v-html="richText(caption)" />
+    <!-- the caption crossfades as the frame moves (the old one out quickly) -->
+    <div class="bd-caption">
+      <Transition name="bd-cap">
+        <span v-if="caption" :key="caption" v-html="richText(caption)" />
+      </Transition>
+    </div>
   </div>
 </template>
 
@@ -133,8 +138,14 @@ const frameBox = (b: Block) => ({ '--_x': b.x, '--_y': b.y, 'width': `${b.w}%`, 
   top: calc(100% + 0.5rem);
   left: 0;
   right: 0;
+  display: grid;
   text-align: center;
   font-size: 0.85rem;
   color: var(--text-secondary);
 }
+.bd-caption > * { grid-area: 1 / 1; }
+.bd-cap-enter-active { transition: opacity calc(var(--motion-base, 0.4s) * 0.75) var(--motion-ease) calc(var(--motion-base, 0.4s) * 0.25); }
+.bd-cap-leave-active { transition: opacity calc(var(--motion-base, 0.4s) * 0.25) var(--motion-ease); }
+.bd-cap-enter-from,
+.bd-cap-leave-to { opacity: 0; }
 </style>
