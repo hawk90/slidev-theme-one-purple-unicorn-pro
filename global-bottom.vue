@@ -13,9 +13,9 @@
     <div class="progress-fill" :style="{ scale: `${progress / 100} 1` }" />
     <div
       v-if="paceMark"
+      ref="paceEl"
       class="progress-pace"
       :class="`pace-${paceMark.state}`"
-      :style="{ left: paceMark.percent + '%' }"
     />
   </div>
 
@@ -356,6 +356,20 @@ const paceMark = computed(() => {
   if (!elapsed) return null
   return pace(elapsed, paceDuration, progress.value)
 })
+// The marker glides: one linear animation across the bar over the whole
+// duration, set to the time used and paused with the timer, so it never
+// waits for the 1s tick (which only updates its color). Redone when the
+// timer starts, pauses, resumes or resets.
+const paceEl = ref<HTMLElement>()
+let paceAnim: Animation | undefined
+watch(() => [paceEl.value, sharedState.timer?.status, sharedState.timer?.startedAt, sharedState.timer?.pausedAt], () => {
+  paceAnim?.cancel()
+  paceAnim = undefined
+  if (!paceEl.value || !paceDuration) return
+  paceAnim = paceEl.value.animate([{ translate: '0 0' }, { translate: '100cqw 0' }], { duration: paceDuration * 1000, easing: 'linear', fill: 'forwards' })
+  paceAnim.currentTime = timerElapsed(sharedState.timer, Date.now())
+  if (sharedState.timer?.status === 'paused') paceAnim.pause()
+}, { flush: 'post' })
 </script>
 
 <style>
@@ -512,6 +526,7 @@ img.asset-missing { display: none; }
   background: var(--progress-track, var(--_progress-track-default, rgba(255, 255, 255, 0.06)));
   z-index: 100;
   pointer-events: none;
+  container-type: inline-size; /* the pace marker moves in its width (cqw) */
 }
 
 .progress-fill {
@@ -529,13 +544,14 @@ img.asset-missing { display: none; }
 .progress-pace {
   position: absolute;
   bottom: 0;
+  left: 0;
   width: 3px;
   height: calc(var(--progress-height, 3px) + 6px);
   margin-left: -1.5px;
   border-radius: 2px 2px 0 0;
   background: var(--_pace-color);
   box-shadow: 0 0 6px var(--_pace-color);
-  transition: left 1s linear, background var(--transition-base);
+  transition: background var(--transition-base);
 }
 
 .pace-on { --_pace-color: var(--pace-on-color, var(--one-dark-green)); }
