@@ -15,9 +15,13 @@
       <g class="chart-labels">
         <text v-for="(l, i) in labels" :key="l + i" :x="cx(i)" :y="H - 6" text-anchor="middle">{{ l }}</text>
       </g>
-      <!-- bars: the series side by side in each slot -->
+      <!-- bars: the series side by side in each slot. They rise out of the
+           axis (cut off below it), so their corners stay round as they grow -->
       <template v-if="type === 'bar'">
-        <g v-for="(s, si) in series" :key="si" :style="{ '--_c': color(s, si) }">
+        <clipPath :id="clipId">
+          <rect x="0" y="0" :width="W" :height="y(0)" />
+        </clipPath>
+        <g v-for="(s, si) in series" :key="si" :clip-path="`url(#${clipId})`" :style="{ '--_c': color(s, si) }">
           <rect
             v-for="(v, i) in s.values"
             :key="i"
@@ -26,7 +30,7 @@
             :y="y(v)"
             :width="Math.max(1, barW - 2)"
             :height="Math.max(0, y(0) - y(v))"
-            :style="{ transitionDelay: `${i * 60}ms` }"
+            :style="{ transitionDelay: barDelay(i) }"
           >
             <title>{{ s.name ? `${s.name}: ` : '' }}{{ labels[i] }} {{ v }}{{ unitSuffix }}</title>
           </rect>
@@ -58,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { colorValue } from '../utils/colors'
 import { linePath, niceScale, pointFractions, SERIES_COLORS, shortNumber, timeAtProgress, toSeries } from '../utils/chart'
 import { onSlideArrival } from '../utils/slide-motion'
@@ -95,6 +99,10 @@ const y = (v: number) => PAD_T + (1 - Math.max(0, Math.min(1, v / scale.value.to
 const color = (s: { color?: string }, i: number) => (s.color ? colorValue(s.color) : undefined) ?? SERIES_COLORS[i % SERIES_COLORS.length]
 const unitSuffix = computed(() => (props.unit ? ` ${props.unit}` : ''))
 
+const clipId = `chart-clip-${useId()}`
+// Bars start one after another, 60ms apart, all within the first 30% of the
+// growth however many there are
+const barDelay = (i: number) => `min(${i * 60}ms, calc(var(--motion-slow, 1.2s) * ${(0.3 * i / Math.max(1, count.value - 1)).toFixed(3)}))`
 const points = computed(() => series.value.map(s => s.values.map((v, i): [number, number] => [cx(i), y(v)])))
 const fractions = computed(() => points.value.map(pointFractions))
 
@@ -145,10 +153,9 @@ onSlideArrival(root, () => {
   fill: var(--_c);
   rx: 3px;
   transform-box: fill-box;
-  transform-origin: bottom;
-  transition: scale var(--motion-slow, 1.2s) var(--motion-ease, ease);
+  transition: translate var(--motion-slow, 1.2s) var(--motion-ease, ease);
 }
-.chart-growing .chart-bar { scale: 1 0; transition: none; }
+.chart-growing .chart-bar { translate: 0 100%; transition: none; }
 
 .chart-line {
   fill: none;
