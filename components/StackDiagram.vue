@@ -59,7 +59,7 @@ const activeIndex = computed(() => {
   background: color-mix(in srgb, var(--_c) calc(12% + var(--_depth) * 22%), var(--bg-secondary));
   border-left: 4px solid var(--_c);
   color: var(--text-primary);
-  transition: opacity var(--motion-base, 0.4s), background var(--motion-base, 0.4s);
+  transition: opacity var(--motion-base, 0.4s) var(--motion-ease), background var(--motion-base, 0.4s) var(--motion-ease);
 }
 
 .sd-active { background: var(--_c); color: #fff; }

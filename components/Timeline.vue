@@ -135,14 +135,15 @@ const entrance = computed(() => props.animate && !stepInfo)
   background: var(--tl-dot-color, var(--text-muted));
   flex-shrink: 0;
   margin-top: 0.3rem;
-  transition: all var(--transition-base);
+  /* in step with its item (.tl-steps .tl-item) */
+  transition: background var(--motion-base, 0.4s) var(--motion-ease), box-shadow var(--motion-base, 0.4s) var(--motion-ease),
+    scale var(--motion-base, 0.4s) var(--motion-ease);
 }
 
 .tl-active .tl-dot {
   background: var(--tl-active-color, var(--primary-400));
   box-shadow: var(--dot-glow) var(--tl-active-color, var(--primary-400));
-  width: 10px;
-  height: 10px;
+  scale: 1.25;
 }
 
 .tl-line {

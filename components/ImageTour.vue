@@ -139,7 +139,7 @@ const zoomStyle = computed(() => (props.mode === 'zoom' && spot.value ? tourZoom
   font-size: 0.75rem;
   line-height: 1.35;
   opacity: 0;
-  transition: opacity var(--motion-base, 0.4s);
+  transition: opacity var(--motion-base, 0.4s) var(--motion-ease);
 }
 
 .tour-note-left { left: auto; right: calc(100% + 0.5rem); }

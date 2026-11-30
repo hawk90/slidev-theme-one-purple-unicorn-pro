@@ -87,10 +87,12 @@
   --cover-h1-gradient: linear-gradient(135deg, #8b5cf6, #ec4899, #6366f1, #60a5fa);
   --cover-h2-gradient: linear-gradient(135deg, #a78bfa, #60a5fa);
 
-  /* Transitions */
-  --transition-fast: 150ms ease;
-  --transition-base: 250ms ease;
-  --transition-slow: 300ms ease;
+  /* Transitions: quick feedback (hover, color changes). Their curve is
+     --motion-ease (animations.css), so one easing runs through the theme;
+     one-shot motion uses --motion-base / --motion-slow */
+  --transition-fast: 150ms var(--motion-ease);
+  --transition-base: 250ms var(--motion-ease);
+  --transition-slow: 300ms var(--motion-ease);
 
   /* Corner radius of cards, tables, code blocks and boxes (--card-radius,
      --table-radius, --story-radius and the code radius default to it) */
