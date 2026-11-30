@@ -1105,6 +1105,18 @@ layout: center
 
 ---
 
+# Image Walkthrough: Mask
+
+<ImageTour mode="mask" width="46%" src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200" alt="A circuit board" :spots="[
+  { x: 0.55, y: 0.42, w: 0.22, h: 0.26, label: 'The controller' },
+  { x: 0.66, y: 0.78, w: 0.3, h: 0.2, label: 'The memory chips beside it' },
+  { x: 0.12, y: 0.55, w: 0.16, h: 0.3, label: 'Capacitors on the supply' },
+]" />
+
+`mode="mask"`: the rest of the image dims, and the frame glides from spot to spot (`w`, `h`: its size, 0.2 by default; `--tour-dim`, `--tour-color`).
+
+---
+
 # Compare and Pan
 
 <div class="grid grid-cols-2 gap-6 items-start">
