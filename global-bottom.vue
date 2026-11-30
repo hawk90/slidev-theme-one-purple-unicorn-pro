@@ -10,7 +10,7 @@
 
   <!-- Progress Bar: always or content-only based on frontmatter -->
   <div v-if="showBar && !ide" class="progress-bar slide-chrome">
-    <div class="progress-fill" :style="{ width: progress + '%' }" />
+    <div class="progress-fill" :style="{ scale: `${progress / 100} 1` }" />
     <div
       v-if="paceMark"
       class="progress-pace"
@@ -518,7 +518,9 @@ img.asset-missing { display: none; }
   height: 100%;
   background: var(--progress-color, var(--gradient-primary));
   border-radius: 0 2px 2px 0;
-  transition: width var(--transition-slow);
+  /* full width, scaled to the progress: no layout on each slide */
+  transform-origin: left;
+  transition: scale var(--transition-slow);
   box-shadow: var(--progress-glow, 0 0 8px color-mix(in srgb, var(--_root-primary-400, #c678dd) 40%, transparent));
 }
 

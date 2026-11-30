@@ -50,7 +50,7 @@ const color = computed(() => {
   return colorValue(props.color) ?? props.color
 })
 const filling = ref(false)
-const style = computed(() => ({ '--_meter': color.value, '--_meter-ratio': filling.value ? 0 : ratio.value }))
+const style = computed(() => ({ '--_meter': color.value, '--_meter-ratio': ratio.value }))
 
 const root = ref<HTMLElement>()
 if (props.animate) {
@@ -95,7 +95,10 @@ if (props.animate) {
   border-radius: inherit;
   background: linear-gradient(90deg, color-mix(in srgb, var(--_meter) 70%, transparent), var(--_meter));
   box-shadow: 0 0 8px color-mix(in srgb, var(--_meter) 45%, transparent);
-  transition: width var(--motion-slow, 1.2s) var(--motion-ease, ease);
+  /* filling: it slides in from the left of the track at its full length, so
+     its rounded end and gradient keep their shape (no layout per frame);
+     a changed value still eases to its new width */
+  transition: translate var(--motion-slow, 1.2s) var(--motion-ease, ease), width var(--motion-base, 0.4s) var(--motion-ease, ease);
 }
-.meter-filling .meter-fill { transition: none; }
+.meter-filling .meter-fill { translate: -100% 0; transition: none; }
 </style>
