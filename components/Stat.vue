@@ -5,7 +5,14 @@
     :class="[plain ? 'stat-plain' : 'card', `stat-${size}`]"
     :style="{ '--stat-color': colorValue(color) }"
   >
-    <div class="stat-value num" :aria-label="String(value)">{{ shown }}</div>
+    <div class="stat-value num" :aria-label="String(value)">
+      <!-- While counting, the figure as written holds the width, unseen, and
+           the count fills it from the end: nothing moves as digits are added -->
+      <span class="stat-figure">
+        <span>{{ shown }}</span>
+        <span v-if="current !== null" class="stat-reserve" aria-hidden="true">{{ value }}</span>
+      </span>
+    </div>
     <div v-if="label" class="stat-label">{{ label }}</div>
     <div v-if="delta" class="stat-delta" :class="`stat-${trend.tone}`">
       <span aria-hidden="true">{{ trend.arrow }}</span> {{ delta }}
@@ -104,6 +111,13 @@ onUnmounted(() => cancelAnimationFrame(frame))
   color: var(--stat-color, var(--primary-400));
   white-space: nowrap;
 }
+
+.stat-figure {
+  display: inline-grid;
+  text-align: end;
+}
+.stat-figure > * { grid-area: 1 / 1; }
+.stat-reserve { visibility: hidden; }
 
 .stat-label {
   font-size: 0.8rem;
