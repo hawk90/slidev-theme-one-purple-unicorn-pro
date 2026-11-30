@@ -6,8 +6,9 @@
     :style="{ '--stat-color': colorValue(color) }"
   >
     <div class="stat-value num" :aria-label="String(value)">
-      <!-- While counting, the figure as written holds the width, unseen, and
-           the count fills it from the end: nothing moves as digits are added -->
+      <!-- While counting, the figure as written holds the width, unseen, so
+           nothing around it moves as digits are added; the count keeps the
+           stat's own alignment (left: in line with the label) -->
       <span class="stat-figure">
         <span>{{ shown }}</span>
         <span v-if="current !== null" class="stat-reserve" aria-hidden="true">{{ value }}</span>
@@ -114,7 +115,7 @@ onUnmounted(() => cancelAnimationFrame(frame))
 
 .stat-figure {
   display: inline-grid;
-  text-align: end;
+  text-align: inherit;
 }
 .stat-figure > * { grid-area: 1 / 1; }
 .stat-reserve { visibility: hidden; }
