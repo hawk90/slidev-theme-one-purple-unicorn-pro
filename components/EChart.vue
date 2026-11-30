@@ -41,19 +41,33 @@ function palette(el: HTMLElement) {
   }
 }
 
-async function draw() {
-  if (!root.value) return
-  let echarts: any
-  try {
-    echarts = await import('echarts')
+let echarts: any = null
+async function load() {
+  if (!echarts && !missing.value) {
+    try {
+      echarts = await import('echarts')
+    }
+    catch {
+      missing.value = true
+    }
   }
-  catch {
-    missing.value = true
-    return
-  }
+  return echarts
+}
+
+/** Exports and reduced motion: drawn at once, never animated */
+const still = () => isPrintMode() || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * One chart per mount. `replay` clears it first so the entrance plays from
+ * nothing (a slide arrival); otherwise a changed option animates from what
+ * is drawn.
+ */
+async function draw(replay = false) {
+  if (!root.value || !(await load()) || !root.value) return
   const p = palette(root.value)
-  chart?.dispose()
-  chart = echarts.init(root.value, null, { renderer: 'svg' })
+  if (!chart) chart = echarts.init(root.value, null, { renderer: 'svg' })
+  else chart.resize()
+  if (replay) chart.clear()
   // axes get the theme's lines and labels only where the option has them
   // (a pie has none)
   const axis = { axisLine: { lineStyle: { color: p.line } }, splitLine: { lineStyle: { color: p.line } }, axisLabel: { color: p.text } }
@@ -72,15 +86,16 @@ async function draw() {
     color: p.color,
     textStyle: { color: p.text, fontFamily: p.font, textBorderWidth: 0 },
     legend: { textStyle: { color: p.text } },
-    animation: !isPrintMode(),
+    animation: !still(),
     ...option,
-  })
+  }, { notMerge: replay })
 }
 
-onMounted(draw)
-// again on each visit, so the animation plays where it is seen
-onSlideArrival(root, () => {}, () => draw())
-watch(() => props.option, draw, { deep: true })
+// Animated: empty while the slide comes in, drawn once it has arrived, again
+// on each visit (the entrance is seen). Still: drawn on mount.
+onMounted(() => { if (still()) draw() })
+onSlideArrival(root, () => chart?.clear(), () => draw(true))
+watch(() => props.option, () => draw(), { deep: true })
 onBeforeUnmount(() => chart?.dispose())
 </script>
 
