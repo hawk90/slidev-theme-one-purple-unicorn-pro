@@ -13,6 +13,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { SERIES_COLORS } from '../utils/chart'
+import { durationMs } from '../utils/number'
 import { isPrintMode } from '../utils/print-mode'
 import { onSlideArrival } from '../utils/slide-motion'
 
@@ -38,6 +39,10 @@ function palette(el: HTMLElement) {
     text: cs.getPropertyValue('--text-secondary').trim() || '#a9b1d6',
     line: cs.getPropertyValue('--border-default').trim() || 'rgba(171,178,191,0.2)',
     font: cs.fontFamily,
+    // the theme's timing, so it moves with the <Chart>s and <Radar>s beside it
+    // (ECharts' quinticOut is close to the default --motion-ease)
+    slow: durationMs(cs.getPropertyValue('--motion-slow'), 1200),
+    base: durationMs(cs.getPropertyValue('--motion-base'), 400),
   }
 }
 
@@ -87,6 +92,10 @@ async function draw(replay = false) {
     textStyle: { color: p.text, fontFamily: p.font, textBorderWidth: 0 },
     legend: { textStyle: { color: p.text } },
     animation: !still(),
+    animationDuration: p.slow,
+    animationEasing: 'quinticOut',
+    animationDurationUpdate: p.base,
+    animationEasingUpdate: 'quinticOut',
     ...option,
   }, { notMerge: replay })
 }
