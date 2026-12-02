@@ -1,5 +1,46 @@
 # Changelog
 
+## 4.6.0
+
+Motion polish: one easing system, charts that animate on arrival, and moves by transform.
+
+### Features
+
+- **Smooth `<Chart>` lines** (#189): a monotone cubic (no overshoot; `smooth: false` for
+  straight segments), and each dot comes in when the line reaches it.
+- **`<Radar>` entrance** (#193): the series grow out from the centre, one after another,
+  once the slide has arrived; still in exports and with reduced motion.
+- **Captions crossfade with the move** (#199): `<BlockDiagram>` and `<ImageTour>`
+  captions switch in step with the frame, mask or zoom instead of at once.
+
+### Fixed
+
+- **Easing** (#195, #197): `--motion-ease` is an ease-out (was `ease`, which starts
+  slow); new `--motion-ease-move` (in-out) for things that move between places. The
+  `--transition-*` durations take the theme's curve, one curve per element, and the
+  `<Timeline>` dot runs in step with its item.
+- **`<EChart>`** (#188, #201): drawn once per mount and empty until the slide arrives
+  (the finished chart no longer flashes first); duration from `--motion-slow` /
+  `--motion-base` on every series and the curve from `--motion-ease`, the option's own
+  settings still winning.
+- **`<Chart>` bars** (#190) rise with their rounded corners intact; the stagger starts all
+  bars within the first 30% of the growth.
+- **`<Stat count>`** (#191) holds the final width while counting and keeps the stat's
+  alignment.
+- **Moves by transform** (#192, #194): `<Meter animate>`, the progress bar, the link
+  underline, the `<BlockDiagram>` frame and the `<ImageTour>` mask no longer lay out
+  every frame. The mask-mode tour figure no longer gets the mask's styles (the mask
+  element is now `.tour-spotlight`); the BlockDiagram frame's gap is even on all sides.
+- **`pop`** (#196): opacity completes before the (smaller) overshoot settles
+  (`--motion-ease-pop`).
+- **Pace marker** (#198) glides across the bar instead of stepping each second.
+- **Code window dots in PDFs** (#202): drawn as a circle with two shadow copies instead
+  of gradients, which Chromium printed as a low-resolution bitmap (jagged dots).
+
+### Docs
+
+- **An `<ImageTour>` mask demo** in the example deck (#200).
+
 ## 4.5.1
 
 ### Fixed
