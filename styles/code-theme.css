@@ -250,13 +250,16 @@
   content: '';
   display: var(--code-title-dots, block);
   flex: none;
-  width: 2.5rem;
+  /* One real circle and two shadow copies, not gradients: Chromium prints
+     a gradient as a low-resolution bitmap, so the dots came out jagged in
+     a PDF; a border-radius circle stays vector. Centers at 0.3/1.25/2.2rem,
+     3rem across with the margin, as before. */
+  width: 0.6rem;
   height: 0.6rem;
-  margin-right: 0.5rem;
-  background:
-    radial-gradient(circle at 0.3rem 50%, var(--macos-close) 0.28rem, transparent 0.3rem),
-    radial-gradient(circle at 1.25rem 50%, var(--macos-minimize) 0.28rem, transparent 0.3rem),
-    radial-gradient(circle at 2.2rem 50%, var(--macos-maximize) 0.28rem, transparent 0.3rem);
+  margin-right: 2.4rem;
+  border-radius: 50%;
+  background: var(--macos-close);
+  box-shadow: 0.95rem 0 var(--macos-minimize), 1.9rem 0 var(--macos-maximize);
 }
 /* The code inside the window: no frame of its own (Slidev's radius is !important) */
 :where(.slidev-layout, .slidev-page) :is(.slidev-code-wrapper:has(> .slidev-code-block-title), .slidev-code-group) pre.slidev-code {
