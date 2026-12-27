@@ -32,6 +32,8 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
 - **`<PanZoom>`** zooms by how far the wheel turned: a trackpad no longer jumps, a sideways scroll
   does nothing.
 - **`<Benchmark>`**: values under 1 keep three digits (0.0012 showed as 0), and changed results glide.
+- **A hidden first slide** (`hide: true`): the next one's own `wip`, `footer`, `glossary`,
+  `playground`… count again; it was taken for the headmatter.
 - **`<ClickTabs>`** (#210): one underline glides to the active tab.
 - **`<BlockDiagram>`** (#211): the focus frame fades in and out.
 - **Click order** (#272): `<ImageTour>`, `<BlockDiagram>`, `<ClickTabs>`, `<Transcript>` and
@@ -50,6 +52,8 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
   `.githooks/pre-commit`; also the theme's own rules (no literal colors or times in components).
 - **Shared code**: one `useClickSteps` (#272) and one tween helper (#273) instead of a copy in each
   component.
+- **`global-bottom.vue`** split by responsibility (696 → 369 lines): the progress bar, ribbon and
+  layout guide are components; fit, pace, parallax and the deck features have a file each.
 - **Node 26** for development, stated once per tool and held together by a test (#286).
 - **`npm run regress`**: exports slide by slide (long decks came out half painted), and a dev
   server is only used when it is the one that was started.

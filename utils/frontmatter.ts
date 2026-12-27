@@ -5,9 +5,19 @@ import type { SlideInfo, SlidevConfig } from '@slidev/types'
 
 export type Info = Record<string, unknown>
 
-/** Whether a slide (route meta.slide) is the deck's first, whose frontmatter is
- *  the headmatter: index is its place in the whole deck, hidden slides included */
-export const isHeadmatterSlide = (slide?: Pick<SlideInfo, 'index'>) => slide?.index === 0
+// (sourceIndex: its place in its own file; Slidev sends it but does not type it)
+type SlideMeta = Pick<SlideInfo, 'index'> & Partial<Pick<SlideInfo, 'frontmatter'>> & { sourceIndex?: number }
+
+/** Whether a slide (route meta.slide) carries the headmatter as its frontmatter:
+ *  the deck's first, unless that one is hidden. `index` counts the shown slides
+ *  only, so the next one has 0 too: that one has no `theme:` and comes later in
+ *  its file (a first slide with `src:` may as well, but keeps the `theme:`) */
+export const isHeadmatterSlide = (slide?: SlideMeta) =>
+  slide?.index === 0 && (!slide.sourceIndex || slide.frontmatter?.theme !== undefined)
+
+/** What a slide itself sets: nothing on the first, whose frontmatter is the deck's */
+export const ownFrontmatter = (slide?: SlideMeta): Info =>
+  isHeadmatterSlide(slide) ? {} : slide?.frontmatter ?? {}
 
 /** The headmatter, from Slidev's `configs` (it keeps the headmatter even when
  *  the first slide is hidden). `configs` carries Slidev's defaults too: a deck

@@ -35,6 +35,7 @@ let mounted = 0
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted } from 'vue'
 import { useNav } from '@slidev/client'
+import { ownFrontmatter } from '../../utils/frontmatter'
 import { ideFileName, tabWindow } from '../../utils/ide'
 import type { IdeOptions } from '../../utils/ide'
 import { autoStageIndex, autoStages } from '../../utils/stages'
@@ -48,7 +49,7 @@ const { currentPage, total, slides, go } = useNav()
 const sections = computed(() => autoStages(slides.value.map(s => ({
   no: s.no,
   title: s.meta?.slide?.title,
-  frontmatter: s.no === 1 ? {} : (s.meta?.slide?.frontmatter ?? {}),
+  frontmatter: ownFrontmatter(s.meta?.slide),
 }))))
 
 const section = computed(() => {
@@ -58,7 +59,7 @@ const section = computed(() => {
 
 const tabs = computed(() => tabWindow(currentPage.value, total.value, 6, sections.value.starts).map((no) => {
   const s = slides.value[no - 1]?.meta?.slide
-  return { no, name: ideFileName(s?.title, no, no === 1 ? undefined : s?.frontmatter?.file) }
+  return { no, name: ideFileName(s?.title, no, ownFrontmatter(s).file) }
 }))
 
 function open(event: MouseEvent, no: number) {

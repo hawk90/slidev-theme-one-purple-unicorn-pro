@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import { ownFrontmatter } from '../utils/frontmatter.ts'
 import { coverInfo, footerParts, headmatterOf, isHeadmatterSlide, isOff, isOn, people } from '../utils/talk-info.ts'
 
 describe('flags', () => {
@@ -7,10 +8,14 @@ describe('flags', () => {
     assert.deepEqual([true, 'true', false, 'false', undefined, '', 1].map(isOn), [true, true, false, false, false, false, false])
     assert.deepEqual([true, 'true', false, 'false', undefined, '', 0].map(isOff), [false, false, true, true, false, false, false])
   })
-  it('isHeadmatterSlide: index 0 only', () => {
+  it('isHeadmatterSlide: the first slide, not the one after a hidden first', () => {
     assert.equal(isHeadmatterSlide({ index: 0 }), true)
     assert.equal(isHeadmatterSlide({ index: 1 }), false)
     assert.equal(isHeadmatterSlide(undefined), false)
+    assert.equal(isHeadmatterSlide({ index: 0, sourceIndex: 1, frontmatter: { wip: false } }), false)
+    assert.equal(isHeadmatterSlide({ index: 0, sourceIndex: 1, frontmatter: { theme: '../' } }), true) // src: ./part.md#2
+    assert.deepEqual(ownFrontmatter({ index: 0, frontmatter: { wip: true } }), {})
+    assert.deepEqual(ownFrontmatter({ index: 3, frontmatter: { wip: true } }), { wip: true })
   })
   it("headmatterOf drops Slidev's default title", () => {
     assert.equal(headmatterOf({ title: 'Slidev', event: 'X' }).title, undefined)
