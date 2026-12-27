@@ -21,6 +21,16 @@
    moved up by half its height), and moves the rest down */
 .print-slide-container:has(> .slidev-page) { contain: size; }
 
+/* …and none after the last one, or the PDF ends in an empty page */
+.print-mode #print-content > .print-slide-container:last-child { break-after: auto; }
+
+/* Twoslash popups are fixed, and print repeats what is fixed on every page */
+.print-mode #twoslash-container,
+.print-mode #twoslash-container .v-popper__popper {
+  position: absolute !important; /* over an inline style */
+}
+.print-mode #twoslash-container { inset: 0 auto auto 0; }
+
 /* Links print as "text (url)" (utils/print-links.ts marks them) */
 .print-mode .print-url {
   font-size: 0.8em;

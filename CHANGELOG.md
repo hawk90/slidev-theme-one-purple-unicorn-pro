@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- **PDF in one piece**: a Twoslash popup shows on its own slide only, not on every page after it, and the PDF
+  no longer ends in an empty page.
+
 ## 4.7.0
 
 Accuracy and smoothness, and linting so that mistakes are caught before a commit.
