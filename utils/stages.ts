@@ -1,6 +1,7 @@
 // Stage indicator frontmatter (components/StageProgress.vue), parsed in one place
 
 import { isOff } from './frontmatter.ts'
+import { SECTION_LAYOUTS } from './layouts.ts'
 import { plainTitle } from './plain-title.ts'
 
 type Frontmatter = Record<string, unknown>
@@ -47,7 +48,7 @@ export function stageOf(fm: Frontmatter): number {
 }
 
 // Automatic stages (`stages: auto`): one stage per section, from the slides
-// themselves. A section starts at a `layout: section` slide (its title names
+// themselves. A section starts at a `layout: section` or `chapter` slide (its title names
 // it) or at a slide with `chapter: "Name"`, or slidev-addon-chapters'
 // `chapter: { id, title }`; `chapter: false` leaves a section slide out.
 
@@ -61,6 +62,10 @@ export function chapterName(ch: unknown): string | undefined {
   return typeof t === 'string' && t.trim() !== '' ? t.trim() : undefined
 }
 
+/** Slidev's slides as autoStages takes them */
+export const sectionSlides = (slides: { no: number, meta?: { slide?: { title?: string, frontmatter?: Frontmatter } } }[]): SectionSlide[] =>
+  slides.map(s => ({ no: s.no, title: s.meta?.slide?.title, frontmatter: s.meta?.slide?.frontmatter ?? {} }))
+
 export function autoStages(slides: SectionSlide[]): AutoStages {
   const stages: string[] = []
   const starts: number[] = []
@@ -68,7 +73,7 @@ export function autoStages(slides: SectionSlide[]): AutoStages {
     const ch = s.frontmatter.chapter
     if (isOff(ch)) continue
     const named = chapterName(ch)
-    if (!named && s.frontmatter.layout !== 'section') continue
+    if (!named && !SECTION_LAYOUTS.includes(String(s.frontmatter.layout))) continue
     stages.push(named ?? (plainTitle(s.frontmatter.title ?? s.title) || `Section ${stages.length + 1}`))
     starts.push(s.no)
   }

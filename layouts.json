@@ -28,6 +28,15 @@
         }
       }
     },
+    "chapter": {
+      "description": "Between two chapters: the number, the title (`# `), and where in the talk this is. The chapters are the deck's sections: every `layout: chapter` and `layout: section` slide, and slides with `chapter: \"Name\"`",
+      "props": {
+        "number": {
+          "type": "Number | String",
+          "description": "Another number than its place among the chapters"
+        }
+      }
+    },
     "cover": {
       "description": "Title slides",
       "props": {

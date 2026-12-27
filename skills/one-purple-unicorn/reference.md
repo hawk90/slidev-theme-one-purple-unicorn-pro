@@ -24,6 +24,14 @@ Centered content
 | `contentMaxWidth` | String | `"64rem"` |  |
 | `padding` | String | `"4rem"` |  |
 
+### `chapter`
+
+Between two chapters: the number, the title (`# `), and where in the talk this is. The chapters are the deck's sections: every `layout: chapter` and `layout: section` slide, and slides with `chapter: "Name"`
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `number` | Number \| String |  | Another number than its place among the chapters |
+
 ### `cover`
 
 Title slides

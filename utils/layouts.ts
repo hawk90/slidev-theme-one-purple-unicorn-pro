@@ -8,8 +8,11 @@ export const CHROME_CLASS = 'slide-chrome'
 // Not the `slide-title` class: section has that but keeps the stage indicator
 export const TITLE_LAYOUTS = ['cover', 'intro', 'end']
 
+// Layouts that open a section of the talk (utils/stages.ts, structure.ts)
+export const SECTION_LAYOUTS = ['section', 'chapter']
+
 // Page number and "content" progress bar also hide on section dividers
-export const NO_PAGE_NUMBER_LAYOUTS = [...TITLE_LAYOUTS, 'section']
+export const NO_PAGE_NUMBER_LAYOUTS = [...TITLE_LAYOUTS, ...SECTION_LAYOUTS]
 
 // Layouts whose image or embedded page reaches the slide's bottom edge: the
 // footer line hides there unless the slide asks for it with its own `footer:`

@@ -1,7 +1,7 @@
 // The deck's structure, stamped into its slides at parse time (setup/
 // preparser.ts, with `structure: true` in the headmatter):
 // - sections start where automatic stages do (utils/stages.ts): a `layout:
-//   section` slide, or `chapter:` (a name, or `{ title }`); every slide after
+//   section` or `chapter` slide, or `chapter:` (a name, or `{ title }`); every slide after
 //   one gets `sectionTitle` and `sectionNo` in its frontmatter, for layouts,
 //   footers and `{{ $frontmatter.sectionTitle }}` in the text (not `section`:
 //   slidev-addon-timing-bar reads that one);
@@ -12,6 +12,7 @@
 
 import { FENCED } from './fences.ts' // .ts: node --test loads this file directly
 import { isOff } from './frontmatter.ts'
+import { SECTION_LAYOUTS } from './layouts.ts'
 import { chapterName } from './stages.ts'
 import { plainTitle } from './plain-title.ts'
 
@@ -25,7 +26,7 @@ export const newStructure = (): Structure => ({ slides: 0, section: '', sectionN
 const h1 = (content: string) => /^#\s+(.+?)\s*$/m.exec(content.replace(FENCED, ''))?.[1]
 
 const startsSection = (fm: Fm) =>
-  !isOff(fm.chapter) && (!!chapterName(fm.chapter) || fm.layout === 'section')
+  !isOff(fm.chapter) && (!!chapterName(fm.chapter) || SECTION_LAYOUTS.includes(fm.layout))
 
 function enterSection(state: Structure, content: string, fm: Fm) {
   state.sectionNo++

@@ -3611,6 +3611,16 @@ image: /demo-loop.jpg
 `image:` a picture inside the letters
 
 ---
+layout: chapter
+chapter: false
+number: 9
+---
+
+# 챕터 사이 A Chapter Slide
+
+`layout: chapter`: the number, the title and where we are, from the deck's own sections
+
+---
 layout: section
 ---
 

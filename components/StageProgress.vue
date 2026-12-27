@@ -34,7 +34,7 @@ import { configs, useNav } from '@slidev/client'
 import { TITLE_LAYOUTS } from '../utils/layouts'
 import { useContainerClass } from '../utils/container-class'
 import { headmatterOf, isOff } from '../utils/frontmatter'
-import { autoStageIndex, autoStages, isAutoStages, stageLabelMode, stageOf, stagePosition, stagesOf, stageTarget } from '../utils/stages'
+import { autoStageIndex, autoStages, isAutoStages, sectionSlides, stageLabelMode, stageOf, stagePosition, stagesOf, stageTarget } from '../utils/stages'
 import { releaseMouseFocus } from '../utils/pointer'
 
 const { currentLayout, currentFrontmatter, currentPage, go, slides } = useNav()
@@ -53,7 +53,7 @@ const auto = computed(() => {
   return isAutoStages(own) || isAutoStages(headmatter.stages)
 })
 const sections = computed(() => auto.value
-  ? autoStages(slides.value.map(s => ({ no: s.no, title: s.meta?.slide?.title, frontmatter: s.meta?.slide?.frontmatter ?? {} })))
+  ? autoStages(sectionSlides(slides.value))
   : { stages: [], starts: [] })
 
 const stages = computed(() => auto.value ? sections.value.stages : stagesOf(frontmatter.value))

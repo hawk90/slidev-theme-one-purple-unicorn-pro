@@ -10,6 +10,7 @@
 //                                              (false: none; true: the deck's)
 
 import { isOff, isOn } from './frontmatter.ts'
+import { SECTION_LAYOUTS, TITLE_LAYOUTS } from './layouts.ts'
 
 export interface Ribbon {
   label: string
@@ -20,7 +21,7 @@ export interface Ribbon {
   companyScale: number
 }
 
-const OPENERS = ['cover', 'intro', 'section', 'end']
+const OPENERS = [...TITLE_LAYOUTS, ...SECTION_LAYOUTS]
 
 /** How much to shrink a line that holds `fits` characters at full size; past
  *  `min` it stays readable and the band cuts it with "…" */

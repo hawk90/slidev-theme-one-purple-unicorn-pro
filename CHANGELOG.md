@@ -21,6 +21,7 @@
 - **`<Handwriting>`** (#267): a word or a short note written stroke by stroke, Hangul in its stroke order.
 - **`layout: bento`** (#222): cells of different sizes in one grid, drawn in words with `areas:`.
 - **`layout: poster`** (#223): one word or number as wide as the slide, with a gradient or a picture inside the letters.
+- **`layout: chapter`** (#224): a slide between chapters with the number, the title and where in the talk it is.
 
 ## 4.7.1
 
