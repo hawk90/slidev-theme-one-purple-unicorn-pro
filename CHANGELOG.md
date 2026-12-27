@@ -63,6 +63,8 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
 
 - **ESLint, Stylelint and vue-tsc** (#276): `npm run lint`, run before each commit by
   `.githooks/pre-commit`; also the theme's own rules (no literal colors or times in components).
+- **Refactoring**: the long parsers, the deck lint, the palette and the PDF redraws are split into named
+  steps, rules and tables; one walk over code fences instead of eight copies. Same output.
 - **Shared code**: one `useClickSteps` (#272) and one tween helper (#273) instead of a copy in each
   component.
 - **The checks catch more**: misspelt CSS variables and `@keyframes`, `rgb()` and named colors, and

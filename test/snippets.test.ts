@@ -39,11 +39,11 @@ describe('dedent', () => {
 
 describe('blobUrl', () => {
   it('GitHub, GitLab, Bitbucket; ssh and https', () => {
-    assert.equal(blobUrl('git@github.com:me/repo.git', 'main', 'code/k.cu', 3, 5), 'https://github.com/me/repo/blob/main/code/k.cu#L3-L5')
-    assert.equal(blobUrl('https://github.com/me/repo', 'dev', 'a b.cu', 4, 4), 'https://github.com/me/repo/blob/dev/a%20b.cu#L4')
-    assert.equal(blobUrl('https://gitlab.com/g/r.git', 'main', 'x.py', 1, 2), 'https://gitlab.com/g/r/-/blob/main/x.py#L1-L2')
-    assert.equal(blobUrl('git@bitbucket.org:t/r.git', 'main', 'x.py', 1, 2), 'https://bitbucket.org/t/r/src/main/x.py#lines-1:2')
-    assert.equal(blobUrl('/srv/git/repo.git', 'main', 'x', 1, 1), null)
+    assert.equal(blobUrl({ remote: 'git@github.com:me/repo.git', branch: 'main' }, 'code/k.cu', { from: 3, to: 5 }), 'https://github.com/me/repo/blob/main/code/k.cu#L3-L5')
+    assert.equal(blobUrl({ remote: 'https://github.com/me/repo', branch: 'dev' }, 'a b.cu', { from: 4, to: 4 }), 'https://github.com/me/repo/blob/dev/a%20b.cu#L4')
+    assert.equal(blobUrl({ remote: 'https://gitlab.com/g/r.git', branch: 'main' }, 'x.py', { from: 1, to: 2 }), 'https://gitlab.com/g/r/-/blob/main/x.py#L1-L2')
+    assert.equal(blobUrl({ remote: 'git@bitbucket.org:t/r.git', branch: 'main' }, 'x.py', { from: 1, to: 2 }), 'https://bitbucket.org/t/r/src/main/x.py#lines-1:2')
+    assert.equal(blobUrl({ remote: '/srv/git/repo.git', branch: 'main' }, 'x', { from: 1, to: 1 }), null)
   })
 })
 

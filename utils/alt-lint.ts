@@ -4,12 +4,14 @@
 // full-image, full-split) without `alt:`. `altLint: false` in the headmatter
 // turns it off. Code blocks are left alone.
 
+import { FENCED } from './fences.ts'
+
 const IMAGE_LAYOUTS = new Set(['image', 'full-image', 'full-split'])
 
 /** The pictures in a slide's Markdown with no alt text, by source */
 export function picturesWithoutAlt(content: string): string[] {
   const out: string[] = []
-  const text = content.replace(/^(`{3,}|~{3,})[^]*?^\1/gm, '')
+  const text = content.replace(FENCED, '')
   for (const m of text.matchAll(/!\[([^\]]*)\]\(\s*<?([^)\s>]+)/g))
     if (!m[1].trim()) out.push(m[2])
   for (const m of text.matchAll(/<img\b[^>]*>/gi)) {

@@ -15,6 +15,8 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { definePreparserSetup } from '@slidev/types'
+import type { SnippetRef } from '../utils/snippets'
+import { replaceLines } from '../utils/fences'
 import { blobUrl, dedent, parseSnippet, pickLines, snippetLang } from '../utils/snippets'
 import type { BibEntry } from '../utils/bibtex'
 import { parseBibtex } from '../utils/bibtex'
@@ -29,24 +31,52 @@ const git = (cwd: string, ...args: string[]) => {
   catch { return '' }
 }
 
+interface Repo { top: string, remote: string, branch: string }
+
+function readRepo(dir: string, snippetBranch: unknown): Repo | null {
+  const top = git(dir, 'rev-parse', '--show-toplevel')
+  const remote = top && git(dir, 'remote', 'get-url', 'origin')
+  if (!remote) return null
+  // the branch on the remote: this one's upstream, else the remote's
+  // default (a local or worktree branch may not exist there);
+  // `snippetBranch:` in the headmatter names one
+  const remoteBranch = (ref: string) => ref.replace(/^[^/]+\//, '')
+  const branch = String(snippetBranch ?? '')
+    || remoteBranch(git(dir, 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'))
+    || remoteBranch(git(dir, 'symbolic-ref', '--short', 'refs/remotes/origin/HEAD'))
+    || 'main'
+  return { top, remote, branch }
+}
+
+/** A snippet line as a fenced block (and a link to its source), or an error */
+function snippetBlock(ref: SnippetRef, root: string, repoOf: (dir: string) => Repo | null): string[] | { error: string } {
+  const file = path.resolve(root, ref.path.replace(/^@\//, ''))
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return { error: 'no such file' }
+  // (a file's last newline ends its last line: no empty line after it)
+  const source = fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n')
+  const picked = pickLines(source, ref.range)
+  if ('error' in picked) return picked
+
+  const { from, to } = picked
+  const name = path.basename(file)
+  const lang = snippetLang(ref.path, ref.rest)
+  const rest = ref.rest.replace(new RegExp(`^${lang}(?=\\s|\\{|$)`), '').trim()
+  const titled = /\[[^\]]*\]/.test(rest) ? rest : `[${name}:${from === to ? from : `${from}-${to}`}] ${rest}`
+  const block = [`\`\`\`${lang} ${titled}`.trimEnd(), ...dedent(source.slice(from - 1, to)), '```']
+
+  const repo = repoOf(path.dirname(file))
+  const url = repo && blobUrl(repo, path.relative(repo.top, file).split(path.sep).join('/'), picked)
+  if (!url) return block
+  const place = from === to ? `L${from}` : `L${from}-L${to}`
+  return [...block, '', `<a class="snippet-source" href="${url}" target="_blank" rel="noopener">${name}#${place} ↗</a>`]
+}
+
 export default definePreparserSetup(({ filepath, headmatter }) => {
   const root = path.dirname(filepath)
-  const links = headmatter.snippetLinks !== false
-  const repos = new Map<string, { top: string, remote: string, branch: string } | null>()
+  const repos = new Map<string, Repo | null>()
   const repoOf = (dir: string) => {
-    if (!repos.has(dir)) {
-      const top = git(dir, 'rev-parse', '--show-toplevel')
-      const remote = top && git(dir, 'remote', 'get-url', 'origin')
-      // the branch on the remote: this one's upstream, else the remote's
-      // default (a local or worktree branch may not exist there);
-      // `snippetBranch:` in the headmatter names one
-      const remoteBranch = (ref: string) => ref.replace(/^[^/]+\//, '')
-      const branch = top && (String(headmatter.snippetBranch ?? '')
-        || remoteBranch(git(dir, 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'))
-        || remoteBranch(git(dir, 'symbolic-ref', '--short', 'refs/remotes/origin/HEAD'))
-        || 'main')
-      repos.set(dir, top && remote ? { top, remote, branch } : null)
-    }
+    if (headmatter.snippetLinks === false) return null
+    if (!repos.has(dir)) repos.set(dir, readRepo(dir, headmatter.snippetBranch))
     return repos.get(dir)!
   }
   let structure = newStructure()
@@ -57,39 +87,14 @@ export default definePreparserSetup(({ filepath, headmatter }) => {
   return [{
     name: 'one-purple-unicorn:snippet-ranges',
     transformRawLines(lines) {
-      let fence = ''
-      for (let i = 0; i < lines.length; i++) {
-        const open = /^\s*(`{3,}|~{3,})/.exec(lines[i])?.[1]
-        if (open && (!fence || open.startsWith(fence))) { fence = fence ? '' : open; continue }
-        if (fence) continue // inside a code block: an example of the syntax
-        const ref = parseSnippet(lines[i])
-        if (!ref) continue
-
-        const file = ref.path.startsWith('@/') ? path.resolve(root, ref.path.slice(2)) : path.resolve(root, ref.path)
-        const warn = (why: string) => {
-          console.warn(`[theme] snippet ${ref.path}[${ref.range}]: ${why}`)
-          lines.splice(i, 1, `> ⚠ \`${ref.path}[${ref.range}]\`: ${why}`)
-        }
-        if (!fs.existsSync(file) || !fs.statSync(file).isFile()) { warn('no such file'); continue }
-        // (a file's last newline ends its last line: no empty line after it)
-        const source = fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n')
-        const picked = pickLines(source, ref.range)
-        if ('error' in picked) { warn(picked.error); continue }
-
-        const lang = snippetLang(ref.path, ref.rest)
-        let rest = ref.rest.replace(new RegExp(`^${lang}(?=\\s|\\{|$)`), '').trim()
-        const name = path.basename(file)
-        const span = picked.from === picked.to ? `${picked.from}` : `${picked.from}-${picked.to}`
-        if (!/\[[^\]]*\]/.test(rest)) rest = `[${name}:${span}] ${rest}`
-        const body = dedent(source.slice(picked.from - 1, picked.to))
-
-        const out = [`\`\`\`${lang} ${rest}`.trimEnd(), ...body, '```']
-        const repo = links ? repoOf(path.dirname(file)) : null
-        const url = repo && blobUrl(repo.remote, repo.branch, path.relative(repo.top, file).split(path.sep).join('/'), picked.from, picked.to)
-        if (url) out.push('', `<a class="snippet-source" href="${url}" target="_blank" rel="noopener">${name}#L${span.replace('-', '-L')} ↗</a>`)
-        lines.splice(i, 1, ...out)
-        i += out.length - 1
-      }
+      replaceLines(lines, (line) => {
+        const ref = parseSnippet(line)
+        if (!ref) return [line]
+        const block = snippetBlock(ref, root, repoOf)
+        if (!('error' in block)) return block
+        console.warn(`[theme] snippet ${ref.path}[${ref.range}]: ${block.error}`)
+        return [`> ⚠ \`${ref.path}[${ref.range}]\`: ${block.error}`]
+      })
     },
   }, {
     // Citations and numbered labels (utils/references.ts): `bibliography:

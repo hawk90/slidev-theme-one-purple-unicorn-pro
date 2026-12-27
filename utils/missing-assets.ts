@@ -5,6 +5,8 @@
 // Pictures given at runtime (a layout's `image:`) are caught in the browser
 // (utils/authoring.ts). Code blocks are left alone.
 
+import { replaceLines } from './fences.ts'
+
 const MD_IMG = /!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g
 const HTML_IMG = /<img\b[^>]*?\bsrc\s*=\s*(["'])([^"']+)\1[^>]*>/gi
 
@@ -16,19 +18,13 @@ const note = (src: string) => `<span class="asset-missing-note">missing: ${src.r
 /** Replace references to missing pictures in `lines`; returns the paths replaced */
 export function replaceMissingAssets(lines: string[], exists: (src: string) => boolean): string[] {
   const missing: string[] = []
-  let fence = ''
-  for (let i = 0; i < lines.length; i++) {
-    const open = /^\s*(`{3,}|~{3,})/.exec(lines[i])?.[1]
-    if (open && (!fence || open.startsWith(fence))) { fence = fence ? '' : open; continue }
-    if (fence) continue
-    const check = (whole: string, src: string) => {
-      if (!isLocalAsset(src) || exists(src.replace(/\?.*$/, ''))) return whole
-      missing.push(src)
-      return note(src)
-    }
-    lines[i] = lines[i]
-      .replace(MD_IMG, (whole, _alt, src) => check(whole, src))
-      .replace(HTML_IMG, (whole, _q, src) => (/\s:src\s*=/.test(whole) ? whole : check(whole, src)))
+  const check = (whole: string, src: string) => {
+    if (!isLocalAsset(src) || exists(src.replace(/\?.*$/, ''))) return whole
+    missing.push(src)
+    return note(src)
   }
+  replaceLines(lines, line => [line
+    .replace(MD_IMG, (whole, _alt, src) => check(whole, src))
+    .replace(HTML_IMG, (whole, _q, src) => (/\s:src\s*=/.test(whole) ? whole : check(whole, src)))])
   return missing
 }

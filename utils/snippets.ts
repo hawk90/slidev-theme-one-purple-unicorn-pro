@@ -27,30 +27,37 @@ const anchor = (s: string) => {
   return m ? new RegExp(m[1], m[2]) : null
 }
 
-/**
- * The lines a range picks (1-based, inclusive), or an error. `9-15`, `9-`
- * (to the end), `9`; `/start/,/end/`: from the first line matching start to
- * the first line after it matching end (both included); `/start/` alone: to
- * the end of the file.
- */
-export function pickLines(lines: string[], range: string): { from: number, to: number } | { error: string } {
-  const num = /^(\d+)\s*(?:-\s*(\d*))?$/.exec(range)
-  if (num) {
-    const from = Number(num[1])
-    const to = num[2] === undefined ? from : num[2] === '' ? lines.length : Number(num[2])
-    if (from < 1 || from > lines.length || to < from) return { error: `lines ${range}: the file has ${lines.length}` }
-    return { from, to: Math.min(to, lines.length) }
-  }
+interface Lines { from: number, to: number }
+
+/** `9-15`, `9-` (to the end) or `9` */
+function pickNumbers([, first, last]: RegExpExecArray, range: string, count: number): Lines | { error: string } {
+  const from = Number(first)
+  const to = last === undefined ? from : last === '' ? count : Number(last)
+  if (from < 1 || from > count || to < from) return { error: `lines ${range}: the file has ${count}` }
+  return { from, to: Math.min(to, count) }
+}
+
+function pickAnchors(range: string, lines: string[]): Lines | { error: string } {
   const [a, b] = range.split(/\s*,\s*(?=\/)/)
-  const start = anchor(a ?? '')
+  const start = anchor(a)
   const end = b === undefined ? null : anchor(b)
   if (!start || (b !== undefined && !end)) return { error: `"${range}" is not a line range or /anchor/,/anchor/` }
   const from = lines.findIndex(l => start.test(l)) + 1
   if (!from) return { error: `no line matches ${a}` }
   if (!end) return { from, to: lines.length }
   const to = lines.findIndex((l, i) => i >= from && end.test(l)) + 1
-  if (!to) return { error: `no line after line ${from} matches ${b}` }
-  return { from, to }
+  return to ? { from, to } : { error: `no line after line ${from} matches ${b}` }
+}
+
+/**
+ * The lines a range picks (1-based, inclusive), or an error. `9-15`, `9-`
+ * (to the end), `9`; `/start/,/end/`: from the first line matching start to
+ * the first line after it matching end (both included); `/start/` alone: to
+ * the end of the file.
+ */
+export function pickLines(lines: string[], range: string): Lines | { error: string } {
+  const numbers = /^(\d+)\s*(?:-\s*(\d*))?$/.exec(range)
+  return numbers ? pickNumbers(numbers, range, lines.length) : pickAnchors(range, lines)
 }
 
 /** Drop the indent the lines share */
@@ -60,20 +67,26 @@ export function dedent(lines: string[]): string[] {
   return lines.map(l => l.slice(cut))
 }
 
+const REMOTE = /^(?:https?:\/\/(?:[^@/]+@)?|git@|ssh:\/\/git@)([^/:]+)[/:]([^/]+\/[^/]+?)(?:\.git)?\/?$/
+
+const hashOf = ({ from, to }: Lines) => (from === to ? `L${from}` : `L${from}-L${to}`)
+/** Each forge's path to a file, and its anchor for lines */
+const FORGES: Record<string, { path: string, hash: (lines: Lines) => string }> = {
+  github: { path: 'blob', hash: hashOf },
+  gitlab: { path: '-/blob', hash: hashOf },
+  bitbucket: { path: 'src', hash: ({ from, to }) => `lines-${from}:${to}` },
+}
+
 /**
  * A browser link to lines of a file in its repository: GitHub, GitLab and
  * Bitbucket remotes (ssh or https). Null for other hosts.
  */
-export function blobUrl(remote: string, branch: string, file: string, from: number, to: number): string | null {
-  const m = /^(?:https?:\/\/(?:[^@/]+@)?|git@|ssh:\/\/git@)([^/:]+)[/:]([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec(remote.trim())
-  if (!m) return null
-  const [, host, repo] = m
-  const lines = from === to ? `L${from}` : `L${from}-L${to}`
-  const path = file.split('/').map(encodeURIComponent).join('/')
-  if (host.includes('github')) return `https://${host}/${repo}/blob/${encodeURIComponent(branch)}/${path}#${lines}`
-  if (host.includes('gitlab')) return `https://${host}/${repo}/-/blob/${encodeURIComponent(branch)}/${path}#${lines}`
-  if (host.includes('bitbucket')) return `https://${host}/${repo}/src/${encodeURIComponent(branch)}/${path}#lines-${from}:${to}`
-  return null
+export function blobUrl(repo: { remote: string, branch: string }, file: string, lines: Lines): string | null {
+  const [, host, name] = REMOTE.exec(repo.remote.trim()) ?? []
+  const forge = Object.keys(FORGES).find(f => host?.includes(f))
+  if (!forge) return null
+  const { path, hash } = FORGES[forge]
+  return `https://${host}/${name}/${path}/${encodeURIComponent(repo.branch)}/${file.split('/').map(encodeURIComponent).join('/')}#${hash(lines)}`
 }
 
 const LANGS: Record<string, string> = { cu: 'cuda', cuh: 'cuda', h: 'cpp', hpp: 'cpp', cc: 'cpp', py: 'python', rs: 'rust', js: 'js', ts: 'ts', md: 'md', sh: 'bash' }

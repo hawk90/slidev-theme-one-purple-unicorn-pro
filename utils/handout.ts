@@ -5,37 +5,37 @@
 //   talk, each section linking back to its slide.
 // `handout: false` in the headmatter turns both off.
 
+import { FENCED } from './fences.ts'
 import { plainTitle } from './plain-title.ts'
 
 export interface DeckSlide { no: number, title: string, content: string, note: string, hidden: boolean }
 
+/** `edit` on the text with the parts matching `patterns` (code) left as they are */
+function around(patterns: RegExp[], text: string, edit: (text: string) => string) {
+  const kept: string[] = []
+  const keep = (part: string) => `\u0000${kept.push(part) - 1}\u0000`
+  const edited = edit(patterns.reduce((t, re) => t.replace(re, keep), text))
+  // eslint-disable-next-line no-control-regex -- the placeholder of `keep`
+  return edited.replace(/\u0000(\d+)\u0000/g, (_, i) => kept[Number(i)])
+}
+
 /** A slide's Markdown without what only renders on the slide: comments, components, HTML tags (their text stays), click markers */
 export function cleanSlide(content: string): string {
-  const fences: string[] = []
-  let text = content.replace(/^(`{3,}|~{3,})[^]*?^\1/gm, (m) => { fences.push(m); return `\u0000${fences.length - 1}\u0000` })
-  text = text.replace(/`[^`\n]+`/g, (m) => { fences.push(m); return `\u0000${fences.length - 1}\u0000` }) // inline code too
-  text = text
+  return around([FENCED, /`[^`\n]+`/g], content, text => text
     .replace(/<!--[^]*?-->/g, '')
     .replace(/^::[\w-]+::\s*$/gm, '') // slot markers (::left::)
     .replace(/<[A-Z][\w-]*\b[^>]*\/>/g, '') // self-closing components
     .replace(/<\/?[A-Za-z][\w-]*\b[^>]*>/g, '') // other tags: their text stays
     .replace(/\{\{[^}]*\}\}/g, '') // Vue interpolations
     .replace(/[ \t]+$/gm, '')
-    .replace(/\n{3,}/g, '\n\n')
-  // eslint-disable-next-line no-control-regex -- the placeholder put in above
-  return text.replace(/\u0000(\d+)\u0000/g, (_, i) => fences[Number(i)]).trim()
+    .replace(/\n{3,}/g, '\n\n')).trim()
 }
 
 /** The slide's text without its `# title` line (the title is given apart), headings one level down */
 function body(content: string) {
-  const fences: string[] = []
-  return cleanSlide(content)
-    .replace(/^#\s+.*\n*/, '')
-    .replace(/^(`{3,}|~{3,})[^]*?^\1/gm, (m) => { fences.push(m); return `\u0000${fences.length - 1}\u0000` })
-    .replace(/^(#{1,5})(?=\s)/gm, '#$1') // a slide's own headings sit under its section
-    // eslint-disable-next-line no-control-regex -- the placeholder put in above
-    .replace(/\u0000(\d+)\u0000/g, (_, i) => fences[Number(i)])
-    .trim()
+  const text = cleanSlide(content).replace(/^#\s+.*\n*/, '')
+  // a slide's own headings sit under its section
+  return around([FENCED], text, t => t.replace(/^(#{1,5})(?=\s)/gm, '#$1')).trim()
 }
 
 export function deckText(slides: DeckSlide[], info: { title: string, author?: string, event?: string, date?: string, url?: string }): string {
