@@ -3393,7 +3393,7 @@ Words that arrive, change and stand out
 
 # <TextIn by="letter">Text That Arrives 글자가 온다</TextIn>
 
-<div class="text-xl mt-8">
+<div class="text-xl pt-6">
 
 `rise` <TextIn>단어마다 하나씩 떠오르는 문장, one word at a time</TextIn>
 
@@ -3413,7 +3413,7 @@ Words that arrive, change and stand out
 
 # <TextIn effect="decode">Decode 암호가 풀린다</TextIn>
 
-<div class="text-2xl mt-8">
+<div class="text-3xl pt-6">
 
 <TextIn effect="decode" duration="0.9s" delay="0.3s">Build 4096 passed: 한글은 한글로, digits as digits</TextIn>
 
@@ -3437,11 +3437,7 @@ layout: section
 
 # <Typewriter text="Typewriter 타자기" />
 
-<div class="text-2xl mt-8">
-
-우리는 추론을 <Typewriter :text="['더 빠르게', '더 싸게', '훨씬 더 간단하게']" delay="1.4s" /> 만듭니다.
-
-</div>
+<div class="text-3xl pt-6">우리는 추론을 <Typewriter :text="['더 빠르게', '더 싸게', '훨씬 더 간단하게']" delay="1.4s" /> 만듭니다.</div>
 
 <div class="mt-8">
 
@@ -3453,11 +3449,7 @@ layout: section
 
 # Marker: the <Marker>Part That Matters</Marker>
 
-<div class="text-xl leading-loose mt-6">
-
-공유 메모리로 줄이면 <Marker>전역 메모리 접근이 열 번에서 한 번으로 줄고, 형광펜은 줄이 바뀌는 곳을 지나 문장이 끝날 때까지 한 번에 이어집니다</Marker>. The rest is <Marker click color="green">on a click</Marker>.
-
-</div>
+<div class="text-xl leading-loose pt-4">공유 메모리로 줄이면 <Marker>전역 메모리 접근이 열 번에서 한 번으로 줄고, 형광펜은 줄이 바뀌는 곳을 지나 문장이 끝날 때까지 한 번에 이어집니다</Marker>. The rest is <Marker click color="green">on a click</Marker>.</div>
 
 <div class="mt-8">
 
@@ -3469,7 +3461,7 @@ layout: section
 
 # <FocusText text="Measure, Then Change One Thing" :steps="['Measure', 'Change One Thing']" />
 
-<div class="text-2xl leading-loose mt-8">
+<div class="text-3xl leading-loose pt-4">
 
 <FocusText text="먼저 재고, 하나만 바꾸고, 다시 잰다." :steps="['먼저 재고', '하나만 바꾸고', '다시 잰다']" whole />
 
@@ -3485,11 +3477,7 @@ layout: section
 
 # Swap 더 <SwapText :words="['빠르게', '싸게', '간단하게']" /> 만들기
 
-<div class="text-3xl mt-10">
-
-추론을 더 <SwapText effect="morph" :words="['빠르게', '싸게', 'Simpler']" /> 만든다.
-
-</div>
+<div class="text-4xl pt-6">추론을 더 <SwapText effect="morph" :words="['빠르게', '싸게', 'Simpler']" /> 만든다.</div>
 
 <div class="mt-10">
 
@@ -3501,17 +3489,13 @@ layout: section
 
 # Rolling to <RollingNumber value="1,024" />
 
-<div class="grid grid-cols-3 gap-4 mt-6">
+<div class="grid grid-cols-3 gap-4 pt-6">
 <Stat roll value="$4.2M" label="매출" delta="+18%" />
 <Stat roll value="98.5%" label="가동률" delta="+0.4%" color="green" />
 <Stat roll :value="[1280, 1316][$clicks] ?? 1316" label="사용자, on a click" color="blue" />
 </div>
 
-<div class="text-2xl mt-8">
-
-지연 시간은 <RollingNumber :value="['1,204 ms', '310 ms', '45 ms']" />까지 줄었다.
-
-</div>
+<div class="text-3xl mt-8">지연 시간은 <RollingNumber :value="['1,204 ms', '310 ms', '45 ms']" />까지 줄었다.</div>
 
 <div class="mt-6">
 
@@ -3523,7 +3507,7 @@ layout: section
 
 # Split-Flap Board
 
-<div class="text-5xl mt-6"><SplitFlap text="GATE 12" /> <SplitFlap text="09:45" /></div>
+<div class="text-5xl pt-6"><SplitFlap text="GATE 12" /> <SplitFlap text="09:45" /></div>
 <div class="text-5xl mt-3"><SplitFlap :text="['탑승 준비', '탑승 중', '출발']" /></div>
 
 <div class="mt-8">
@@ -3536,7 +3520,7 @@ layout: section
 
 # Handwriting <Handwriting text="손글씨" />
 
-<div class="text-6xl mt-8"><Handwriting text="고맙습니다!" delay="0.4s" /></div>
+<div class="text-6xl pt-6"><Handwriting text="고맙습니다!" delay="0.4s" /></div>
 
 <div class="text-4xl mt-4"><Handwriting text="See you next time" delay="1.6s" style="--handwriting-color: var(--one-dark-green)" /></div>
 

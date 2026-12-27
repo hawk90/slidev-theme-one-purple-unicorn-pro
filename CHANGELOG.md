@@ -25,6 +25,8 @@
 - **`fit: true`** on a slide opened for the first time: it is fitted as it appears, not a moment after it was seen running over.
 - **`bg: contours`, `halftone`, `paper`, `rays`** (#225): four more generated backgrounds; `bgMotion: true` lets any pattern
   drift slowly.
+- **Titles with a text effect** (`# <TextIn>Title</TextIn>`, `# <Handwriting text="Title" />`) keep their words in stages, sections and the
+  chapter list.
 
 ## 4.7.1
 

@@ -50,7 +50,7 @@ watchEffect(() => {
   display: grid;
   gap: var(--bento-gap, 0.85rem);
   min-height: 0;
-  margin-bottom: 1.15rem; /* clear of the page number */
+  margin-bottom: 2rem; /* clear of the footer line and the page number */
 }
 
 .bento-cell {

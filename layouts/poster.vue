@@ -68,7 +68,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--poster-padding, 2.5rem 3rem);
+  padding: var(--poster-padding, 2.5rem 3rem 3.5rem);
   text-align: center;
 }
 

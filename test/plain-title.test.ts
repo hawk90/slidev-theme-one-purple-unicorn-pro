@@ -13,6 +13,11 @@ describe('plainTitle', () => {
     ['`__global__` in snake_case_names', '__global__ in snake_case_names'],
     ['2 * 3 * 4 < 5 and $5', '2 * 3 * 4 < 5 and $5'],
     ['R&amp;D', 'R&D'],
+    // the text effects
+    ['측정이 <TextIn by="letter">먼저</TextIn>입니다', '측정이 먼저입니다'],
+    ['Note <Handwriting text="손글씨" />', 'Note 손글씨'],
+    [`더 <SwapText :words="['빠르게', '싸게']" /> 만들기`, '더 싸게 만들기'],
+    ['<RollingNumber :value="1024" />개', '1024개'],
     [undefined, ''],
   ]
   for (const [title, text] of cases)
