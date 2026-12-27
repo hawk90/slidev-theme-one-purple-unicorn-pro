@@ -119,13 +119,13 @@ export const CASES = {
     many: { items: many(i => ({ title: `Step ${i}` })) },
     animate: { animate: true, items: [{ title: 'One' }, { title: 'Two' }] },
   },
-  Typewriter: { usual: [{ text: '한글 typed', speed: '20ms', delay: '0.1s' }, ''], phrases: { text: ['One', 'Two words'], speed: '20ms', hold: '0.1s', delay: '0s' }, empty: { text: [] }, long: { text: LONG, speed: '10ms' } },
   Transcript: { ...lists('turns', (text, i) => ({ role: i % 2 ? 'agent' : 'user', text }), { height: '14rem' }), missing: { turns: [{ text: 'x' }, { role: 'other' }] } },
+  Typewriter: { usual: [{ text: '한글 typed', speed: '20ms', delay: '0.1s' }, ''], phrases: { text: ['One', 'Two words'], speed: '20ms', hold: '0.1s', delay: '0s' }, empty: { text: [] }, long: { text: LONG, speed: '10ms' } },
 }
 
 /** Drawn past their own box on purpose: the edge of the slide (a huge glyph
- *  bleeding off it), or of the component (labels centered on a ring) */
-export const BLEEDS = { slide: ['Ghost'], component: ['Ghost', 'Cycle'] }
+ *  bleeding off it), or of the component (labels centered on a ring, ink around its words) */
+export const BLEEDS = { slide: ['Ghost'], component: ['Ghost', 'Cycle', 'Marker'] }
 
 /** Slides whose own setup the component needs */
 const FRONTMATTER = { StageProgress: { stages: ['Plan', 'Build', 'Ship'], stage: 2 } }

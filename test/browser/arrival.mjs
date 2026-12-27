@@ -57,8 +57,13 @@ export const testArrivals = (deck, cases) => describe(`what moves is seen to, sh
   it('a transition class left behind does not hold the entrances', async () => {
     const { no } = cases[0]
     await view.go(no)
-    await view.page.evaluate(no => document.querySelector(`[data-slidev-no="${no}"]`).classList.add('v-enter-active'), no)
-    await view.page.waitForSelector(`[data-slidev-no="${no}"].slide-arriving`, { state: 'attached' })
+    const held = await view.page.evaluate(async (no) => {
+      const page = document.querySelector(`[data-slidev-no="${no}"]`)
+      page.classList.add('v-enter-active')
+      await new Promise(requestAnimationFrame)
+      return page.classList.contains('slide-arriving')
+    }, no)
+    assert.ok(held)
     await view.page.waitForSelector(`[data-slidev-no="${no}"]:not(.slide-arriving, .v-enter-active)`, { timeout: 3000 })
   })
   for (const { no, title } of cases) {

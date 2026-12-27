@@ -7,8 +7,9 @@ import { named, SERIAL } from './deck.mjs'
 import { difference } from './page.mjs'
 
 // Not the same in an export on purpose: what only works live has a picture or
-// a code there, and what is dragged or zoomed no handle
-const LIVE = ['Countdown', 'LiveDemo', 'GoogleForm', 'Browser', 'PresenterNote', 'Interactive', 'ImageCompare', 'PanZoom']
+// a code there, what is dragged or zoomed no handle, typed text no cursor, and
+// a sentence is all in focus
+const LIVE = ['Countdown', 'LiveDemo', 'GoogleForm', 'Browser', 'PresenterNote', 'Interactive', 'ImageCompare', 'PanZoom', 'Typewriter', 'FocusText']
 
 export const testEndings = (deck, cases) => describe(`the same however reached, ${named(cases)}`, SERIAL, () => {
   let view

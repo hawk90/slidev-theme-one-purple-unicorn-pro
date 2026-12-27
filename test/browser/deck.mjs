@@ -87,7 +87,7 @@ export async function serve(port, deck = slides) {
       look: no => page.evaluate(look, no),
       /** Until nothing moves there any more, but what never ends */
       async settled(no) {
-        await page.waitForFunction(n => document.getAnimations().every(a => a.playState !== 'running'
+        await page.waitForFunction(n => !document.querySelector(`[data-slidev-no="${n}"] [aria-busy="true"]`) && document.getAnimations().every(a => a.playState !== 'running'
           || a.effect?.getTiming().iterations === Infinity || !a.effect?.target?.closest(`[data-slidev-no="${n}"]`)), no, { timeout: 8000 })
         await rested(no)
       },

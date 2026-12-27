@@ -2,7 +2,7 @@
   <!-- Text typed out with a cursor once the slide has arrived. Every phrase
        takes its room from the start, so nothing around it moves; exports and
        reduced motion show the last one -->
-  <span ref="root" class="typewriter">
+  <span ref="root" class="typewriter" :aria-busy="busy">
     <span v-for="(phrase, i) in phrases" :key="i" class="typewriter-phrase" :class="{ 'typewriter-shown': i === at }">
       <template v-if="i === at">{{ now.typed }}<span v-if="cursor" class="typewriter-cursor" :class="{ 'typewriter-typing': typing }" /><span class="typewriter-rest">{{ now.rest }}</span></template>
       <template v-else>{{ phrase }}</template>
@@ -38,6 +38,7 @@ const root = ref<HTMLElement>()
 const place = ref<number | null>(null) // null: at rest, on the last phrase
 const state = ref<Typed>({ typed: '', rest: '' })
 const typing = ref(false)
+const busy = ref(false) // until the last phrase is there
 const at = computed(() => Math.min(place.value ?? Infinity, phrases.value.length - 1))
 const now = computed(() => place.value === null ? whole(at.value) : state.value)
 
@@ -62,7 +63,10 @@ function type(i: number) {
   const key = Math.max(10, durationMs(props.speed, 60))
   run(typingStates(phrases.value[i]), key, () => {
     const last = i === phrases.value.length - 1
-    if (last && !props.loop) return
+    if (last && !props.loop) {
+      busy.value = false
+      return
+    }
     wait(durationMs(props.hold, 1600), () => run(deletingStates(phrases.value[i]), key / 2, () => type(last ? 0 : i + 1)))
   })
 }
@@ -71,6 +75,7 @@ onSlideArrival(root, () => {
   clearTimeout(timer)
   if (!phrases.value.length) return
   place.value = 0
+  busy.value = true
   typing.value = false
   state.value = { typed: '', rest: phrases.value[0] }
 }, () => {
@@ -83,6 +88,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 /* The phrases lie on one another: as wide and tall as the largest */
 .typewriter {
   display: inline-grid;
+  grid-template-columns: minmax(0, auto);
   vertical-align: top;
   max-width: 100%;
 }
