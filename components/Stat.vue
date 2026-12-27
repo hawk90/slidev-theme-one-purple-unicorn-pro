@@ -26,6 +26,7 @@ import { computed, onUnmounted, ref } from 'vue'
 import { colorValue } from '../utils/colors'
 import { durationMs, formatNumber, parseNumber } from '../utils/number'
 import { onSlideArrival } from '../utils/slide-motion'
+import { animate } from '../utils/tween'
 
 const props = defineProps({
   // The figure as written: "$4.2M", "98.5%", "1,024", 42
@@ -68,26 +69,19 @@ const trend = computed(() => {
 
 // Count-up (#57): from 0 to the figure, eased out, --stat-count-duration
 // (--motion-slow, 1.2s)
-let frame = 0
+let stop = () => {}
 if (props.count) {
   onSlideArrival(root, () => {
-    cancelAnimationFrame(frame)
+    stop()
     if (parsed.value) current.value = 0
   }, () => {
     const target = parsed.value
     if (!target || !root.value) { current.value = null; return }
     const ms = durationMs(getComputedStyle(root.value).getPropertyValue('--_stat-count-duration'), 1200)
-    const t0 = performance.now()
-    const step = (now: number) => {
-      const t = Math.min(1, (now - t0) / ms)
-      current.value = target.value * (1 - (1 - t) ** 3)
-      if (t < 1) frame = requestAnimationFrame(step)
-      else current.value = null
-    }
-    frame = requestAnimationFrame(step)
+    stop = animate(ms, t => 1 - (1 - t) ** 3, (p) => { current.value = p < 1 ? target.value * p : null })
   })
 }
-onUnmounted(() => cancelAnimationFrame(frame))
+onUnmounted(() => stop())
 </script>
 
 <style scoped>
