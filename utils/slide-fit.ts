@@ -12,6 +12,7 @@ import { LAYOUT_CLASS, LOADING_CLASS, SLIDE_NO_ATTR, SLIDESHOW_ID, slideSelector
 interface Nav { currentPage: Ref<number>, isPrintMode: Ref<boolean> }
 
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms))
+const frame = () => new Promise(requestAnimationFrame)
 
 /** A slide page's layout; null while Slidev still shows "Loading slide…" */
 const layoutIn = (page?: Element | null) =>
@@ -24,9 +25,11 @@ const layoutOf = (page: number) => layoutIn(document.querySelector(`#${SLIDESHOW
 async function fitWhenReady(find: () => HTMLElement | null, wanted: () => boolean, label: string, reserve: () => number) {
   await nextTick()
   await document.fonts?.ready
-  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
-  // a slide compiled on its first visit takes a moment (up to 6 s)
-  for (let i = 0; i < 30 && wanted() && !find(); i++) await wait(200)
+  // a slide compiled on its first visit takes a moment; it is looked
+  // for each frame, or it would be seen running over first
+  for (const end = performance.now() + 6000; wanted() && !find() && performance.now() < end;) await frame()
+  await frame() // what measures itself (a chart) has done so
+  await frame()
   const root = find()
   if (!root || !wanted()) return
   const fit = () => fitSlide(root, label, reserve())

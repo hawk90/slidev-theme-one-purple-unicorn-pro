@@ -22,6 +22,7 @@
 - **`layout: bento`** (#222): cells of different sizes in one grid, drawn in words with `areas:`.
 - **`layout: poster`** (#223): one word or number as wide as the slide, with a gradient or a picture inside the letters.
 - **`layout: chapter`** (#224): a slide between chapters with the number, the title and where in the talk it is.
+- **`fit: true`** on a slide opened for the first time: it is fitted as it appears, not a moment after it was seen running over.
 
 ## 4.7.1
 
