@@ -29,7 +29,8 @@ async function statesAfterClick(no) {
   const later = document.querySelector(`[data-slidev-no="${no}"] .later`)
   const state = () => later.innerHTML + [...later.querySelectorAll('*')].map((el) => {
     const r = el.getBoundingClientRect()
-    return [r.x, r.y, r.width, r.height, getComputedStyle(el).opacity].map(v => Math.round(v * 10)).join()
+    const { opacity, strokeDashoffset } = getComputedStyle(el)
+    return [r.x, r.y, r.width, r.height, opacity, Number.parseFloat(strokeDashoffset)].map(v => Math.round(v * 10)).join()
   }).join(';')
   const seen = new Set()
   window.__slidev__.nav.go(no, 1)
@@ -47,6 +48,13 @@ export const testArrivals = (deck, cases) => describe(`what moves is seen to, sh
     await view.load(1)
   })
   after(() => view?.close())
+  it('a transition class left behind does not hold the entrances', async () => {
+    const { no } = cases[0]
+    await view.go(no)
+    await view.page.evaluate(no => document.querySelector(`[data-slidev-no="${no}"]`).classList.add('v-enter-active'), no)
+    await view.page.waitForSelector(`[data-slidev-no="${no}"].slide-arriving`, { state: 'attached' })
+    await view.page.waitForSelector(`[data-slidev-no="${no}"]:not(.slide-arriving, .v-enter-active)`, { timeout: 3000 })
+  })
   for (const { no, title } of cases) {
     it(title, async () => {
       await view.go(no)
