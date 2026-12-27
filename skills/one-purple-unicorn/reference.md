@@ -431,6 +431,16 @@ A quiz or poll on Google Forms: a QR code and a short link so the room opens it 
 | `title` | String | `""` |  |
 | `url` (required) | String |  | The form's address (its "Send" link: docs.google.com/forms/d/e/…/viewform, or forms.gle/…) |
 
+### `<Handwriting>`
+
+A word or a short note written by hand, stroke by stroke in the order they are written, once the slide has arrived. What it has no strokes for (kanji, emoji) comes in as type
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `delay` | String | `"0s"` |  |
+| `duration` | String | `""` | For all of it ("2s"); by its length when left out |
+| `text` (required) | String |  |  |
+
 ### `<HexGrid>`
 
 Hexagons in a honeycomb (a triad of three, or more): one idea each

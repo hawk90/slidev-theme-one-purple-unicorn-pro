@@ -18,6 +18,7 @@
 - **`<SwapText>`** (#218): one word of a sentence changes on each click or on a timer, rolling or melting into the next.
 - **`<RollingNumber>`, `<Stat roll>`** (#220): digits roll to the number, each in its own column, on arrival and when it changes.
 - **`<SplitFlap>`** (#221): a departure board for short labels, times and numbers.
+- **`<Handwriting>`** (#267): a word or a short note written stroke by stroke, Hangul in its stroke order.
 
 ## 4.7.1
 

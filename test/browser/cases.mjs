@@ -67,6 +67,7 @@ export const CASES = {
   Ghost: { usual: { text: '42' }, long: { text: LONG } },
   GithubCard: { usual: { repo: 'slidevjs/slidev', title: 'A bug', number: 12, labels: ['bug'], author: 'someone' }, many: { repo: 'a/b', title: 'x', labels: many(i => `label-${i}`) }, long: { repo: `a/${LONG}`, title: LONG, state: 'unknown', labels: [LONG] } },
   GoogleForm: { usual: { url: 'https://forms.gle/abc', prompt: 'Tell us' }, long: { url: 'https://forms.gle/abc', prompt: LONG, title: LONG } },
+  Handwriting: { usual: { text: '손글씨 note', duration: '0.4s' }, typed: { text: '漢 ok' }, empty: { text: '' }, long: { text: LONG, duration: '0.4s' } },
   HexGrid: lists('items', title => ({ title, icon: '⚙️' })),
   ImageCompare: { usual: { before: IMAGE, after: IMAGE, width: '60%' }, outOfRange: { before: IMAGE, after: IMAGE, position: 400, width: '60%', beforeLabel: LONG } },
   ImageTour: {

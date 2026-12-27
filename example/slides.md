@@ -3532,6 +3532,20 @@ layout: section
 </div>
 
 ---
+
+# Handwriting <Handwriting text="손글씨" />
+
+<div class="text-6xl mt-8"><Handwriting text="고맙습니다!" delay="0.4s" /></div>
+
+<div class="text-4xl mt-4"><Handwriting text="See you next time" delay="1.6s" style="--handwriting-color: var(--one-dark-green)" /></div>
+
+<div class="mt-8">
+
+`<Handwriting text>`: written stroke by stroke. Hangul follows its stroke order: initial, vowel, final. `--handwriting-color`, `--handwriting-width`.
+
+</div>
+
+---
 layout: section
 ---
 

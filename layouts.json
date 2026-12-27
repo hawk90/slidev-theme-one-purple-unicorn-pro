@@ -857,6 +857,24 @@
         }
       }
     },
+    "Handwriting": {
+      "description": "A word or a short note written by hand, stroke by stroke in the order they are written, once the slide has arrived. What it has no strokes for (kanji, emoji) comes in as type",
+      "props": {
+        "delay": {
+          "type": "String",
+          "default": "0s"
+        },
+        "duration": {
+          "type": "String",
+          "default": "",
+          "description": "For all of it (\"2s\"); by its length when left out"
+        },
+        "text": {
+          "type": "String",
+          "required": true
+        }
+      }
+    },
     "HexGrid": {
       "description": "Hexagons in a honeycomb (a triad of three, or more): one idea each",
       "props": {
