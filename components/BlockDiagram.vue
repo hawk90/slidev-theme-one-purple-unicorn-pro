@@ -14,7 +14,9 @@
       <span v-if="b.sub" class="bd-sub" v-html="richText(b.sub)" />
     </div>
     <div class="bd-frame-layer">
-      <div v-if="focused" class="bd-frame" :style="frameBox(focused)" />
+      <Transition name="bd-frame">
+        <div v-if="focused" class="bd-frame" :style="frameBox(focused)" />
+      </Transition>
     </div>
     <!-- the caption crossfades as the frame moves (the old one out quickly) -->
     <div class="bd-caption">
@@ -123,8 +125,12 @@ const frameBox = (b: Block) => ({ '--_x': b.x, '--_y': b.y, 'width': `${b.w}%`, 
   top: 0;
   translate: calc(var(--_x) * 1cqw) calc(var(--_y) * 1cqh);
   transition: translate var(--motion-base, 0.4s) var(--motion-ease-move),
-    width var(--motion-base, 0.4s) var(--motion-ease-move), height var(--motion-base, 0.4s) var(--motion-ease-move);
+    width var(--motion-base, 0.4s) var(--motion-ease-move), height var(--motion-base, 0.4s) var(--motion-ease-move),
+    opacity var(--motion-base, 0.4s) var(--motion-ease);
 }
+/* in on the first block, out when stepping back before it */
+.bd-frame-enter-from,
+.bd-frame-leave-to { opacity: 0; }
 
 .bd-frame-layer {
   position: absolute;
