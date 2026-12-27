@@ -37,13 +37,10 @@
   </div>
 </template>
 
-<script lang="ts">
-let nextId = 0
-</script>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useNav, useSlideContext } from '@slidev/client'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useClickSteps } from '../utils/click-steps'
 
 const props = defineProps({
   /** The tab labels; the panes are the slots tab1, tab2, … in this order */
@@ -54,31 +51,10 @@ const props = defineProps({
   active: { type: [Number, String], default: 1 },
 })
 
-function context() {
-  try {
-    const ctx = useSlideContext()
-    return { clicks: ctx.$clicksContext, page: ctx.$page }
-  }
-  catch {
-    return undefined
-  }
-}
-
-// Steps: the first tab shows from the start, then one click per further tab
-const ctx = props.steps ? context() : undefined
-const clicks = ctx?.clicks
-const stepInfo = props.tabs.length > 1 ? clicks?.calculateSince('+1', props.tabs.length - 1) ?? null : null
-if (clicks && stepInfo) {
-  const id = `click-tabs-${nextId++}`
-  clicks.register(id, stepInfo)
-  onUnmounted(() => clicks.unregister(id))
-}
-
+// The first tab shows from the start, then one click per further tab
+const { taken, active: stepping, goTo } = useClickSteps(props.steps ? props.tabs.length - 1 : 0)
 const own = ref(Math.max(0, Number(props.active) - 1))
-const active = computed(() => {
-  if (!clicks || !stepInfo) return Math.min(own.value, props.tabs.length - 1)
-  return Math.max(0, Math.min(props.tabs.length - 1, clicks.current - stepInfo.start + 1))
-})
+const active = computed(() => stepping.value ? taken.value : Math.min(own.value, props.tabs.length - 1))
 
 // The underline's place, measured (tabs are as wide as their labels). It
 // glides when the tab changes; anything else that moves the tabs (the slide
@@ -108,10 +84,9 @@ onBeforeUnmount(() => sizes?.disconnect())
 // A click on a tab goes to its step (the slide's click count follows), or
 // just shows it without steps. A mouse click leaves no focus behind, so the
 // arrows and space keep driving the slides.
-const nav = useNav()
 function pick(event: MouseEvent, i: number) {
   if (event.detail > 0) (event.currentTarget as HTMLElement).blur()
-  if (clicks && stepInfo && ctx?.page) nav.go(ctx.page.value, stepInfo.start + i - 1)
+  if (stepping.value) goTo(i)
   else own.value = i
 }
 </script>

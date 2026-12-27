@@ -27,13 +27,10 @@
   </div>
 </template>
 
-<script lang="ts">
-let nextId = 0
-</script>
 
 <script setup lang="ts">
-import { computed, onUnmounted } from 'vue'
-import { useSlideContext } from '@slidev/client'
+import { computed } from 'vue'
+import { useClickSteps } from '../utils/click-steps'
 import { colorValue } from '../utils/colors'
 import { richText } from '../utils/rich-text'
 
@@ -51,25 +48,8 @@ const props = defineProps({
 
 const steps = computed(() => props.steps.map(s => (typeof s === 'string' ? { block: s } : s)))
 
-function context() {
-  try { return useSlideContext().$clicksContext }
-  catch { return undefined }
-}
-const clicks = steps.value.length ? context() : undefined
-const info = clicks?.calculateSince('+1', steps.value.length) ?? null
-if (clicks && info) {
-  const id = `block-diagram-${nextId++}`
-  clicks.register(id, info)
-  onUnmounted(() => clicks.unregister(id))
-}
-
-// The step shown: none before the first click, then one per click (all of
-// them outside a slide: the last)
-const index = computed(() => {
-  if (!steps.value.length) return -1
-  if (!clicks || !info) return steps.value.length - 1
-  return Math.min(steps.value.length - 1, clicks.current - info.start)
-})
+const { taken } = useClickSteps(steps.value.length)
+const index = computed(() => taken.value - 1) // -1 before the first click: no step
 const step = computed(() => (index.value >= 0 ? steps.value[index.value] : null))
 const focused = computed(() => props.blocks.find(b => b.id === step.value?.block) ?? null)
 const caption = computed(() => step.value?.caption ?? '')

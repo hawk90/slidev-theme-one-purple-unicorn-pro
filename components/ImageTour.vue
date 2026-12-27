@@ -33,13 +33,11 @@
   </figure>
 </template>
 
-<script lang="ts">
-let nextId = 0
-</script>
 
 <script setup lang="ts">
-import { computed, onUnmounted } from 'vue'
-import { resolveAssetUrl, useSlideContext } from '@slidev/client'
+import { computed } from 'vue'
+import { resolveAssetUrl } from '@slidev/client'
+import { useClickSteps } from '../utils/click-steps'
 import { richText } from '../utils/rich-text'
 import { tourZoom } from '../utils/image-tour'
 
@@ -55,20 +53,8 @@ const props = defineProps({
   width: { type: String, default: '100%' },
 })
 
-function context() {
-  try { return useSlideContext().$clicksContext }
-  catch { return undefined }
-}
-const clicks = context()
-const info = clicks?.calculateSince('+1', props.spots.length) ?? null
-if (clicks && info) {
-  const id = `image-tour-${nextId++}`
-  clicks.register(id, info)
-  onUnmounted(() => clicks.unregister(id))
-}
-
-// before the first click: no spot; then one per click (outside a slide: the last)
-const index = computed(() => (clicks && info ? Math.min(props.spots.length - 1, clicks.current - info.start) : props.spots.length - 1))
+const { taken } = useClickSteps(props.spots.length)
+const index = computed(() => taken.value - 1) // -1 before the first click: no spot
 const spot = computed(() => (index.value >= 0 ? props.spots[index.value] : null))
 const shownSpots = computed(() => props.spots.slice(0, index.value + 1))
 

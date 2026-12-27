@@ -1,5 +1,5 @@
 <template>
-  <div class="timeline" :class="{ 'tl-steps': stepInfo }">
+  <div class="timeline" :class="{ 'tl-steps': stepping }">
     <div
       v-for="(item, i) in items"
       :key="`tl-${i}`"
@@ -31,13 +31,11 @@ interface TimelineItem {
   desc?: string
   color?: string // dot color for this item
 }
-
-let nextId = 0
 </script>
 
 <script setup lang="ts">
-import { computed, onUnmounted } from 'vue'
-import { useSlideContext } from '@slidev/client'
+import { computed } from 'vue'
+import { useClickSteps } from '../utils/click-steps'
 import { richText } from '../utils/rich-text'
 import { colorValue } from '../utils/colors'
 
@@ -54,33 +52,13 @@ const props = defineProps({
 
 const staggerSeconds = 0.12
 
-// Click steps: one click per item, after the clicks before it on the slide
-// (Slidev's clicks context, as v-click uses). Outside a slide: no steps.
-function clicksContext() {
-  try {
-    return useSlideContext().$clicksContext
-  }
-  catch {
-    return undefined
-  }
-}
-const clicks = props.steps ? clicksContext() : undefined
-const stepInfo = clicks?.calculateSince('+1', props.items.length) ?? null
-if (clicks && stepInfo) {
-  const id = `timeline-steps-${nextId++}`
-  clicks.register(id, stepInfo)
-  onUnmounted(() => clicks.unregister(id))
-}
-
-// How many items show: all, or one more per click
-const shown = computed(() => {
-  if (!clicks || !stepInfo) return props.items.length
-  return Math.max(0, Math.min(props.items.length, clicks.current - stepInfo.start + 1))
-})
-const activeIndex = computed(() => stepInfo ? shown.value - 1 : Number(props.active))
+// One click per item
+const { taken, active: stepping } = useClickSteps(props.steps ? props.items.length : 0)
+const shown = computed(() => stepping.value ? taken.value : props.items.length)
+const activeIndex = computed(() => stepping.value ? shown.value - 1 : Number(props.active))
 // With steps each item already moves in on its click; the entrance's fill
 // would show the items not reached yet
-const entrance = computed(() => props.animate && !stepInfo)
+const entrance = computed(() => props.animate && !stepping.value)
 </script>
 
 <style scoped>

@@ -13,13 +13,10 @@
   </div>
 </template>
 
-<script lang="ts">
-let nextId = 0
-</script>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useSlideContext } from '@slidev/client'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useClickSteps } from '../utils/click-steps'
 import { richText } from '../utils/rich-text'
 
 interface Turn { role: 'user' | 'agent' | 'tool' | 'system', text: string, name?: string }
@@ -34,23 +31,9 @@ const props = defineProps({
 
 const names: Record<string, string> = { user: 'You', agent: 'Agent', tool: 'Tool', system: 'System' }
 
-function context() {
-  try { return useSlideContext().$clicksContext }
-  catch { return undefined }
-}
-const clicks = context()
 const steps = Math.max(0, props.turns.length - props.start)
-const info = steps ? clicks?.calculateSince('+1', steps) ?? null : null
-if (clicks && info) {
-  const id = `transcript-${nextId++}`
-  clicks.register(id, info)
-  onUnmounted(() => clicks.unregister(id))
-}
-
-const count = computed(() => {
-  if (!clicks || !info) return props.turns.length
-  return Math.min(props.turns.length, props.start + Math.max(0, clicks.current - info.start + 1))
-})
+const { taken } = useClickSteps(steps)
+const count = computed(() => props.turns.length - steps + taken.value)
 const shown = computed(() => props.turns.slice(0, count.value))
 
 // Scroll to the newest turn, and count the turns entirely above the view

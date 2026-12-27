@@ -24,48 +24,18 @@
   </div>
 </template>
 
-<script lang="ts">
-let nextId = 0
-</script>
-
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
-import { useNav, useSlideContext } from '@slidev/client'
+import { nextTick, onMounted, ref, watch } from 'vue'
+import { useClickSteps } from '../utils/click-steps'
 
 const body = ref<HTMLElement>()
 const heads = ref<string[]>([])
-const info = shallowRef<{ start: number } | null>(null)
-
-function context() {
-  try { return useSlideContext() }
-  catch { return undefined }
-}
-const ctx = context()
-const clicks = ctx?.$clicksContext
-const nav = useNav()
-
-// The sections are known once the Markdown has rendered; the clicks are
-// claimed then (as v-click does when it mounts)
-let id = ''
+// The sections are known once the Markdown has rendered
 onMounted(() => {
   heads.value = [...(body.value?.querySelectorAll('h2') ?? [])].map(h => h.textContent?.trim() ?? '')
-  if (clicks && heads.value.length > 1) {
-    const i = clicks.calculateSince('+1', heads.value.length - 1)
-    if (i) {
-      id = `document-${nextId++}`
-      clicks.register(id, i)
-      info.value = i
-    }
-  }
   nextTick(follow)
 })
-onUnmounted(() => { if (id) clicks?.unregister(id) })
-
-const index = computed(() => {
-  if (!heads.value.length) return 0
-  if (!clicks || !info.value) return heads.value.length - 1
-  return Math.max(0, Math.min(heads.value.length - 1, clicks.current - info.value.start + 1))
-})
+const { taken: index, goTo } = useClickSteps(() => heads.value.length - 1)
 
 function follow() {
   const el = body.value
@@ -76,7 +46,7 @@ watch(index, follow)
 
 function jump(event: MouseEvent, i: number) {
   if (event.detail > 0) (event.currentTarget as HTMLElement).blur()
-  if (info.value && ctx?.$page) nav.go(ctx.$page.value, info.value.start + i - 1)
+  goTo(i)
 }
 </script>
 
