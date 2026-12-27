@@ -97,6 +97,7 @@ export const CASES = {
     empty: { axes: [], data: [] },
     one: { axes: ['Speed'], data: [3] },
     long: { axes: [LONG, LONG, LONG], data: [1, 2, 3], title: LONG },
+    narrow: { style: 'width: 12rem', axes: ['Compute', 'Throughput', 'Latency', 'Occupancy'], data: [1, 2, 3, 4] },
     zero: { axes: ['a', 'b', 'c'], data: [0, 0, 0] },
     negative: { axes: ['a', 'b', 'c'], data: [-1, 2, 3] },
     missing: { axes: ['a', 'b', 'c', 'd'], data: [{ name: 'A', values: [1, 2] }] },

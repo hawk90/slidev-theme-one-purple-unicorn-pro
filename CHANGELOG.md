@@ -6,6 +6,7 @@
 
 - **Long words** (a Korean label without spaces, an identifier): wrap inside `<ChevronFlow>`, `<TeamGrid>`,
   `<LogoWall>`, `<ProsCons>`, `<Cycle>` and `<BlockDiagram>` instead of running out of them or the slide.
+- **`<Radar>`**: axis names too long for its box are cut with "…", as in `<Chart>`, instead of running out of it.
 - **`<Transcript>`**: no "↑ 1 above" on its first turn; a turn without a `role` is the agent's.
 - **`fit: true` with a chart or picture as wide as the slide**: it gets smaller too, not only the text around it.
 - **Reduced motion**: scrolling jumps instead of gliding.

@@ -3,20 +3,20 @@
        the series grow out from the centre once the slide has arrived
        (exports show it drawn) -->
   <figure ref="root" class="radar" :class="{ 'radar-growing': growing }">
-    <svg viewBox="-150 -130 300 260" class="radar-svg" role="img" :aria-label="title || 'Radar chart'">
+    <svg ref="svg" viewBox="-150 -130 300 260" class="radar-svg" role="img" :aria-label="title || 'Radar chart'">
       <g class="radar-grid">
         <polygon v-for="k in rings" :key="k" :points="attr(axes.map(() => k / rings))" />
         <line v-for="(p, i) in pts(axes.map(() => 1))" :key="i" x1="0" y1="0" :x2="p[0]" :y2="p[1]" />
       </g>
       <text
         v-for="(a, i) in axes"
-        :key="a"
+        :key="i"
         class="radar-axis"
         :x="label(i)[0]"
         :y="label(i)[1]"
         :text-anchor="Math.abs(label(i)[0]) < 5 ? 'middle' : label(i)[0] > 0 ? 'start' : 'end'"
         dy="0.32em"
-      >{{ a }}</text>
+      >{{ named[i] }}<title v-if="named[i] !== a">{{ a }}</title></text>
       <g v-for="(s, si) in series" :key="si" class="radar-series" :style="{ '--_c': seriesColor(s, si), transitionDelay: `${si * 120}ms` }">
         <polygon class="radar-area" :points="attr(shown[si])" />
         <circle v-for="(p, i) in pts(shown[si])" :key="i" :cx="p[0]" :cy="p[1]" r="3" class="radar-dot" />
@@ -28,8 +28,8 @@
 
 <script setup lang="ts">
 import ChartLegend from './internal/ChartLegend.vue'
-import { computed, ref } from 'vue'
-import { radarPoints, seriesColor, toSeries, valuesBySeries } from '../utils/chart'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { fitLabels, radarPoints, seriesColor, toSeries, valuesBySeries } from '../utils/chart'
 import { useGrowing } from '../utils/slide-motion'
 import { useTween } from '../utils/tween'
 
@@ -52,6 +52,20 @@ const shown = computed(() => valuesBySeries(series.value, drawn.value))
 const pts = (values: number[]) => radarPoints(values, 1, R)
 const attr = (values: number[]) => pts(values).map(p => p.join(',')).join(' ')
 const label = (i: number) => radarPoints(props.axes.map((_, j) => (j === i ? 1 : 0)), 1, R + 14)[i]
+
+// The names reach past the drawing, as far as the box is wide: half of it, in
+// the drawing's units (nothing is cut before it is measured)
+const svg = ref<SVGSVGElement>()
+const half = ref(Infinity)
+const sizes = new ResizeObserver(([{ contentRect: { width, height } }]) => {
+  if (width && height) half.value = width / Math.min(width / 300, height / 260) / 2
+})
+onMounted(() => sizes.observe(svg.value!))
+onBeforeUnmount(() => sizes.disconnect())
+const named = computed(() => props.axes.map((a, i) => {
+  const x = Math.abs(label(i)[0])
+  return fitLabels([a], x < 5 ? half.value * 2 : half.value - x, 10)[0]
+}))
 
 const growing = useGrowing(root)
 </script>
