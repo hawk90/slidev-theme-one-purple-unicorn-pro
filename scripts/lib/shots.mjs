@@ -58,7 +58,7 @@ export async function slideCount(page, port) {
 // Still pictures: no animation or transition, smooth scroll off; parts that
 // change on every run whatever the theme (an embedded live page, a running
 // countdown's digits) hidden with their layout kept
-const FREEZE = '*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}'
+export const FREEZE = '*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}'
   + ' iframe,.countdown-time{visibility:hidden!important}'
 
 /**

@@ -18,7 +18,8 @@ import path from 'node:path'
 import { chromium } from 'playwright'
 import { decks, flag, option, slideRange, themeRoot, VIEWPORT } from './lib/cli.mjs'
 import { lowContrast, readTexts } from './lib/contrast.mjs'
-import { prepareSlide, slideCount, startDevServer } from './lib/shots.mjs'
+import { FREEZE, slideCount, startDevServer } from './lib/shots.mjs'
+import { compile, goTo, keepTo, onItsOwn, PAGES, ready, watchRest } from './lib/walk.mjs'
 
 const deck = path.resolve(decks()[0] ?? path.join(themeRoot, 'example/slides.md'))
 const modes = { both: ['dark', 'light'], dark: ['dark'], light: ['light'] }[option('mode', 'both')]
@@ -26,24 +27,45 @@ const high = flag('high')
 
 const server = await startDevServer({ cwd: path.dirname(deck), file: path.basename(deck), port: 3990 + Math.floor(Math.random() * 9) })
 const browser = await chromium.launch()
-let failures = 0
+const failing = []
 try {
-  const page = await browser.newPage({ viewport: VIEWPORT })
-  const total = await slideCount(page, server.port)
-  for (const scheme of modes) {
-    for (const n of slideRange(option('pages'), total)) {
-      await prepareSlide(page, server.port, n, { scheme })
-      if (high) await page.evaluate(() => document.documentElement.classList.add('high-contrast'))
-      for (const b of lowContrast(await page.evaluate(readTexts, n))) {
-        failures++
-        console.log(`${scheme}${high ? ' high' : ''} slide ${n}: ${b.ratio}:1 < ${b.need} "${b.text}" ${b.fg} on ${b.bg}`)
-      }
+  const counter = await browser.newPage()
+  const total = await slideCount(counter, server.port)
+  await counter.close()
+  const url = `http://localhost:${server.port}`
+  await compile(url, total)
+
+  const numbers = slideRange(option('pages'), total)
+  const walks = Math.min(numbers.length, Math.floor(PAGES / modes.length))
+  await Promise.all(modes.flatMap(scheme => Array.from({ length: walks }, (_, k) =>
+    check(scheme, numbers.slice(Math.floor(k * numbers.length / walks), Math.floor((k + 1) * numbers.length / walks))))))
+
+  async function check(scheme, slides) {
+    const context = await browser.newContext({ viewport: VIEWPORT, colorScheme: scheme, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await onItsOwn(page)
+    const rested = watchRest(page)
+    await page.goto(`${url}/${slides[0]}`)
+    await keepTo(page, slides)
+    await ready(page, slides[0])
+    await page.evaluate(([dark, high]) => {
+      document.documentElement.classList.toggle('dark', dark)
+      document.documentElement.classList.toggle('high-contrast', high)
+    }, [scheme === 'dark', high])
+    await page.addStyleTag({ content: FREEZE })
+    for (const n of slides) {
+      await goTo(page, n)
+      await ready(page, n)
+      await rested(n)
+      for (const b of lowContrast(await page.evaluate(readTexts, n))) failing.push({ scheme, n, line: `${scheme}${high ? ' high' : ''} slide ${n}: ${b.ratio}:1 < ${b.need} "${b.text}" ${b.fg} on ${b.bg}` })
     }
+    await context.close()
   }
 }
 finally {
   await browser.close()
   server.stop()
 }
-console.log(failures ? `[check:contrast] ${failures} failing text runs` : '[check:contrast] ok')
-process.exit(failures ? 1 : 0)
+for (const { line } of failing.sort((a, b) => a.scheme.localeCompare(b.scheme) || a.n - b.n)) console.log(line)
+console.log(failing.length ? `[check:contrast] ${failing.length} failing text runs` : '[check:contrast] ok')
+process.exit(failing.length ? 1 : 0)

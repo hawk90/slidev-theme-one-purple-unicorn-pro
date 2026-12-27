@@ -28,17 +28,11 @@ jobs:
           - name: browser tests
             run: npm run test:browser
             browser: true
-          - name: contrast, dark, slides 1-90
-            run: npm run check:contrast -- --mode dark --pages 1-90
+          - name: contrast, dark
+            run: npm run check:contrast -- --mode dark
             browser: true
-          - name: contrast, dark, slides 91 on
-            run: npm run check:contrast -- --mode dark --pages 91-999
-            browser: true
-          - name: contrast, light, slides 1-90
-            run: npm run check:contrast -- --mode light --pages 1-90
-            browser: true
-          - name: contrast, light, slides 91 on
-            run: npm run check:contrast -- --mode light --pages 91-999
+          - name: contrast, light
+            run: npm run check:contrast -- --mode light
             browser: true
           - name: Slidev internals and the package
             run: npm run check:slidev && npm run check:pack
@@ -51,13 +45,21 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            example/package.json
       - run: npm ci
       - run: npm install --no-audit --no-fund # its lockfile isn't committed
         working-directory: example
       - if: matrix.browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - if: matrix.browser # what Chromium itself needs is on the runner
         run: |
-          npx playwright install --with-deps chromium
-          sudo apt-get install -y fonts-noto-cjk
+          npx playwright install --only-shell chromium
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk || (sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk)
       - run: ${{ matrix.run }}
       - if: failure() && matrix.browser
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

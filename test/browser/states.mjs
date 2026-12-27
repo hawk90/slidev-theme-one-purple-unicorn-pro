@@ -4,21 +4,20 @@
 import assert from 'node:assert/strict'
 import { after, before, describe, it } from 'node:test'
 import { BLEEDS } from './cases.mjs'
-import { numbered, serve } from './deck.mjs'
+import { named, SERIAL } from './deck.mjs'
 import { broken, difference, leaks, moving, outside } from './page.mjs'
 
-export function testStates(scheme, port) {
-  describe(`every component, ${scheme}, reduced motion`, () => {
-    let deck, view
+export function testStates(deck, scheme, cases) {
+  describe(`${scheme}, reduced motion, ${named(cases)}`, SERIAL, () => {
+    let view
     before(async () => {
-      deck = await serve(port)
-      view = await deck.open({ scheme })
+      view = await deck().open(cases, { scheme })
       await view.load(1)
       view.said()
     })
-    after(() => deck?.close())
+    after(() => view?.close())
 
-    for (const { no, component, title } of numbered) {
+    for (const { no, component, title } of cases) {
       it(title, () => view.keeping(title, async () => {
         await view.go(no)
         const looks = [await view.look(no)]
