@@ -1,0 +1,92 @@
+<template>
+  <!-- One word or number as wide as the slide: the `# ` title, a line of it at
+       a time. `image` shows a picture inside the letters. Text under the title
+       is a caption -->
+  <div ref="root" class="slidev-layout poster slide-bare slide-bg-host" :class="{ 'slide-dark': dark, 'poster-filled': !!image }">
+    <SlideBackground />
+    <slot />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { resolveAssetUrl } from '@slidev/client'
+import SlideBackground from '../components/internal/SlideBackground.vue'
+import { fillWithImage } from '../utils/image-text'
+
+const props = defineProps({
+  /** A picture inside the letters */
+  image: { type: String, default: '' },
+  /** On the dark background in light mode too, as the other emphasis slides */
+  dark: { type: Boolean, default: true },
+})
+
+const root = ref<HTMLElement>()
+let picture: HTMLImageElement | undefined
+let observer: ResizeObserver | undefined
+let clean = () => {}
+
+/** As large as the width takes, and the height leaves room for */
+function fit() {
+  const el = root.value
+  const title = el?.querySelector<HTMLElement>('h1')
+  if (!el || !title || !el.offsetWidth) return
+  clean()
+  const s = getComputedStyle(el)
+  const px = (v: string) => Number.parseFloat(v) || 0
+  const width = el.clientWidth - px(s.paddingLeft) - px(s.paddingRight)
+  const height = el.clientHeight - px(s.paddingTop) - px(s.paddingBottom)
+  const others = [...el.children].filter((c): c is HTMLElement => c instanceof HTMLElement && c !== title && getComputedStyle(c).position !== 'absolute')
+    .reduce((sum, c) => sum + c.offsetHeight + px(getComputedStyle(c).marginTop) + px(getComputedStyle(c).marginBottom), 0)
+  title.style.setProperty('--_size', '100px')
+  const scale = Math.min(width / title.offsetWidth, (height - others) / title.offsetHeight)
+  title.style.setProperty('--_size', `${Math.floor(1000 * scale) / 10}px`)
+  if (picture?.naturalWidth) clean = fillWithImage(title, picture)
+}
+
+onMounted(async () => {
+  if (props.image) {
+    picture = new Image()
+    picture.onload = fit
+    picture.src = resolveAssetUrl(props.image)
+  }
+  observer = new ResizeObserver(fit) // also when its slide is first shown
+  if (root.value) observer.observe(root.value)
+  await document.fonts.ready
+  fit()
+})
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  clean()
+})
+</script>
+
+<style scoped>
+/* Variables: --poster-weight, --poster-gradient, --poster-padding */
+.poster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--poster-padding, 2.5rem 3rem);
+  text-align: center;
+}
+
+.poster :deep(h1) {
+  width: max-content;
+  margin: 0;
+  font-size: var(--_size, 8rem);
+  font-weight: var(--poster-weight, 700);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  text-wrap: nowrap;
+  background-image: var(--poster-gradient, var(--cover-h1-gradient)); /* gradient text: gradients.css */
+}
+
+.poster :deep(h1 ~ p) {
+  margin: 0.5rem 0 0;
+  font-size: 1.35rem;
+  color: var(--text-secondary);
+}
+</style>

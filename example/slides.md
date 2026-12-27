@@ -3594,6 +3594,23 @@ __shared__ float tile[32][32];
 ```
 
 ---
+layout: poster
+---
+
+# 3.2×
+
+`layout: poster`: one word or number, as wide as the slide
+
+---
+layout: poster
+image: /demo-loop.jpg
+---
+
+# 측정 먼저
+
+`image:` a picture inside the letters
+
+---
 layout: section
 ---
 

@@ -226,6 +226,15 @@ Title slides
 | `contentMaxWidth` | String | `"52rem"` |  |
 | `padding` | String | `"4rem 6rem"` |  |
 
+### `poster`
+
+One word or number as wide as the slide: the `# ` title, a line of it at a time. `image` shows a picture inside the letters. Text under the title is a caption
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `dark` | Boolean | `true` | On the dark background in light mode too, as the other emphasis slides |
+| `image` | String | `""` | A picture inside the letters |
+
 ### `quote`
 
 Emphasis slides
