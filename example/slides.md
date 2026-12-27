@@ -937,7 +937,7 @@ Cards, Alerts, Gradients, Buttons
 <svg viewBox="0 0 220 140" width="100%" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" class="text-[var(--primary-400)]">
   <path d="M10 120 C 50 120, 60 30, 110 30 S 170 110, 210 20" />
   <circle cx="110" cy="30" r="8" />
-  <path d="M10 130 H 210" stroke-width="1.5" opacity="0.5" />
+  <path d="M10 130 H 210" stroke-width="1.5" opacity="0.5" stroke-dasharray="6 6" />
 </svg>
 </DrawOn>
 
@@ -1051,6 +1051,24 @@ The slow part was the copy, not the kernel: two days of tuning for 3%.
 </div>
 
 `<Chart type data labels unit max title smooth>`: bars or lines in SVG, no library, in the theme's colors; they grow in on arrival. Lines are smooth curves that never overshoot a value (`:smooth="false"` for straight segments).
+
+---
+
+# Charts: Data That Changes
+
+<div class="grid grid-cols-2 gap-8 items-start">
+
+<Chart title="Change vs. last quarter (%)" unit="%" :labels="['Q1', 'Q2', 'Q3', 'Q4']" :data="[[12, 5, 18, 9], [12, -8, 30, -21]][$clicks] ?? [12, -8, 30, -21]" />
+
+<Chart title="Latency (ms), axis cut at 20" :max="20" :labels="['p50', 'p95', 'p99', 'max']" :data="[4, 9, 17, 85]" />
+
+</div>
+
+<v-click>
+
+With data that depends on `$clicks`, bars, lines and radar shapes glide to the new values, the axis with them. Negative values hang from the zero line; a value above `max` is marked as cut off and keeps its number.
+
+</v-click>
 
 ---
 

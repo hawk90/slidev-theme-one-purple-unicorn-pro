@@ -1,5 +1,31 @@
 # Changelog
 
+## 4.7.0
+
+Accuracy and smoothness, and linting so that mistakes are caught before a commit.
+
+### Features
+
+- **`<Chart>` and `<Radar>` glide to changed data** (#208): with `:data="$clicks ? after : before"`
+  the shapes and the axis move from the old values to the new ones.
+- **`<Benchmark>` entrance** (#212): the bars grow in once the slide has arrived.
+
+### Fixed
+
+- **`.hover-shine`** (#205) plays again (its easing was invalid since 4.6.0).
+- **`<Chart>`** (#206): negative values go below a zero line instead of drawing as 0; a value above
+  `max` is marked as cut off, with its number.
+- **`<DrawOn>`** (#207): dashed strokes stay dashed while they are drawn; arrowheads come in with
+  the end of their line.
+- **`<ImageCompare>`** (#209) follows the pointer without 1% steps.
+- **`<ClickTabs>`** (#210): one underline glides to the active tab.
+- **`<BlockDiagram>`** (#211): the focus frame fades in and out.
+
+### Development
+
+- **ESLint, Stylelint and vue-tsc** (#276): `npm run lint`, run before each commit by
+  `.githooks/pre-commit`; also the theme's own rules (no literal colors or times in components).
+
 ## 4.6.0
 
 Motion polish: one easing system, charts that animate on arrival, and moves by transform.

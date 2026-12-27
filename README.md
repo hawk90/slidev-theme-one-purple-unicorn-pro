@@ -191,15 +191,15 @@ Code uses Slidev's own syntax; the theme styles it:
 | `<HexGrid>` | `items` (titles, or `{ title, icon, color }`; three make a triad), `columns`, `size` (9rem): hexagons in a honeycomb |
 | `<BlockDiagram>` | `blocks` (`[{ id, label, sub, x, y, w, h, color }]`, position and size in % of the stage), `steps` (block ids, or `{ block, caption }`: a focus frame glides to the next on each click, counting in the slide's clicks), `height` (16rem) |
 | `<StackDiagram>` | `layers` (top first: titles, or `{ title, note, color }`), `active` (a title or a 1-based place) |
-| `<DrawOn>` | `duration` (1.5s): draws the strokes of the SVG in its slot once the slide has arrived (exports show them drawn) |
+| `<DrawOn>` | `duration` (1.5s): draws the strokes of the SVG in its slot once the slide has arrived (exports show them drawn); dashes stay dashes, and an arrowhead (`marker-end`) comes in with the end of its line |
 | `<ErrorSpotlight>` | slots `error`, `cause`, `fix` (Markdown, code); `errorTitle`, `causeTitle`, `fixTitle`: a bug story in three panels |
 | `<BeforeAfter>` | slots `before`, `after`; `beforeLabel`, `afterLabel`, `delta` (under the arrow, e.g. `4× faster`) |
-| `<Benchmark>` | `results` (`[{ label, value }]`, the first is the baseline), `unit`, `lowerIsBetter` (true: times; false: rates), `title`: bars, the winner lit, each result's ratio to the baseline |
+| `<Benchmark>` | `results` (`[{ label, value }]`, the first is the baseline), `unit`, `lowerIsBetter` (true: times; false: rates), `title`: bars, the winner lit, each result's ratio to the baseline; the bars grow in on arrival |
 | `<GithubCard>` | `type` (`issue` / `pr`), `repo` (`owner/name`), `number`, `title`, `state` (`open` / `closed` / `merged` / `draft`), `author`, `labels`; nothing is fetched |
 | `<Lesson>` | `title`, `kicker` (`Lesson learned`); its slot is the story |
 | `<ProsCons>` | `pros`, `cons` (lists), `prosTitle`, `consTitle` |
-| `<Chart>` | `type` (`bar` / `line`), `data` (numbers, or `[{ name, values, color }]`), `labels`, `unit`, `max`, `title`, `smooth` (lines: a monotone curve, default; `false` for straight segments): SVG, no library, in the theme's colors; grows in on arrival, a line's dots coming in as it reaches them |
-| `<Radar>` | `axes`, `data` (as `Chart`), `max`, `title` (`--radar-height`): grows out from the centre on arrival |
+| `<Chart>` | `type` (`bar` / `line`), `data` (numbers, or `[{ name, values, color }]`), `labels`, `unit`, `max`, `title`, `smooth` (lines: a monotone curve, default; `false` for straight segments): SVG, no library, in the theme's colors; grows in on arrival, a line's dots coming in as it reaches them. Changed data (`:data="$clicks ? after : before"`) glides to the new values; negative values go below a zero line; a value above `max` is marked as cut off, with its number |
+| `<Radar>` | `axes`, `data` (as `Chart`), `max`, `title` (`--radar-height`): grows out from the centre on arrival; changed data glides |
 | `<EChart>` | `option` (an Apache ECharts option), `height` (18rem): the theme's palette, text and grid colors; SVG renderer, no animation in exports. ECharts is an optional peer dependency: `npm i -D echarts` in a deck that uses it |
 | `<GoogleForm>` | `url` (the form's link), `embed` (the form beside the code), `results` (a published Google Sheet chart's address, shown instead), `link` (the text under the code), `prompt`, `qrSize`: a quiz or poll the room answers on their phones; exports show the code and the link instead of the frames (`--gform-height`) |
 | `<ImageTour>` | `src`, `alt`, `spots` (`[{ x, y, w, h, label }]` in fractions of the image), `mode` (`callout`: numbered pins with notes / `mask`: the rest dims / `zoom`: the image zooms onto the spot), `width`: one spot per click (counts in the slide's clicks; `--tour-color`, `--tour-dim`) |
@@ -402,7 +402,7 @@ Every value below defaults to the theme's look.
 |---|---|
 | Shared tokens | `--radius-lg` (0.75rem: cards, tables, code blocks, boxes; the per-component radius variables default to it), `--transition-fast` / `-base` / `-slow` (150 / 250 / 300 ms, on `--motion-ease`: hover and color feedback), `--shadow-md` / `-lg` / `-xl` (lighter in light mode) |
 | Content slides | `--slide-padding`, `--slide-padding-x`, `--slide-padding-bottom` (20px), `--slide-title-top`, `--slide-font-size` |
-| Code blocks | `--slidev-code-font-size` (0.8rem; Slidev's variable, now followed by the code inside blocks too) |
+| Code blocks | `--slidev-code-font-size` (0.8rem; Slidev's variable) |
 | Emphasis layouts | `--quote-mark-size`, `--quote-size`, `--statement-size`, `--fact-size`, `--full-text-padding` |
 | Code blocks, images | `--code-max-height`, `--image-max-height` (none by default; code that doesn't fit is cut off, never scrolled) |
 | Utility guards | `--grid-padding-x` (2rem side padding on `grid` inside slides), `--flex-wrap` (`flex` wraps by default), `--absolute-max-width` |
@@ -453,7 +453,7 @@ Entrances (`anim-fade-*`, `anim-pop`) start once the slide has arrived: while a 
 
 **Handout and llms.txt**: `slidev build` also writes `llms.txt` (the deck as plain Markdown: each slide's title, text and speaker notes, for search and language models) and `handout.html` (the same as one page to read or print after the talk, each section linking to its slide) into `dist/`. Hidden slides are left out; `handout: false` in the headmatter turns both off.
 
-**Editable PPTX** (`slidev export --format pptx-editable`, Slidev 53.1+, checked in both modes): text comes out as native, editable text boxes. Gradient titles become solid text in the gradient's first color (no stray black copy any more); the slide backgrounds, cards and tables are native shapes. Left out by the exporter: decorations drawn in `::before` / `::after` (link underlines, the macOS window dots, gradient borders), and effects become still. A .pptx names its fonts instead of embedding them, so install the theme's fonts (Noto Sans KR and JetBrains Mono, both on Google Fonts) where the file is opened, or Korean text falls back to a serif. For a deck that must look exactly like the slides, export to PDF.
+**Editable PPTX** (`slidev export --format pptx-editable`, Slidev 53.1+, checked in both modes): text comes out as native, editable text boxes. Gradient titles become solid text in the gradient's first color; the slide backgrounds, cards and tables are native shapes. Left out by the exporter: decorations drawn in `::before` / `::after` (link underlines, the macOS window dots, gradient borders), and effects become still. A .pptx names its fonts instead of embedding them, so install the theme's fonts (Noto Sans KR and JetBrains Mono, both on Google Fonts) where the file is opened, or Korean text falls back to a serif. For a deck that must look exactly like the slides, export to PDF.
 
 ## Colors
 
