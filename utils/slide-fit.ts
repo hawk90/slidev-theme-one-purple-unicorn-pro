@@ -7,6 +7,7 @@ import type { Ref } from 'vue'
 import { useDarkMode } from '@slidev/client'
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { fitSlide, slideOverflows } from './autofit'
+import { onLateStyles } from './late-styles'
 import { LAYOUT_CLASS, LOADING_CLASS, SLIDE_NO_ATTR, SLIDESHOW_ID, slideSelector } from './slidev-dom'
 
 interface Nav { currentPage: Ref<number>, isPrintMode: Ref<boolean> }
@@ -27,7 +28,7 @@ async function fitWhenReady(find: () => HTMLElement | null, wanted: () => boolea
   await document.fonts?.ready
   // a slide compiled on its first visit takes a moment; it is looked
   // for each frame, or it would be seen running over first
-  for (const end = performance.now() + 6000; wanted() && !find() && performance.now() < end;) await frame()
+  while (wanted() && !find()) await frame()
   await frame() // what measures itself (a chart) has done so
   await frame()
   const root = find()
@@ -47,6 +48,7 @@ export function useSlideFit({ currentPage, isPrintMode }: Nav, on: Ref<boolean>,
   }
   watch([currentPage, on, isDark], run) // light and dark differ in borders and padding
   onMounted(run)
+  onBeforeUnmount(onLateStyles(run))
 }
 
 /** A preview: `marker` sits next to its layout. Measured when it comes into

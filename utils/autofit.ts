@@ -3,7 +3,7 @@
 // Opt-in: a slide that doesn't overflow is left alone.
 //
 // - The content (not the title, not absolutely placed layers) is zoomed down
-//   in steps until the slide no longer overflows, never below FLOOR (0.42);
+//   as little as makes the slide no longer overflow, never below FLOOR (0.42);
 //   still too tall at the floor, the slide gets `data-fit-overflow` and a
 //   console warning names it.
 // - A display formula (KaTeX) wider than its box gets a smaller font, to the
@@ -15,13 +15,6 @@
 import { LAYOUT_CLASS, slideSelector } from './slidev-dom.ts' // .ts: node --test loads this file directly
 
 const FLOOR = 0.42
-const STEP = 0.04
-
-/** The scale to try first: what fits if everything shrank evenly */
-export function fitScale(available: number, needed: number, floor = FLOOR): number {
-  if (needed <= available || needed <= 0) return 1
-  return Math.max(floor, Math.floor((available / needed) * 100) / 100)
-}
 
 /** Whether the deck uses slidev-addon-autofit (it does this itself) */
 export const hasAutofitAddon = (addons: unknown) =>
@@ -69,8 +62,8 @@ function parts(root: HTMLElement): HTMLElement[] {
   })
 }
 
-/** What is shrunk, whether it still runs over, and the scale to try first */
-interface Fitting { own: HTMLElement[], over: () => boolean, first: () => number }
+/** What is shrunk, and whether it still runs over */
+interface Fitting { own: HTMLElement[], over: () => boolean }
 
 /** Column layouts (two-cols, three-cols): the column grid always reaches the
  *  bottom (flex: 1) and its columns scroll, so its box says nothing: the
@@ -78,27 +71,25 @@ interface Fitting { own: HTMLElement[], over: () => boolean, first: () => number
 const inColumns = (cols: HTMLElement[]): Fitting => ({
   own: cols,
   over: () => cols.some(c => c.scrollHeight > c.clientHeight + 1),
-  first: () => fitScale(1, Math.max(...cols.map(c => c.scrollHeight / (c.clientHeight || 1)))),
 })
 
 function inFlow(root: HTMLElement, reserve: number): Fitting {
   const own = parts(root)
-  return {
-    own,
-    over: () => overflows(root, own, reserve),
-    first: () => fitScale(root.clientHeight - reserve, root.scrollHeight),
-  }
+  return { own, over: () => overflows(root, own, reserve) }
 }
 
-/** Smaller step by step until it fits, or to the floor */
-function shrink(over: () => boolean, first: number, apply: (scale: number) => void) {
-  let scale = first
-  apply(scale)
-  while (over() && scale > FLOOR) {
-    scale = Math.max(FLOOR, Math.round((scale - STEP) * 100) / 100)
-    apply(scale)
+/** The largest scale (in hundredths) at which it fits, or the floor */
+export function shrink(over: () => boolean, apply: (scale: number) => void) {
+  let fits = FLOOR * 100
+  let tooLarge = 100
+  while (tooLarge - fits > 1) {
+    const middle = Math.floor((fits + tooLarge) / 2)
+    apply(middle / 100)
+    if (over()) tooLarge = middle
+    else fits = middle
   }
-  return scale
+  apply(fits / 100)
+  return fits / 100
 }
 
 const FITTED = ['zoom', 'max-width', 'margin-inline']
@@ -108,16 +99,15 @@ function narrow(p: HTMLElement, scale: number) {
   p.style.setProperty('margin-inline', 'auto')
 }
 
-function shrinkToFit({ own, over, first }: Fitting) {
-  const from = first()
+function shrinkToFit({ own, over }: Fitting) {
   const heights = own.map(p => p.getBoundingClientRect().height)
-  const scale = shrink(over, from, s => own.forEach(p => zoom(p, s)))
+  const scale = shrink(over, s => own.forEach(p => zoom(p, s)))
   // As tall as its width makes it (a chart, a picture at width: 100 %): zoomed
   // down, it filled the width again. That one gets narrower instead
   const filling = over() ? own.filter((p, i) => p.getBoundingClientRect().height > heights[i] * 0.9) : []
   if (!filling.length) return scale
   filling.forEach(p => p.style.removeProperty('zoom'))
-  return shrink(over, from, s => own.forEach(p => (filling.includes(p) ? narrow : zoom)(p, s)))
+  return shrink(over, s => own.forEach(p => (filling.includes(p) ? narrow : zoom)(p, s)))
 }
 
 /** Fit one slide's layout root; returns the scale used (1: untouched) */

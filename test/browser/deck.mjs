@@ -81,7 +81,7 @@ export async function serve(port, deck = slides) {
         await page.goto(`${url}/export?range=${from}-${to}`)
         await page.addStyleTag({ content: '.print-slide-container { border: 0 !important; }' }) // the preview's, not the export's
         await ready(to)
-        await page.waitForFunction(() => !document.querySelector('.slidev-slide-loading'), null, { timeout: 60000 })
+        await page.waitForFunction(() => !document.querySelector('.slidev-slide-loading, [data-slidev-export-pending]'), null, { timeout: 60000 })
         await rested(to)
       },
       look: no => page.evaluate(look, no),

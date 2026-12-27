@@ -13,6 +13,7 @@ const slides = [
   { title: 'Document', markdown: `---\nlayout: document\ntransition: none\n---\n\n${['A', 'B', 'C'].map(h => `## ${h}\n\n${'Some text.\n\n'.repeat(9)}`).join('')}` },
   slide('Break', '<Countdown :minutes="1" />'),
   slide('EChart', '<EChart :option="{ xAxis: { data: [1, 2] }, yAxis: {}, series: [{ type: \'bar\', data: [3, 5] }] }" />'),
+  { title: 'Long', markdown: `---\nfit: true\ntransition: none\n---\n\n# Long\n\n${'A line.\n\n'.repeat(16)}` },
 ]
 export const acts = slides.map((s, i) => ({ ...s, no: i + 2 }))
 const no = Object.fromEntries(acts.map(s => [s.title, s.no]))
@@ -76,17 +77,31 @@ export const testActs = deck => describe('what a presenter does', SERIAL, () => 
     const own = await deck().open(acts)
     await own.load(no.Start)
     await own.page.route('**/demo-loop.jpg', async (route) => {
-      await new Promise(done => setTimeout(done, 2500))
+      await new Promise(done => setTimeout(done, 9000)) // nothing else arrives meanwhile
       await route.continue()
     })
     await own.page.goto(new URL(`/export?range=${no.Pictures}`, own.page.url()).href)
     const there = await own.page.waitForFunction(() => {
       const picture = document.querySelector('.print-slide-container img.lightbox')
-      return picture && !document.querySelector('.slidev-slide-loading') && { complete: picture.complete }
+      return picture && !document.querySelector('.slidev-slide-loading, [data-slidev-export-pending]') && { complete: picture.complete }
     }, null, { timeout: 20000 })
     assert.deepEqual(await there.jsonValue(), { complete: true })
     await own.close()
   })
+  for (const [where, open] of [['', own => own.load(no.Long)], [' in an export', own => own.exported(no.Long, no.Long)]]) {
+    it(`a slide is fitted again when a style comes late${where}`, async () => {
+      const own = await deck().open(acts)
+      await own.load(no.Start)
+      await open(own)
+      const zoom = () => Number(document.querySelector(`[data-slidev-no="${window.long}"] .slidev-layout p`).style.zoom)
+      await own.page.evaluate((n) => { window.long = n }, no.Long)
+      await own.page.waitForFunction(zoom)
+      const before = await own.page.evaluate(zoom)
+      await own.page.evaluate(() => { document.querySelector('style[data-vite-dev-id$="__uno.css"]').textContent += '.slidev-layout p { padding: 0.6rem 0 }' })
+      await own.page.waitForFunction(`(${zoom})() < ${before} && !document.querySelector('[data-slidev-export-pending]')`, null, { timeout: 5000 })
+      await own.close()
+    })
+  }
   it('a countdown goes by the clock, not by its ticks', async () => {
     await view.go(no.Break)
     const [before, after] = await view.page.evaluate(async () => {

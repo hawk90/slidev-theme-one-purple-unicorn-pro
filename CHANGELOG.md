@@ -23,6 +23,7 @@
 - **`layout: poster`** (#223): one word or number as wide as the slide, with a gradient or a picture inside the letters.
 - **`layout: chapter`** (#224): a slide between chapters with the number, the title and where in the talk it is.
 - **`fit: true`** on a slide opened for the first time: it is fitted as it appears, not a moment after it was seen running over.
+- **`fit: true`** shrinks a slide no more than it has to: text was up to 4 % smaller than needed, and could come out at another size in an export.
 - **`bg: contours`, `halftone`, `paper`, `rays`** (#225): four more generated backgrounds; `bgMotion: true` lets any pattern
   drift slowly.
 - **Titles with a text effect** (`# <TextIn>Title</TextIn>`, `# <Handwriting text="Title" />`) keep their words in stages, sections and the
@@ -41,7 +42,10 @@
 - **Bibliography names** keep their accents (`Schr{\"o}dinger`), `and others` reads "et al."; a contact's `url: example.com` is no longer a broken link; the handout names all `authors:`.
 - **`one-purple-unicorn-lint`** reads the slides of every file (`src:`), numbered as shown, and knows the deck's components in subfolders.
 - **Exports wait for the slides' pictures**: on a busy computer one (the footer's logo) could be missing from
-  the PDF, and a slide that took over 15 s to compile could be captured before its effects were redrawn.
+  the PDF, and a slide that took over 15 s to compile could be captured before its effects were redrawn. What doesn't come
+  within `--timeout` now fails the export instead of going missing in it.
+- **`fit: true`** also shrinks a slide that took over 6 s to compile; it ran over the footer. Styles that a
+  dev server sends late are taken into account, in exports too.
 
 ## 4.7.1
 

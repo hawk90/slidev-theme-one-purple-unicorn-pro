@@ -1,15 +1,22 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { fitScale, hasAutofitAddon } from '../utils/autofit.ts'
+import { hasAutofitAddon, shrink } from '../utils/autofit.ts'
 
-describe('fitScale', () => {
-  it('1 when it fits; the ratio when not; never below the floor', () => {
-    assert.equal(fitScale(500, 400), 1)
-    assert.equal(fitScale(500, 1000), 0.5)
-    assert.equal(fitScale(500, 750), 0.66)
-    assert.equal(fitScale(100, 1000), 0.42)
-    assert.equal(fitScale(500, 0), 1)
+describe('shrink', () => {
+  /** A content `height` tall in a room of 500 */
+  const shrunk = (height: number) => {
+    let scale = 1
+    const result = shrink(() => height * scale > 500, (s) => { scale = s })
+    assert.equal(scale, result) // left at what it says
+    return result
+  }
+  it('the largest scale that fits, whatever is a pixel more or less', () => {
+    assert.equal(shrunk(501), 0.99)
+    assert.equal(shrunk(627), 0.79)
+    assert.equal(shrunk(633), 0.78)
+    assert.equal(shrunk(1000), 0.5)
   })
+  it('the floor when nothing fits', () => assert.equal(shrunk(9000), 0.42))
 })
 
 describe('hasAutofitAddon', () => {

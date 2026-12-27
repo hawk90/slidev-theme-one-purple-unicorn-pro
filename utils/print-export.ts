@@ -9,7 +9,8 @@ import type { TextShadowJob } from './print-effects'
 import { redrawBoxShadow, redrawRing, redrawTextShadows, RING_DONE, textShadowJob } from './print-effects'
 import { canRedraw, noPseudoClass } from './print-canvas'
 import { isPrintMode, onPrintModeChange } from './print-mode'
-import { addHold, extendHold, hold, isHolding, release, picturesLoaded, removePageHold, slidesLoaded } from './export-hold'
+import { onLateStyles } from './late-styles'
+import { addHold, fontsLoaded, hold, isHolding, release, picturesLoaded, removePageHold, slidesLoaded } from './export-hold'
 import { CHROME_CLASS } from './layouts'
 import { record, undoAll } from './dom-journal'
 import { HIDDEN_SLIDE, LAYOUT_CLASS, LOADING_CLASS, SLIDE_NO_ATTR } from './slidev-dom'
@@ -145,7 +146,7 @@ function start() {
 
   /** True: still waiting for the slides, keep holding */
   async function run() {
-    await document.fonts.ready
+    await fontsLoaded()
     if (!isPrintMode() || !canRedraw()) return false
     if (added) {
       await picturesLoaded()
@@ -158,18 +159,16 @@ function start() {
       schedule() // still compiling (Slidev shows nothing, then its own loading)
       return true
     }
-    extendHold()
     // KaTeX loads on demand (rich-text.ts): let the props' math render
     await katexSettled()
     await nextTick()
-    await picturesLoaded()
+    await Promise.all([fontsLoaded(), picturesLoaded()])
     added = new Set()
     redraw([document])
     return false
   }
 
   watchContent((els) => {
-    if (!added && !isHolding()) hold() // later than the hold lasted
     for (const el of els) {
       added?.add(el)
       if (isHolding()) [el, ...el.querySelectorAll('*')].filter(e => e.hasAttribute(SLIDE_NO_ATTR)).forEach(addHold)
@@ -178,13 +177,16 @@ function start() {
   })
   schedule()
 
-  watchColorScheme(() => {
-    if (!added) return // no pass yet: the first one sees the new scheme
-    hold()
-    undoAll()
-    added = null
+  const startOver = () => {
+    if (added) {
+      hold()
+      undoAll()
+      added = null
+    }
     schedule()
-  })
+  }
+  watchColorScheme(startOver)
+  onLateStyles(startOver)
 }
 
 /** After setupPrintMode (setup/main.ts): starts on the first export page */

@@ -1,10 +1,11 @@
 // `slidev export` waits for two things before it captures: that no
 // .slidev-slide-loading is left (in the page, or with --per-slide inside the
 // slide's [data-slidev-no] element), then that nothing says
-// data-slidev-export-pending, each at most 30 s. The redraws (print-export.ts)
-// hold the capture with both until the slides have settled and been redrawn; a
-// slide that never comes or a font that never loads must not fail the export, so
-// each is let go in time. A slide that comes later than that is held again.
+// data-slidev-export-pending. The redraws (print-export.ts) hold the capture
+// with both until the slides have settled and been redrawn. Slidev fails when
+// either takes longer than its --timeout (30 s): so should a slide or a picture
+// of the deck that doesn't come, rather than be missing without a word. Only
+// what another site doesn't send is given up here.
 //
 // Slidev itself waits for the network to fall silent, which a server just
 // started does while it compiles, long before the pictures are asked for.
@@ -14,8 +15,7 @@
 
 import { HIDDEN_SLIDE, LOADING_CLASS, PENDING_ATTR, SLIDE_NO_ATTR } from './slidev-dom'
 
-const LOADING_MS = 15000
-const PENDING_MS = 25000 // from then on
+const LOADING_MS = 15000 // then the second one holds: Slidev times each on its own
 const PAGE_HOLD_ID = 'theme-export-hold'
 
 const holds = new Set<HTMLElement>()
@@ -47,17 +47,8 @@ export function hold() {
   }
   else addHold(document.body)
   document.querySelectorAll(`[${SLIDE_NO_ATTR}]`).forEach(addHold)
-  extendHold()
-}
-
-/** The time starts over, when there is a hold */
-export function extendHold() {
-  if (!holding) return
   clearTimeout(limit)
-  limit = setTimeout(() => {
-    removeHolds()
-    limit = setTimeout(release, PENDING_MS)
-  }, LOADING_MS)
+  limit = setTimeout(removeHolds, LOADING_MS)
 }
 
 function removeHolds() {
@@ -86,32 +77,40 @@ export function slidesLoaded() {
 
 const SILENT_MS = 8000
 
-/** Calls back when nothing at all has arrived for SILENT_MS; returns a stop */
-function onSilence(then: () => void) {
-  let timer = setTimeout(then, SILENT_MS)
-  const arrivals = new PerformanceObserver(() => {
-    clearTimeout(timer)
-    timer = setTimeout(then, SILENT_MS)
+/** `wanted`, or that nothing at all has arrived for SILENT_MS */
+function orSilence(wanted: Promise<unknown>) {
+  return new Promise<void>((done) => {
+    let timer = setTimeout(over, SILENT_MS)
+    const arrivals = new PerformanceObserver(() => {
+      clearTimeout(timer)
+      timer = setTimeout(over, SILENT_MS)
+    })
+    function over() {
+      clearTimeout(timer)
+      arrivals.disconnect()
+      done()
+    }
+    arrivals.observe({ type: 'resource' })
+    wanted.then(over, over)
   })
-  arrivals.observe({ type: 'resource' })
-  return () => {
-    clearTimeout(timer)
-    arrivals.disconnect()
-  }
 }
 
-/** The shown pictures have loaded, or failed to. They wait in line behind the
- *  slides' code, so they are given up only when nothing else arrives either. (A
- *  lazy one far down the page isn't even asked for) */
+/** The fonts of what is on the page have loaded; they come from another site */
+export function fontsLoaded() {
+  document.body.getBoundingClientRect() // a font is asked for as its text is laid out
+  return orSilence(document.fonts.ready)
+}
+
+const isOwn = (picture: HTMLImageElement) => new URL(picture.currentSrc || picture.src, location.href).origin === location.origin
+
+/** The shown pictures have loaded, or failed to. (A lazy one far down the page
+ *  isn't even asked for) */
 export async function picturesLoaded() {
   const pictures = (shown('img') as HTMLImageElement[]).filter(el => !el.complete && el.loading !== 'lazy')
-  if (!pictures.length) return
-  await new Promise<void>((done) => {
-    const stop = onSilence(done)
-    const over = (picture: HTMLImageElement) => new Promise((then) => {
-      picture.addEventListener('load', then, { once: true })
-      picture.addEventListener('error', then, { once: true })
-    })
-    Promise.all(pictures.map(over)).then(() => { stop(); done() })
-  })
+  const over = (some: HTMLImageElement[]) => Promise.all(some.map(picture => new Promise((then) => {
+    picture.addEventListener('load', then, { once: true })
+    picture.addEventListener('error', then, { once: true })
+  })))
+  const others = pictures.filter(picture => !isOwn(picture))
+  await Promise.all([over(pictures.filter(isOwn)), others.length && orSilence(over(others))])
 }
