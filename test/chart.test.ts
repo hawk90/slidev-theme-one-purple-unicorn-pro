@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { easingOf, linePath, niceDomain, niceScale, pointFractions, radarPoints, shortNumber, timeAtProgress, toSeries } from '../utils/chart.ts'
+import { easingOf, fitLabels, linePath, niceDomain, niceScale, pointFractions, radarPoints, shortNumber, timeAtProgress, toSeries } from '../utils/chart.ts'
 
 describe('chart helpers', () => {
   it('niceScale', () => {
@@ -32,6 +32,18 @@ describe('chart helpers', () => {
   it('shortNumber', () => {
     assert.deepEqual([12, 1200, 2500000, 3e9, 0.125].map(shortNumber), ['12', '1.2k', '2.5M', '3G', '0.125'])
     assert.deepEqual([1250, -1250, 0.0004, 0.1 + 0.2, 995, 999999, 0].map(shortNumber), ['1.25k', '-1.25k', '0.0004', '0.3', '995', '1M', '0'])
+  })
+})
+
+describe('fitLabels', () => {
+  it('leaves labels that fit', () => assert.deepEqual(fitLabels(['a', 'b'], 40, 10), ['a', 'b']))
+  it('thins out a long list', () => {
+    const shown = fitLabels(Array.from({ length: 12 }, (_, i) => `day ${i}`), 20, 10)
+    assert.deepEqual(shown.map(Boolean), [true, false, false, true, false, false, true, false, false, true, false, false])
+  })
+  it('cuts long names in a short one, by their width', () => {
+    assert.deepEqual(fitLabels(['abcdefghij', 'ab'], 36, 10), ['abcd…', 'ab'])
+    assert.deepEqual(fitLabels(['가나다라마바', 'ab'], 36, 10), ['가나…', 'ab'])
   })
 })
 

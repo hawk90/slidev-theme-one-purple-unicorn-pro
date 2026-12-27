@@ -9,12 +9,12 @@
            the new ones come in, all of them moving with the scale -->
       <g class="chart-grid">
         <template v-for="t in gridLines" :key="t.v">
-          <line :x1="PAD_L" :x2="W - PAD_R" :y1="y(t.v)" :y2="y(t.v)" :class="{ 'chart-zero': t.v === 0 && scale.bottom < 0 }" :opacity="t.opacity" />
-          <text :x="PAD_L - 6" :y="y(t.v)" dy="0.32em" text-anchor="end" :opacity="t.opacity">{{ shortNumber(t.v) }}{{ t.v === scale.top ? unitSuffix : '' }}</text>
+          <line :x1="padL" :x2="W - PAD_R" :y1="y(t.v)" :y2="y(t.v)" :class="{ 'chart-zero': t.v === 0 && scale.bottom < 0 }" :opacity="t.opacity" />
+          <text :x="padL - 6" :y="y(t.v)" dy="0.32em" text-anchor="end" :opacity="t.opacity">{{ tickLabel(t.v) }}</text>
         </template>
       </g>
       <g class="chart-labels">
-        <text v-for="(l, i) in labels" :key="l + i" :x="cx(i)" :y="H - 6" text-anchor="middle">{{ l }}</text>
+        <text v-for="(l, i) in shownLabels" :key="l + i" :x="cx(i)" :y="H - 6" text-anchor="middle">{{ l }}<title v-if="l !== labels[i]">{{ labels[i] }}</title></text>
       </g>
       <!-- bars: the series side by side in each slot. They grow out of the
            zero line (cut off on its other side), up or down, so their corners
@@ -62,7 +62,7 @@
       <g v-for="c in cuts" :key="`${c.si}-${c.i}`" class="chart-cut" :style="{ '--_c': color(series[c.si], c.si) }">
         <path v-if="type === 'bar'" class="chart-break" :d="`M${c.x - barW / 2 - 1},${PAD_T + 15}l${barW + 1},-6`" />
         <path v-else class="chart-arrow" :d="`M${c.x},${PAD_T - 5}l5,8h-10z`" />
-        <text :x="c.x" :y="type === 'bar' ? PAD_T - 3 : PAD_T - 7" text-anchor="middle">{{ shortNumber(c.v) }}</text>
+        <text v-if="c.text" :x="c.x" :y="type === 'bar' ? PAD_T - 3 : PAD_T - 7" text-anchor="middle">{{ c.text }}</text>
       </g>
     </svg>
     <div v-if="series.length > 1 || series[0]?.name" class="chart-legend">
@@ -74,7 +74,7 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
 import { colorValue } from '../utils/colors'
-import { growthDelay, linePath, niceDomain, pointFractions, SERIES_COLORS, shortNumber, timeAtProgress, toSeries } from '../utils/chart'
+import { fitLabels, growthDelay, linePath, niceDomain, pointFractions, SERIES_COLORS, shortNumber, textWidth, timeAtProgress, toSeries } from '../utils/chart'
 import { onSlideArrival } from '../utils/slide-motion'
 import { useTween } from '../utils/tween'
 
@@ -95,10 +95,10 @@ const props = defineProps({
 
 const W = 600
 const H = 300
-const PAD_L = 48
 const PAD_R = 12
 const PAD_T = 12
 const PAD_B = 26
+const FONT = 11 // the axes' (in the styles below)
 
 const series = computed(() => toSeries(props.data))
 const count = computed(() => Math.max(props.labels.length, ...series.value.map(s => s.values.length), 1))
@@ -107,26 +107,33 @@ const scale = computed(() => {
   const known = all.value.filter(v => !Number.isNaN(v))
   return niceDomain(Math.min(0, ...known), props.max ?? Math.max(0, ...known))
 })
-const slot = computed(() => (W - PAD_L - PAD_R) / count.value)
-const barW = computed(() => (slot.value * 0.76) / Math.max(1, series.value.length))
-const cx = (i: number) => PAD_L + slot.value * (i + 0.5)
+const ticks = computed(() => {
+  const { bottom, top, step } = scale.value
+  return Array.from({ length: Math.round((top - bottom) / step) + 1 }, (_, i) => (i + Math.round(bottom / step)) * step)
+})
+const unitSuffix = computed(() => (props.unit ? ` ${props.unit}` : ''))
+const tickLabel = (v: number) => shortNumber(v) + (v === scale.value.top ? unitSuffix.value : '')
+const tickRoom = computed(() => Math.max(48, 8 + Math.max(...ticks.value.map(v => textWidth(tickLabel(v), FONT)))))
 
-// What is drawn: the axis and the values, gliding to new ones when the data
+// What is drawn: the axis, the room for its numbers and the values, gliding to new ones when the data
 // changes (`:data="$clicks ? after : before"`)
 const root = ref<HTMLElement>()
-const { values: drawn, progress } = useTween(root, () => [scale.value.bottom, scale.value.top, ...all.value])
+const { values: drawn, progress } = useTween(root, () => [scale.value.bottom, scale.value.top, tickRoom.value, ...all.value])
 const shown = computed(() => {
-  let k = 2
+  let k = 3
   return series.value.map(s => s.values.map(() => drawn.value[k++]))
 })
+const padL = computed(() => drawn.value[2])
+const slot = computed(() => (W - padL.value - PAD_R) / count.value)
+const shownLabels = computed(() => fitLabels(props.labels.map(String), slot.value, FONT))
+const barW = computed(() => (slot.value * 0.76) / Math.max(1, series.value.length))
+const cx = (i: number) => padL.value + slot.value * (i + 0.5)
+
 const at = (v: number, bottom: number, top: number) => PAD_T + (1 - (v - bottom) / (top - bottom)) * (H - PAD_T - PAD_B)
 const y = (v: number) => at(v, drawn.value[0], drawn.value[1])
 /** A value's place, held at the top of the axis */
 const py = (v: number) => Math.max(PAD_T, y(v))
 
-const ticksOf = (s: { bottom: number, top: number, step: number }) =>
-  Array.from({ length: Math.round((s.top - s.bottom) / s.step) + 1 }, (_, i) => (i + Math.round(s.bottom / s.step)) * s.step)
-const ticks = computed(() => ticksOf(scale.value))
 const oldTicks = ref<number[]>([])
 watch(ticks, (_, before) => { oldTicks.value = before })
 const gridLines = computed(() => {
@@ -141,10 +148,16 @@ const gridLines = computed(() => {
 })
 
 const barX = (si: number, i: number) => cx(i) - slot.value / 2 + slot.value * 0.12 + si * barW.value
-const cuts = computed(() => shown.value.flatMap((values, si) => values.flatMap((v, i) =>
-  v > drawn.value[1] ? [{ si, i, v, x: props.type === 'bar' ? barX(si, i) + (barW.value - 2) / 2 : cx(i) }] : [])))
+const cuts = computed(() => {
+  const list = shown.value.flatMap((values, si) => values.flatMap((v, i) => (v > drawn.value[1] ? [{ si, i, v }] : [])))
+  return list.map((c) => {
+    if (props.type === 'bar') return { ...c, x: barX(c.si, c.i) + (barW.value - 2) / 2, text: shortNumber(c.v) }
+    // lines cut at the same place share one text
+    const here = list.filter(o => o.i === c.i)
+    return { ...c, x: cx(c.i), text: here[0] === c ? here.map(o => shortNumber(o.v)).join(', ') : '' }
+  })
+})
 const color = (s: { color?: string }, i: number) => (s.color ? colorValue(s.color) : undefined) ?? SERIES_COLORS[i % SERIES_COLORS.length]
-const unitSuffix = computed(() => (props.unit ? ` ${props.unit}` : ''))
 
 const clipId = `chart-clip-${useId()}`
 const barDelay = (i: number) => growthDelay(i, count.value)

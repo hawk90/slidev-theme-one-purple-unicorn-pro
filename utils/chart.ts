@@ -56,6 +56,32 @@ export function shortNumber(n: number): string {
   return `${round(n / 1000 ** i)}${['', 'k', 'M', 'G'][i]}`
 }
 
+const WIDE = /[\u1100-\u11FF\u2E80-\uD7FF\uF900-\uFAFF\uFF00-\uFF60]/
+const charWidth = (c: string) => (WIDE.test(c) ? 1 : 0.6)
+/** About how wide a text is in the charts' monospace font (CJK characters are a full em) */
+export const textWidth = (text: string, size: number) => [...text].reduce((w, c) => w + charWidth(c), 0) * size
+
+/**
+ * The labels under an axis with `slot` room for each, so that none overlap:
+ * of a long list every 2nd, 3rd… one (the others ''), in a short one the long
+ * ones cut with "…".
+ */
+export function fitLabels(labels: string[], slot: number, size: number): string[] {
+  const room = slot - size * 0.6
+  const widest = Math.max(0, ...labels.map(l => textWidth(l, size)))
+  if (widest <= room) return labels
+  if (labels.length > 10) {
+    const every = Math.ceil((widest + size * 0.6) / slot)
+    return labels.map((l, i) => (i % every ? '' : l))
+  }
+  return labels.map((l) => {
+    if (textWidth(l, size) <= room) return l
+    let cut = [...l]
+    while (cut.length > 1 && textWidth(`${cut.join('')}…`, size) > room) cut = cut.slice(0, -1)
+    return `${cut.join('').trimEnd()}…`
+  })
+}
+
 /** Bars start one after another, 60ms apart, all within the first 30% of the
  *  growth however many there are (a CSS transition-delay) */
 export const growthDelay = (i: number, count: number) =>
