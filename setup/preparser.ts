@@ -14,7 +14,9 @@
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import type { SlidevPreparserExtension as PreparserExtension } from '@slidev/types'
 import { definePreparserSetup } from '@slidev/types'
+import { isOff } from '../utils/frontmatter'
 import type { SnippetRef } from '../utils/snippets'
 import { replaceLines } from '../utils/fences'
 import { blobUrl, dedent, parseSnippet, pickLines, snippetLang } from '../utils/snippets'
@@ -71,20 +73,16 @@ function snippetBlock(ref: SnippetRef, root: string, repoOf: (dir: string) => Re
   return [...block, '', `<a class="snippet-source" href="${url}" target="_blank" rel="noopener">${name}#${place} ↗</a>`]
 }
 
-export default definePreparserSetup(({ filepath, headmatter }) => {
-  const root = path.dirname(filepath)
+interface Deck { root: string, headmatter: Record<string, any> }
+
+function snippetRanges({ root, headmatter }: Deck): PreparserExtension {
   const repos = new Map<string, Repo | null>()
   const repoOf = (dir: string) => {
     if (headmatter.snippetLinks === false) return null
     if (!repos.has(dir)) repos.set(dir, readRepo(dir, headmatter.snippetBranch))
     return repos.get(dir)!
   }
-  let structure = newStructure()
-  // shared with vite.config.ts in the same process (they load as different modules)
-  const deck: { slides: DeckSlide[], headmatter: Record<string, any> } = ((globalThis as any).__onePurpleUnicornDeck ??= { slides: [], headmatter: {} })
-  let altSlide = 0
-
-  return [{
+  return {
     name: 'one-purple-unicorn:snippet-ranges',
     transformRawLines(lines) {
       replaceLines(lines, (line) => {
@@ -96,60 +94,84 @@ export default definePreparserSetup(({ filepath, headmatter }) => {
         return [`> ⚠ \`${ref.path}[${ref.range}]\`: ${block.error}`]
       })
     },
-  }, {
-    // Citations and numbered labels (utils/references.ts): `bibliography:
-    // refs.bib` (or a list) in the headmatter, [@key] in the text, and
-    // <References /> where the list goes
-    name: 'one-purple-unicorn:references',
-    transformRawLines(lines) {
-      const files = [headmatter.bibliography].flat().filter(Boolean).map(String)
-      const bib = new Map<string, BibEntry>()
-      for (const f of files) {
-        const file = path.resolve(root, f.replace(/^@\//, ''))
-        if (!fs.existsSync(file)) { console.warn(`[theme] bibliography ${f}: no such file`); continue }
-        for (const e of parseBibtex(fs.readFileSync(file, 'utf8'))) bib.set(e.key, e)
-      }
-      const numbered = collect(lines, k => bib.has(k))
-      if (!numbered.cites.length && !numbered.labels.size && !lines.some(l => /<References\b/.test(l))) return
-      apply(lines, numbered, bib, w => console.warn(`[theme] reference: ${w}`))
-    },
-  }, {
-    // Missing local pictures become a placeholder naming the path, instead
-    // of a slide that fails to compile (utils/missing-assets.ts)
-    name: 'one-purple-unicorn:missing-assets',
-    transformRawLines(lines) {
-      const exists = (src: string) => {
-        const rel = decodeURI(src)
-        if (rel.startsWith('/')) return fs.existsSync(path.join(root, 'public', rel)) || fs.existsSync(path.join(root, rel))
-        return fs.existsSync(path.resolve(root, rel))
-      }
-      for (const src of replaceMissingAssets(lines, exists)) console.warn(`[theme] missing asset: ${src} (a placeholder shows on the slide)`)
-    },
-  }, {
-    // Pictures without alt text: a warning each (utils/alt-lint.ts);
-    // `altLint: false` turns it off
+  }
+}
+
+function readBibliography({ root, headmatter }: Deck) {
+  const bib = new Map<string, BibEntry>()
+  for (const f of [headmatter.bibliography].flat().filter(Boolean).map(String)) {
+    const file = path.resolve(root, f.replace(/^@\//, ''))
+    if (!fs.existsSync(file)) { console.warn(`[theme] bibliography ${f}: no such file`); continue }
+    for (const e of parseBibtex(fs.readFileSync(file, 'utf8'))) bib.set(e.key, e)
+  }
+  return bib
+}
+
+// Citations and numbered labels (utils/references.ts): `bibliography:
+// refs.bib` (or a list) in the headmatter, [@key] in the text, and
+// <References /> where the list goes
+const references = (deck: Deck): PreparserExtension => ({
+  name: 'one-purple-unicorn:references',
+  transformRawLines(lines) {
+    const bib = readBibliography(deck)
+    const numbered = collect(lines, k => bib.has(k))
+    if (!numbered.cites.length && !numbered.labels.size && !lines.some(l => /<References\b/.test(l))) return
+    apply(lines, numbered, bib, w => console.warn(`[theme] reference: ${w}`))
+  },
+})
+
+// Missing local pictures become a placeholder naming the path, instead of a
+// slide that fails to compile (utils/missing-assets.ts)
+const missingAssets = ({ root }: Deck): PreparserExtension => ({
+  name: 'one-purple-unicorn:missing-assets',
+  transformRawLines(lines) {
+    const exists = (src: string) => {
+      const rel = decodeURI(src)
+      const places = rel.startsWith('/') ? [path.join(root, 'public', rel), path.join(root, rel)] : [path.resolve(root, rel)]
+      return places.some(p => fs.existsSync(p))
+    }
+    for (const src of replaceMissingAssets(lines, exists)) console.warn(`[theme] missing asset: ${src} (a placeholder shows on the slide)`)
+  },
+})
+
+// Pictures without alt text: a warning each (utils/alt-lint.ts);
+// `altLint: false` turns it off
+function altLint({ headmatter }: Deck): PreparserExtension {
+  let no = 0
+  return {
     name: 'one-purple-unicorn:alt-lint',
-    transformRawLines() { altSlide = 0 },
+    transformRawLines() { no = 0 },
     async transformSlide(content, frontmatter) {
-      altSlide++
-      if (headmatter.altLint === false || headmatter.altLint === 'false') return undefined
-      for (const src of picturesWithoutAlt(content)) console.warn(`[theme] slide ${altSlide}: ${src} has no alt text (alt="" if it is decoration)`)
-      if (layoutNeedsAlt(frontmatter)) console.warn(`[theme] slide ${altSlide}: layout ${frontmatter.layout} has no \`alt:\` for its picture (alt: "" if it is decoration)`)
+      no++
+      if (isOff(headmatter.altLint)) return undefined
+      for (const src of picturesWithoutAlt(content)) console.warn(`[theme] slide ${no}: ${src} has no alt text (alt="" if it is decoration)`)
+      if (layoutNeedsAlt(frontmatter)) console.warn(`[theme] slide ${no}: layout ${frontmatter.layout} has no \`alt:\` for its picture (alt: "" if it is decoration)`)
       return undefined
     },
-  }, {
-    // Sections, transitions and continued titles (utils/structure.ts), with
-    // `structure: true` (or `structure: { transitions: false }`)
+  }
+}
+
+// Sections, transitions and continued titles (utils/structure.ts), with
+// `structure: true` (or `structure: { transitions: false }`)
+function structured({ headmatter }: Deck): PreparserExtension {
+  let state = newStructure()
+  return {
     name: 'one-purple-unicorn:structure',
-    transformRawLines() { structure = newStructure() }, // runs before the slides are cut: one parse, one walk
+    transformRawLines() { state = newStructure() }, // runs before the slides are cut: one parse, one walk
     async transformSlide(content, frontmatter) {
       const opt = headmatter.structure
-      if (!opt || opt === 'false') return undefined
-      return structureSlide(structure, content, frontmatter, !(typeof opt === 'object' && 'transitions' in opt && opt.transitions === false))
+      if (!opt || isOff(opt)) return undefined
+      return structureSlide(state, content, frontmatter, opt.transitions !== false)
     },
-  }, {
-    // Last: the slides as they end up, for the handout and llms.txt that
-    // `slidev build` writes (vite.config.ts, utils/handout.ts)
+  }
+}
+
+// The slides as they end up, for the handout and llms.txt that `slidev build`
+// writes (vite.config.ts, utils/handout.ts)
+function handout({ headmatter }: Deck): PreparserExtension {
+  // shared with vite.config.ts in the same process (they load as different modules)
+  const deck: { slides: DeckSlide[], headmatter: Deck['headmatter'] } = ((globalThis as any).__onePurpleUnicornDeck ??= { slides: [], headmatter: {} })
+  return {
     name: 'one-purple-unicorn:handout',
     transformRawLines() {
       deck.slides = []
@@ -165,5 +187,11 @@ export default definePreparserSetup(({ filepath, headmatter }) => {
       if (last && note) last.note = note
       return undefined
     },
-  }]
-})
+  }
+}
+
+// In this order: the handout last, for the slides as they end up
+const EXTENSIONS = [snippetRanges, references, missingAssets, altLint, structured, handout]
+
+export default definePreparserSetup(({ filepath, headmatter }) =>
+  EXTENSIONS.map(extension => extension({ root: path.dirname(filepath), headmatter })))

@@ -95,41 +95,43 @@ export const seriesColor = (s: { color?: string }, i: number) => colorValue(s.co
 type Point = [number, number]
 const r2 = (n: number) => Math.round(n * 100) / 100
 
+/** The slope at each point of a monotone cubic (Fritsch–Carlson) */
+function monotoneSlopes(pts: Point[]) {
+  const secants = pts.slice(1).map(([x, y], k) => (y - pts[k][1]) / (x - pts[k][0]))
+  const slopes = pts.map((_, k) => {
+    const [before = secants[k], after = before] = [secants[k - 1], secants[k]]
+    return before * after <= 0 ? 0 : (before + after) / 2
+  })
+  // no steeper than a circle of radius 3 around the secants allows
+  secants.forEach((secant, k) => {
+    if (secant === 0) { slopes[k] = 0; slopes[k + 1] = 0; return }
+    const length = Math.hypot(slopes[k] / secant, slopes[k + 1] / secant)
+    if (length <= 3) return
+    slopes[k] *= 3 / length
+    slopes[k + 1] *= 3 / length
+  })
+  return slopes
+}
+
+const at = (x: number, y: number) => `${r2(x)},${r2(y)}`
+
 /**
  * An SVG path through the points (x increasing): straight segments, or with
- * `smooth` a monotone cubic (Fritsch–Carlson): it never overshoots a value,
- * so a peak stays the peak and a flat run stays flat. The line breaks at a gap
- * (y NaN).
+ * `smooth` a monotone cubic: it never overshoots a value, so a peak stays the
+ * peak and a flat run stays flat. The line breaks at a gap (y NaN).
  */
 export function linePath(pts: Point[], smooth = true): string {
   const gap = pts.findIndex(p => Number.isNaN(p[1]))
   if (gap >= 0) return linePath(pts.slice(0, gap), smooth) + linePath(pts.slice(gap + 1), smooth)
   if (!pts.length) return ''
-  const [x0, y0] = pts[0]
-  if (!smooth || pts.length < 3)
-    return `M${r2(x0)},${r2(y0)}${pts.slice(1).map(([x, y]) => `L${r2(x)},${r2(y)}`).join('')}`
-  const n = pts.length
-  const d = pts.slice(1).map(([x, y], k) => (y - pts[k][1]) / (x - pts[k][0]))
-  const m = pts.map((_, k) => (k === 0 ? d[0] : k === n - 1 ? d[n - 2] : d[k - 1] * d[k] <= 0 ? 0 : (d[k - 1] + d[k]) / 2))
-  for (let k = 0; k < n - 1; k++) {
-    if (d[k] === 0) { m[k] = 0; m[k + 1] = 0; continue }
-    const a = m[k] / d[k]
-    const b = m[k + 1] / d[k]
-    const s = a * a + b * b
-    if (s > 9) {
-      const t = 3 / Math.sqrt(s)
-      m[k] = t * a * d[k]
-      m[k + 1] = t * b * d[k]
-    }
-  }
-  let path = `M${r2(x0)},${r2(y0)}`
-  for (let k = 0; k < n - 1; k++) {
-    const [xa, ya] = pts[k]
-    const [xb, yb] = pts[k + 1]
-    const h = (xb - xa) / 3
-    path += `C${r2(xa + h)},${r2(ya + m[k] * h)} ${r2(xb - h)},${r2(yb - m[k + 1] * h)} ${r2(xb)},${r2(yb)}`
-  }
-  return path
+  const start = `M${at(...pts[0])}`
+  if (!smooth || pts.length < 3) return start + pts.slice(1).map(p => `L${at(...p)}`).join('')
+  const slopes = monotoneSlopes(pts)
+  return start + pts.slice(1).map(([x, y], k) => {
+    const [x0, y0] = pts[k]
+    const h = (x - x0) / 3
+    return `C${at(x0 + h, y0 + slopes[k] * h)} ${at(x - h, y - slopes[k + 1] * h)} ${at(x, y)}`
+  }).join('')
 }
 
 /** How far along the line (0..1) each point is, by the straight distance */

@@ -55,6 +55,28 @@ const span = (cls: string, text: string): Element => ({
   type: 'element', tagName: 'span', properties: { class: cls }, children: [{ type: 'text', value: text }],
 })
 
+/** Remove the line break after a line: the lines are inline blocks, so after a
+ *  hidden one it would leave a blank row */
+function dropBreakAfter(code: Element, line: Element) {
+  const next = code.children.indexOf(line) + 1
+  const child = code.children[next]
+  if (child?.type === 'text' && child.value === '\n') code.children.splice(next, 1)
+}
+
+/** Fold the first `count` lines and the marker's own; the first shows the
+ *  summary. The line elements stay, so highlight ranges still count */
+function fold(code: Element, lines: Element[], count: number, label: string, addClass: (el: Element, cls: string) => void) {
+  lines.slice(0, count + 1).forEach(line => addClass(line, 'line-folded'))
+  if (count === 0) { dropBreakAfter(code, lines[0]); return } // nothing above it: the marker just goes
+  lines.slice(1, count + 1).forEach(line => dropBreakAfter(code, line))
+  const [summary] = lines
+  addClass(summary, 'line-fold-summary')
+  // line numbers ({lines:true}, Slidev's `step` counter) go on as if the
+  // folded lines were there: the next line keeps its number
+  summary.properties.style = `counter-increment: step ${count}` // + its ::before's 1
+  summary.properties['data-fold'] = `${label ? `${label} · ` : ''}${count} line${count === 1 ? '' : 's'}`
+}
+
 export function diagnosticsTransformer(): ShikiTransformer {
   return {
     name: 'one-purple-unicorn:diagnostics',
@@ -63,32 +85,12 @@ export function diagnosticsTransformer(): ShikiTransformer {
       lines.forEach((line, i) => {
         const mark = lineMark(textOf(line))
         if (!mark) return
-        truncate(line, mark.at)
-        if (mark.kind === 'fold') {
-          // this line and those above it fold; the first shows the summary
-          for (let k = 0; k <= i; k++) this.addClassToHast(lines[k], 'line-folded')
-          // The line breaks after the hidden lines go too (the lines are
-          // inline blocks, a "\n" between: a hidden one would leave a blank
-          // row); the line elements stay, so highlight ranges still count
-          for (let k = i === 0 ? 0 : 1; k <= i; k++) {
-            const next = code.children[code.children.indexOf(lines[k]) + 1]
-            if (next?.type === 'text' && next.value === '\n') code.children.splice(code.children.indexOf(next), 1)
-          }
-          if (i === 0) return // nothing above it: the marker just goes
-          this.addClassToHast(lines[0], 'line-fold-summary')
-          // line numbers ({lines:true}, Slidev's `step` counter) go on as if
-          // the folded lines were there: the next line keeps its number
-          lines[0].properties.style = `counter-increment: step ${i}` // + its ::before's 1
-          const n = i // the folded lines, the marker not counted
-          lines[0].properties['data-fold'] = `${mark.text ? `${mark.text} · ` : ''}${n} line${n === 1 ? '' : 's'}`
-          return
-        }
-        if (mark.kind === 'value') {
-          line.children.push(span('diag-value', `= ${mark.text}`))
-          return
-        }
-        this.addClassToHast(line, ['line-diag', `line-${mark.kind}`])
-        if (mark.text) line.children.push(span(`diag-msg diag-${mark.kind}`, mark.text))
+        const { kind, text, at } = mark
+        truncate(line, at)
+        if (kind === 'fold') return fold(code, lines, i, text, (el, cls) => this.addClassToHast(el, cls))
+        if (kind === 'value') return void line.children.push(span('diag-value', `= ${text}`))
+        this.addClassToHast(line, ['line-diag', `line-${kind}`])
+        if (text) line.children.push(span(`diag-msg diag-${kind}`, text))
       })
     },
   }

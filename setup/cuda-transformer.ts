@@ -4,7 +4,7 @@
 // comments and strings (a "cudaMalloc failed" message stays a string).
 
 import type { ShikiTransformer } from 'shiki'
-import type { Content, Element, Node } from './hast'
+import type { Content, Element } from './hast'
 import { cudaTokens } from './cuda-tokens.ts' // .ts: node --test loads this file directly
 
 const STYLES = new Map<string, string>()
@@ -71,18 +71,17 @@ interface TextNode { parent: Element, index: number, start: number, value: strin
 
 // The text nodes of a line, in order, with their parent, offset in the line,
 // and whether they are in a comment or string
-function textNodes(node: Node, isQuiet: IsQuiet, out: TextNode[] = [], pos = { at: 0 }, parent?: Element, quiet = false) {
-  if (!('children' in node)) return out
-  node.children.forEach((child, index) => {
-    if (child.type === 'text' && parent) {
-      out.push({ parent, index, start: pos.at, value: child.value, quiet })
-      pos.at += child.value.length
-    }
-    else if (child.type === 'element') {
-      textNodes(child, isQuiet, out, pos, child, quiet || isQuiet(child))
-    }
+function textNodes(line: Element, isQuiet: IsQuiet): TextNode[] {
+  const nodes: TextNode[] = []
+  let start = 0
+  const visit = (parent: Element, quiet: boolean) => parent.children.forEach((child, index) => {
+    if (child.type === 'element') visit(child, quiet || isQuiet(child))
+    if (child.type !== 'text' || parent === line) return // between the spans: only white space
+    nodes.push({ parent, index, start, value: child.value, quiet })
+    start += child.value.length
   })
-  return out
+  visit(line, false)
+  return nodes
 }
 
 interface Range { start: number, end: number, style: string }
