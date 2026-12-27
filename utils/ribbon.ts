@@ -28,28 +28,46 @@ export function ribbonScale(text: string, fits: number, min = 0.7): number {
   return Math.max(min, Math.min(1, Math.round((fits / Math.max(text.length, 1)) * 100) / 100))
 }
 
-export function ribbonOf(deck: unknown, deckOn: unknown, own: unknown, layout: string, isFirst = false): Ribbon | null {
-  // A slide's own setting replaces the deck's there: false hides the ribbon,
-  // anything else shows it as that slide asks (whatever confidentialOn says).
-  // The first slide's frontmatter is the headmatter, so `own` there is the deck's
-  const ownSet = !isFirst && own !== undefined && own !== null
-  const value = ownSet ? own : deck
-  if (value === undefined || value === null || isOff(value) || value === '') return null
-  if (!ownSet && deckOn === 'openers' && !OPENERS.includes(layout)) return null
+export interface RibbonInput {
+  /** The headmatter's `confidential` and `confidentialOn` */
+  deck?: unknown
+  deckOn?: unknown
+  /** The slide's own `confidential` */
+  own?: unknown
+  layout: string
+  /** The first slide's frontmatter is the headmatter: its `own` is the deck's */
+  isFirst?: boolean
+}
 
-  // a slide's plain `true` keeps the deck's label and company
-  const settings = ownSet && isOn(own) && deck !== undefined && deck !== null && !isOff(deck) && !isOn(deck) && deck !== '' ? deck : value
-  let label = 'CONFIDENTIAL'
-  let company = ''
-  let position: Ribbon['position'] = 'top-right'
-  if (typeof settings === 'object') {
-    const o = settings as Record<string, unknown>
-    if (o.label !== undefined && o.label !== null && o.label !== '') label = String(o.label)
-    if (o.company !== undefined && o.company !== null) company = String(o.company)
-    if (o.position === 'top-left') position = 'top-left'
+const isGiven = (v: unknown) => v !== undefined && v !== null
+const wantsRibbon = (v: unknown) => isGiven(v) && v !== '' && !isOff(v)
+/** A label or `{ label, … }`, not a plain `true` */
+const hasDetails = (v: unknown) => wantsRibbon(v) && !isOn(v)
+
+/** The setting that counts on this slide; undefined: no ribbon */
+function settingFor({ deck, deckOn, own, layout, isFirst }: RibbonInput) {
+  if (!isFirst && isGiven(own)) {
+    if (!wantsRibbon(own)) return undefined
+    // a slide's plain `true` keeps the deck's label and company
+    return !hasDetails(own) && hasDetails(deck) ? deck : own
   }
-  else if (!isOn(settings)) {
-    label = String(settings)
+  if (!wantsRibbon(deck) || (deckOn === 'openers' && !OPENERS.includes(layout))) return undefined
+  return deck
+}
+
+const textOr = (v: unknown, fallback: string) => (isGiven(v) && v !== '' ? String(v) : fallback)
+
+export function ribbonOf(input: RibbonInput): Ribbon | null {
+  const setting = settingFor(input)
+  if (setting === undefined) return null
+  const o = (typeof setting === 'object' ? setting : { label: hasDetails(setting) ? setting : '' }) as Record<string, unknown>
+  const label = textOr(o.label, 'CONFIDENTIAL')
+  const company = textOr(o.company, '')
+  return {
+    label,
+    company,
+    position: o.position === 'top-left' ? 'top-left' : 'top-right',
+    labelScale: ribbonScale(label, 13),
+    companyScale: ribbonScale(company, 18, 0.8),
   }
-  return { label, company, position, labelScale: ribbonScale(label, 13), companyScale: ribbonScale(company, 18, 0.8) }
 }

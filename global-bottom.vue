@@ -168,8 +168,13 @@ const announcement = useSlideAnnouncement(nav)
 
 const wip = computed(() => wipLabel(own.value.wip, headmatter.wip))
 
-const ribbon = computed(() => ribbonOf(headmatter.confidential, headmatter.confidentialOn,
-  own.value.confidential, currentLayout.value, isHeadmatterSlide(slide.value)))
+const ribbon = computed(() => ribbonOf({
+  deck: headmatter.confidential,
+  deckOn: headmatter.confidentialOn,
+  own: own.value.confidential,
+  layout: currentLayout.value,
+  isFirst: isHeadmatterSlide(slide.value),
+}))
 </script>
 
 <style>

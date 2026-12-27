@@ -5,30 +5,30 @@ import { ribbonOf, ribbonScale } from '../utils/ribbon.ts'
 describe('ribbonOf', () => {
   it('off unless the deck asks', () => {
     for (const v of [undefined, null, false, 'false', ''])
-      assert.equal(ribbonOf(v, undefined, undefined, 'default'), null)
+      assert.equal(ribbonOf({ deck: v, layout: 'default' }), null)
   })
   it('true, a label, an object', () => {
-    assert.deepEqual(ribbonOf(true, undefined, undefined, 'default'), { label: 'CONFIDENTIAL', company: '', position: 'top-right', labelScale: 1, companyScale: 1 })
-    assert.equal(ribbonOf('대외비', undefined, undefined, 'default')?.label, '대외비')
-    assert.deepEqual(ribbonOf({ label: 'INTERNAL', company: 'ACME Corp', position: 'top-left' }, undefined, undefined, 'default'),
+    assert.deepEqual(ribbonOf({ deck: true, layout: 'default' }), { label: 'CONFIDENTIAL', company: '', position: 'top-right', labelScale: 1, companyScale: 1 })
+    assert.equal(ribbonOf({ deck: '대외비', layout: 'default' })?.label, '대외비')
+    assert.deepEqual(ribbonOf({ deck: { label: 'INTERNAL', company: 'ACME Corp', position: 'top-left' }, layout: 'default' }),
       { label: 'INTERNAL', company: 'ACME Corp', position: 'top-left', labelScale: 1, companyScale: 1 })
-    assert.equal(ribbonOf({ position: 'middle' }, undefined, undefined, 'default')?.position, 'top-right')
+    assert.equal(ribbonOf({ deck: { position: 'middle' }, layout: 'default' })?.position, 'top-right')
   })
   it('a slide turns it off; the first slide can\'t (its frontmatter is the deck\'s)', () => {
-    assert.equal(ribbonOf(true, undefined, false, 'default'), null)
-    assert.equal(ribbonOf(true, undefined, 'false', 'default'), null)
-    assert.notEqual(ribbonOf(true, undefined, true, 'cover', true), null)
+    assert.equal(ribbonOf({ deck: true, own: false, layout: 'default' }), null)
+    assert.equal(ribbonOf({ deck: true, own: 'false', layout: 'default' }), null)
+    assert.notEqual(ribbonOf({ deck: true, own: true, layout: 'cover', isFirst: true }), null)
   })
   it('a slide of its own: on without the deck, its own label, true keeps the deck\'s', () => {
-    assert.equal(ribbonOf(undefined, undefined, true, 'default')?.label, 'CONFIDENTIAL')
-    assert.equal(ribbonOf(undefined, undefined, 'WIP', 'default')?.label, 'WIP')
-    assert.equal(ribbonOf({ label: 'INTERNAL', company: 'ACME' }, undefined, true, 'default')?.company, 'ACME')
-    assert.equal(ribbonOf(true, 'openers', 'DRAFT', 'default')?.label, 'DRAFT')
+    assert.equal(ribbonOf({ own: true, layout: 'default' })?.label, 'CONFIDENTIAL')
+    assert.equal(ribbonOf({ own: 'WIP', layout: 'default' })?.label, 'WIP')
+    assert.equal(ribbonOf({ deck: { label: 'INTERNAL', company: 'ACME' }, own: true, layout: 'default' })?.company, 'ACME')
+    assert.equal(ribbonOf({ deck: true, deckOn: 'openers', own: 'DRAFT', layout: 'default' })?.label, 'DRAFT')
   })
   it('openers only', () => {
-    assert.equal(ribbonOf(true, 'openers', undefined, 'default'), null)
+    assert.equal(ribbonOf({ deck: true, deckOn: 'openers', layout: 'default' }), null)
     for (const l of ['cover', 'intro', 'section', 'end'])
-      assert.notEqual(ribbonOf(true, 'openers', undefined, l), null)
+      assert.notEqual(ribbonOf({ deck: true, deckOn: 'openers', layout: l }), null)
   })
 })
 
