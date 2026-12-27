@@ -3,6 +3,7 @@
 //
 //   npm run regress -- [--base main] [--mode dark|light|both] [--engine export|dev]
 //                      [--range 1-20] [--threshold 200] [--out regress-out] [--fresh]
+//                      [--port 3650]  (runs side by side need a port, an --out and a REGRESS_TMP each)
 //                      [--clicks]  (dev engine: every click state too, "4.2" = slide 4 at click 2)
 //
 // Exits 1 when a slide changed; the report is regress-out/index.html.
@@ -151,7 +152,7 @@ function run(cmd, a, cwd, logFile) {
   })
 }
 
-let nextPort = 3650
+let nextPort = Number(opt('port', '3650'))
 async function captureDev(deckDir, scheme, dest) {
   const { chromium } = require('playwright')
   const server = await startDevServer({ cwd: deckDir, port: nextPort++ })
