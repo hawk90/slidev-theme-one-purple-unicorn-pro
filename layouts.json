@@ -1041,6 +1041,20 @@
         }
       }
     },
+    "Marker": {
+      "description": "A highlighter drawn behind a phrase, from its start to its end across line breaks, once the slide has arrived or on a click (v-mark.highlight is the hand-drawn one, over the text and on clicks only)",
+      "props": {
+        "click": {
+          "type": "Boolean",
+          "description": "Wait for a click (it counts in the slide's clicks)"
+        },
+        "color": {
+          "type": "String",
+          "default": "yellow",
+          "description": "A theme color name (yellow), or any CSS color"
+        }
+      }
+    },
     "Meter": {
       "description": "A meter: a labelled bar filled to value / max. With `animate` it fills once the slide has arrived (exports show it full). Thresholds can recolor it: `warn` / `danger` (as values) turn it yellow / red.",
       "props": {

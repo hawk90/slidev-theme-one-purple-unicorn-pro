@@ -3449,6 +3449,22 @@ layout: section
 </div>
 
 ---
+
+# Marker: the <Marker>Part That Matters</Marker>
+
+<div class="text-xl leading-loose mt-6">
+
+공유 메모리로 줄이면 <Marker>전역 메모리 접근이 열 번에서 한 번으로 줄고, 형광펜은 줄이 바뀌는 곳을 지나 문장이 끝날 때까지 한 번에 이어집니다</Marker>. The rest is <Marker click color="green">on a click</Marker>.
+
+</div>
+
+<div class="mt-8">
+
+`<Marker color click>`: drawn behind the text once the slide has arrived, or on a click. Colors by name: <Marker color="blue">blue</Marker>, <Marker color="cyan">cyan</Marker>, <Marker color="green">green</Marker>, <Marker color="red">red</Marker>, <Marker color="primary">primary</Marker>. For a hand-drawn mark, Slidev's `v-mark.highlight`.
+
+</div>
+
+---
 layout: section
 ---
 

@@ -194,6 +194,7 @@ Code uses Slidev's own syntax; the theme styles it:
 | `<DrawOn>` | `duration` (1.5s): draws the strokes of the SVG in its slot once the slide has arrived (exports show them drawn); dashes stay dashes, and an arrowhead (`marker-end`) comes in with the end of its line |
 | `<TextIn>` | the text in the slot comes in piece by piece once the slide has arrived. `by` (`word`, `letter`, `line`); `effect`: `rise`, `blur`, `mask` (up from behind the line), `decode` (other letters of the same kind settle into the words), `draw` (the outlines are drawn, then filled); `step`, `duration`, `delay`, `tag` (`span`). It goes inside a heading too (`# <TextIn>Title</TextIn>`), gradient and all, and never changes where lines break |
 | `<Typewriter>` | `text` (or several phrases, each typed and taken back in turn), `speed` (60ms a key), `hold` (1.6s: how long a phrase stays), `delay` (0.3s), `loop`, `cursor` (`false` for none): typed out once the slide has arrived. Hangul is composed as it is on a keyboard (ㅎ, 하, 한). The room is there from the start, so nothing moves; an export shows the last phrase |
+| `<Marker>` | the phrase in the slot, `color` (`yellow`, a theme color name or any CSS color), `click` (waits for a click, counting in the slide's clicks): a highlighter drawn behind the phrase, on across line breaks, once the slide has arrived. For a hand-drawn mark over the text, Slidev's `v-mark.highlight` |
 | `<ErrorSpotlight>` | slots `error`, `cause`, `fix` (Markdown, code); `errorTitle`, `causeTitle`, `fixTitle`: a bug story in three panels |
 | `<BeforeAfter>` | slots `before`, `after`; `beforeLabel`, `afterLabel`, `delta` (under the arrow, e.g. `4× faster`) |
 | `<Benchmark>` | `results` (`[{ label, value }]`, the first is the baseline), `unit`, `lowerIsBetter` (true: times; false: rates), `title`: bars, the winner lit, each result's ratio to the baseline; the bars grow in on arrival |
@@ -425,6 +426,7 @@ Every value below defaults to the theme's look.
 | `<ClickTabs>` | `--click-tabs-active` (the underline), `--click-tabs-pane-padding` |
 | `<Timeline>` | `--tl-dot-color`, `--tl-active-color`, `--tl-line-color`, `--tl-year-color` |
 | `<Stat>` | `--stat-size`, `--stat-color`, `--stat-count-duration` (`--motion-slow`, 1.2s) |
+| `<Marker>` | `--marker-strength` (38%), `--marker-height` (88%), `--marker-duration` (`--motion-slow`, 1.2s) |
 | `<Footnote>` | `--footnote-size`, `--footnote-bottom`, `--footnote-left`, `--footnote-right`, `--footnote-gap` (0.5rem: room left above it) |
 | `<Countdown>` | `--countdown-size`, `--countdown-color` |
 | `<QRCode>` | `--qrcode-size` |

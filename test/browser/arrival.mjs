@@ -17,6 +17,7 @@ const MOVING = {
   'TextIn decode': '<TextIn effect="decode">Words that settle</TextIn>',
   'TextIn draw': '<TextIn effect="draw">Outline</TextIn>',
   'Typewriter': '<Typewriter text="Typed out" speed="20ms" delay="0s" />',
+  'Marker': '<Marker>A marked phrase</Marker>',
   'an entrance class': '<div class="anim-fade-up">Text</div>',
   'a stagger': `<div class="stagger">\n\n${LIST}\n\n</div>`,
 }
@@ -33,8 +34,8 @@ async function statesAfterClick(no) {
   const later = document.querySelector(`[data-slidev-no="${no}"] .later`)
   const state = () => later.innerHTML + [...later.querySelectorAll('*')].map((el) => {
     const r = el.getBoundingClientRect()
-    const { opacity, strokeDashoffset } = getComputedStyle(el)
-    return [r.x, r.y, r.width, r.height, opacity, Number.parseFloat(strokeDashoffset)].map(v => Math.round(v * 10)).join()
+    const { opacity, strokeDashoffset, backgroundSize } = getComputedStyle(el)
+    return [r.x, r.y, r.width, r.height, opacity, Number.parseFloat(strokeDashoffset), Number.parseFloat(backgroundSize)].map(v => Math.round(v * 10)).join()
   }).join(';')
   const seen = new Set()
   window.__slidev__.nav.go(no, 1)

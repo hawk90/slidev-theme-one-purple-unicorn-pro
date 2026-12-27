@@ -82,6 +82,7 @@ export const CASES = {
   LinkCard: { usual: { href: 'https://example.com', title: 'Docs', description: 'Read them' }, long: { href: 'https://example.com', title: LONG, description: LONG } },
   LiveDemo: { usual: { src: '/logo.svg', poster: IMAGE, label: 'Demo', height: '10rem' } },
   LogoWall: { ...lists('logos', name => ({ name })), pictures: { logos: ['/logo.svg', '/logo.svg'], color: true } },
+  Marker: { usual: [{}, 'A phrase'], click: [{ click: true, color: 'green' }, 'On a click'], empty: {}, long: [{ color: 'blue' }, LONG] },
   Meter: { ...numbers('value', { label: 'Used', unit: '%', warn: 60, danger: 90 }), long: { value: 5, label: LONG, unit: LONG }, maxZero: { value: 5, max: 0 } },
   PanZoom: { usual: [{ height: '10rem' }, `<img src="${IMAGE}" alt="The demo" style="width: 100%">`], empty: { height: '6rem' } },
   PatternCard: { usual: { signal: 'Sorted', template: 'Two pointers', alternatives: 'A map' }, empty: {}, long: { signal: LONG, template: LONG } },
