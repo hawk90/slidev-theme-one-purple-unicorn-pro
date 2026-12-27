@@ -13,6 +13,9 @@ const MOVING = {
   'Chart': '<Chart :data="[3, 5, 4]" :labels="[\'a\', \'b\', \'c\']" />',
   'Meter': '<Meter :value="70" animate label="Done" />',
   'Radar': '<Radar :axes="[\'a\', \'b\', \'c\']" :data="[1, 2, 3]" />',
+  'TextIn': '<TextIn>Words that rise</TextIn>',
+  'TextIn decode': '<TextIn effect="decode">Words that settle</TextIn>',
+  'TextIn draw': '<TextIn effect="draw">Outline</TextIn>',
   'an entrance class': '<div class="anim-fade-up">Text</div>',
   'a stagger': `<div class="stagger">\n\n${LIST}\n\n</div>`,
 }

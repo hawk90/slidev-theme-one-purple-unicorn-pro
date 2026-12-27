@@ -3384,6 +3384,58 @@ Only the content moved in; the background, the progress bar and the page number 
 layout: section
 ---
 
+# <TextIn by="letter" effect="blur">Text Effects</TextIn>
+
+Words that arrive, change and stand out
+
+---
+
+# <TextIn by="letter">Text That Arrives 글자가 온다</TextIn>
+
+<div class="text-xl mt-8">
+
+`rise` <TextIn>단어마다 하나씩 떠오르는 문장, one word at a time</TextIn>
+
+`blur` <TextIn effect="blur" by="letter">흐릿하다가 또렷해지는 글자, out of focus and in</TextIn>
+
+`mask` <TextIn effect="mask" by="line" step="250ms">한 줄씩 가려진 자리에서 올라온다. 줄이 바뀌는 곳은 원래 글과 똑같고, so a paragraph wraps just as it would without the effect.</TextIn>
+
+</div>
+
+<div class="mt-8">
+
+`<TextIn by="word | letter | line" effect="rise | blur | mask">`: in a heading, a sentence or a list item. Hangul moves by whole syllables, and the text stays one string to copy and search.
+
+</div>
+
+---
+
+# <TextIn effect="decode">Decode 암호가 풀린다</TextIn>
+
+<div class="text-2xl mt-8">
+
+<TextIn effect="decode" duration="0.9s" delay="0.3s">Build 4096 passed: 한글은 한글로, digits as digits</TextIn>
+
+</div>
+
+<div class="mt-8">
+
+`<TextIn effect="decode">`: each letter goes through others of its own kind before it settles, left to right.
+
+</div>
+
+---
+layout: section
+---
+
+# <TextIn effect="draw">Outline 먼저 그리기</TextIn>
+
+`<TextIn effect="draw">`: the outlines are drawn, then filled
+
+---
+layout: section
+---
+
 # Customization
 
 Brand colors, color modes, fonts, and CSS variables

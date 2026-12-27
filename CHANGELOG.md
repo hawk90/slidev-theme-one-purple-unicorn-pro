@@ -9,6 +9,9 @@
 - **`<Radar>` and `<Chart>`**: long names stay inside on Linux too, where letters are rounded to whole pixels.
 - **No reload on the first formula or chart**: in a deck run for the first time, Vite found KaTeX and ECharts only when a
   slide needed them, and reloaded the page there. The theme names them up front.
+- **`<TextIn>`** (#213, #215, #219): a heading or a line comes in by letter, word or line: rising, from a blur, from behind
+  its line, out of other letters, or outline first. Hangul moves by syllable; the text itself stays one string.
+- **A slide reached in the very moment Slidev mounts it** no longer keeps its entrances hidden.
 
 ## 4.7.1
 

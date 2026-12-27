@@ -109,6 +109,7 @@ export const CASES = {
   StickyNote: { usual: [{ title: 'Todo' }, 'Buy milk'], long: [{ title: LONG }, LONG] },
   StoryBox: { usual: [{ title: 'Once', year: '2020' }, 'Upon a time'], long: [{ title: LONG, source: LONG }, LONG] },
   TeamGrid: lists('people', name => ({ name, role: 'Engineer' })),
+  TextIn: { usual: [{}, 'Words that rise, 하나씩'], blur: [{ by: 'letter', effect: 'blur' }, 'Sharp'], mask: [{ by: 'line', effect: 'mask' }, 'Two lines<br>of text'], decode: [{ effect: 'decode' }, '암호 2048'], draw: [{ effect: 'draw', delay: '0.1s' }, 'Outline'], empty: {}, long: [{ by: 'letter' }, LONG] },
   Timeline: {
     ...lists('items', (title, i) => ({ title, year: String(2000 + i), desc: 'A note' })),
     steps: { steps: true, items: [{ title: 'One' }, { title: 'Two' }, { title: 'Three' }] },

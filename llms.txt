@@ -781,6 +781,19 @@ People in even rows: avatar (or initials), name, role
 | `columns` | Number \| String |  |  |
 | `people` (required) | Array |  | [{ name, role, avatar }] |
 
+### `<TextIn>`
+
+Text that comes in letter by letter, word by word or line by line. The text itself is never cut up: pieces are laid over it while they move (utils/text-pieces.ts), so it wraps, copies and exports as usual
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `by` | String | `"word"` | letter \| word \| line; decode and draw go by letter |
+| `delay` | String | `"0s"` | Before the first ("0.3s") |
+| `duration` | String | `""` | How long each piece takes; --motion-base × 1.5 |
+| `effect` | String | `"rise"` | rise \| blur \| mask (up from behind the line) \| decode (other letters settle into it) \| draw (outlines, then filled) |
+| `step` | String | `""` | Between one piece and the next ("60ms"); 60ms, for letters 30ms |
+| `tag` | String | `"span"` |  |
+
 ### `<Timeline>`
 
 items ([{ title, year, desc, color }]), active (a static highlight), steps (each click reveals the next item and moves the highlight; counts in the slide's clicks), animate (items fade in top to bottom when the slide arrives) |
