@@ -3,7 +3,7 @@
 //
 //   npm run regress -- [--base main] [--mode dark|light|both] [--engine export|dev]
 //                      [--range 1-20] [--threshold 200] [--out regress-out] [--fresh]
-//                      [--port 3650]  (runs side by side need a port, an --out and a REGRESS_TMP each)
+// Runs side by side need an --out and a REGRESS_TMP each.
 //                      [--clicks]  (dev engine: every click state too, "4.2" = slide 4 at click 2)
 //
 // Exits 1 when a slide changed; the report is regress-out/index.html.
@@ -42,7 +42,7 @@ const threshold = Number(opt('threshold', '200'))
 // slidev export (png, one-piece) waits only for <body> on /print, then counts
 // .print-slide-container: on a cold compile that is 0 -> "exported", 0 files,
 // or slide 1 still "Loading slide...". --wait runs before the count.
-const exportWait = opt('wait', '3000')
+const exportWait = opt('wait', '1000')
 const outDir = path.resolve(opt('out', path.join(repo, 'regress-out')))
 const work = path.join(process.env.REGRESS_TMP || os.tmpdir(), 'slidev-regress')
 const schemes = mode === 'both' ? ['light', 'dark'] : [mode]
@@ -113,30 +113,44 @@ const listPngs = d => fs.existsSync(d) ? fs.readdirSync(d).filter(f => /^\d+(\.\
 // "4.png" < "4.2.png" < "4.10.png" < "5.png"
 const byState = (x, y) => { const [a, b] = [x, y].map(f => f.replace(/\.png$/, '').split('.').map(Number)); return a[0] - b[0] || (a[1] ?? 0) - (b[1] ?? 0) }
 
-// Slides per side: an export that writes some but not all of them failed
-const expected = new Map()
-
+// One slide per page (--per-slide): the default piles them all on one page, and
+// a long deck's pictures came out half painted, at other places on every run.
+// Slower, so parts of the deck are exported side by side.
+const PARTS = 4
 async function captureExport(deckDir, scheme, dest) {
+  const total = await countSlides(deckDir)
+  const [from, to = from] = range ? range.split('-').map(Number) : [1, total]
+  const last = Math.min(to, total)
+  const size = Math.ceil((last - from + 1) / PARTS)
+  const starts = Array.from({ length: PARTS }, (_, i) => from + i * size).filter(n => n <= last)
+  const parts = await Promise.all(starts.map(n => exportPart(deckDir, scheme, dest, n, Math.min(n + size - 1, last))))
+  fs.rmSync(dest, { recursive: true, force: true }); fs.mkdirSync(dest, { recursive: true })
+  for (const dir of parts) {
+    for (const f of listPngs(dir)) fs.renameSync(path.join(dir, f), path.join(dest, `${Number.parseInt(f)}.png`))
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+  return last - from + 1
+}
+
+async function exportPart(deckDir, scheme, dest, from, to) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     // a fresh, non-existent dir every time: export into an existing dir can
     // come back empty, and a run can say "exported" yet write nothing
-    const tmp = `${dest}.try${attempt}`
+    const tmp = `${dest}.${from}.try${attempt}`
     fs.rmSync(tmp, { recursive: true, force: true })
-    const a = ['slidev', 'export', 'slides.md', '--format', 'png', '--output', tmp, '--timeout', '60000', '--wait', exportWait]
+    const a = ['slidev', 'export', 'slides.md', '--format', 'png', '--per-slide', '--range', `${from}-${to}`, '--output', tmp, '--timeout', '60000', '--wait', exportWait]
     if (scheme === 'dark') a.push('--dark')
-    if (range) a.push('--range', range)
     const r = await run('npx', a, deckDir, `${tmp}.log`)
     const n = listPngs(tmp).length
-    const want = expected.get(deckDir)
-    if (r === 0 && n > 0 && (want === undefined || n === want)) {
-      expected.set(deckDir, n)
-      fs.rmSync(dest, { recursive: true, force: true })
-      fs.renameSync(tmp, dest)
-      return n
-    }
-    log(`  export attempt ${attempt}: exit ${r}, ${n} files${want ? ` of ${want}` : ''}; retrying`)
+    if (r === 0 && n === to - from + 1) return tmp
+    log(`  export of ${from}-${to}, attempt ${attempt}: exit ${r}, ${n} files; retrying`)
   }
-  throw new Error(`slidev export produced no slides in ${deckDir}`)
+  throw new Error(`slidev export failed for slides ${from}-${to} in ${deckDir}`)
+}
+
+async function countSlides(deckDir) {
+  const { load } = await import(require.resolve('@slidev/parser/fs', { paths: [path.join(repo, 'example')] }))
+  return (await load({ userRoot: deckDir }, path.join(deckDir, 'slides.md'))).slides.length
 }
 
 function run(cmd, a, cwd, logFile) {
@@ -152,7 +166,7 @@ function run(cmd, a, cwd, logFile) {
   })
 }
 
-let nextPort = Number(opt('port', '3650'))
+let nextPort = 3650
 async function captureDev(deckDir, scheme, dest) {
   const { chromium } = require('playwright')
   const server = await startDevServer({ cwd: deckDir, port: nextPort++ })
@@ -216,7 +230,7 @@ log('prepared working-tree copy')
 fs.rmSync(outDir, { recursive: true, force: true }); fs.mkdirSync(outDir, { recursive: true })
 const results = []
 for (const scheme of schemes) {
-  const cache = path.join(work, 'cache', `${baseSha}-${engine}-${scheme}${range ? '-' + range : ''}${withClicks ? '-clicks' : ''}`)
+  const cache = path.join(work, 'cache', `${baseSha}-${engine === 'export' ? 'export-per-slide' : engine}-${scheme}${range ? '-' + range : ''}${withClicks ? '-clicks' : ''}`)
   if (flag('fresh') || !listPngs(cache).length) {
     if (!baseDeck) {
       baseDeck = prepare(`base-${baseSha.slice(0, 7)}`, fromRef(baseSha), 'base')

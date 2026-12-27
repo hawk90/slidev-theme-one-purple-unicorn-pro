@@ -3,6 +3,7 @@
 
 import { spawn } from 'node:child_process'
 import net from 'node:net'
+import { stripVTControlCharacters } from 'node:util'
 import { PNG } from 'pngjs'
 import pixelmatchModule from 'pixelmatch'
 
@@ -19,29 +20,34 @@ function portFree(port) {
 }
 
 /**
- * `npx slidev <file> --port <port> ...args` in `cwd`, resolved once it serves.
- * A port already taken (another deck's dev server would answer for this one)
- * moves to the next free one; the result says which. Fails fast when the
- * server exits, and with the end of its log either way.
+ * `npx slidev <file> --port <port> ...args` in `cwd`, resolved once this very
+ * process says it serves (another server on the port would answer a fetch just
+ * as well). A taken port, also one taken in the meantime by a run side by
+ * side, moves to the next; the result says which. Fails with the end of the
+ * log when the server exits or doesn't start.
  */
 export async function startDevServer({ cwd, file = 'slides.md', port, args = [], timeoutMs = 120000 }) {
-  for (let tries = 0; !(await portFree(port)) && tries < 50; tries++) port++
-  const proc = spawn('npx', ['slidev', file, '--port', String(port), ...args], {
-    cwd, stdio: ['ignore', 'pipe', 'pipe'], detached: true,
-  })
-  let log = ''
-  proc.stdout.on('data', (d) => { log += d })
-  proc.stderr.on('data', (d) => { log += d })
-  const stop = () => { try { process.kill(-proc.pid) } catch {} }
-  for (const until = Date.now() + timeoutMs; Date.now() < until;) {
-    try { if ((await fetch(`http://localhost:${port}`)).ok) return { port, stop, log: () => log } }
-    catch {}
-    if (proc.exitCode !== null) break
-    await sleep(500)
+  for (let tries = 0; tries < 50; tries++, port++) {
+    if (!(await portFree(port))) continue
+    const proc = spawn('npx', ['slidev', file, '--port', String(port), ...args], {
+      cwd, stdio: ['ignore', 'pipe', 'pipe'], detached: true,
+    })
+    let log = ''
+    proc.stdout.on('data', (d) => { log += d })
+    proc.stderr.on('data', (d) => { log += d })
+    const plain = () => stripVTControlCharacters(log)
+    const stop = () => { try { process.kill(-proc.pid) } catch {} }
+    const until = Date.now() + timeoutMs
+    while (proc.exitCode === null && Date.now() < until) {
+      if (plain().includes(`http://localhost:${port}/`)) return { port, stop, log: () => log }
+      await sleep(100)
+    }
+    stop()
+    if (plain().includes(`Port ${port} is already in use`)) continue
+    const why = proc.exitCode !== null ? `exited with ${proc.exitCode}` : 'did not start'
+    throw new Error(`Slidev ${why} (${cwd}/${file})\n${plain().slice(-1500)}`)
   }
-  stop()
-  const why = proc.exitCode !== null ? `exited with ${proc.exitCode}` : 'did not start'
-  throw new Error(`Slidev ${why} (${cwd}/${file})\n${log.slice(-1500)}`)
+  throw new Error(`no free port below ${port}`)
 }
 
 /** The deck's slide count, from the first page */
