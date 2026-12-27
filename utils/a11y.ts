@@ -5,6 +5,7 @@
 import type { ComputedRef, Ref } from 'vue'
 import { nextTick, ref, watch } from 'vue'
 import type { SlideRoute } from '@slidev/types'
+import { plainTitle } from './plain-title.ts'
 import { SLIDE_NO_ATTR, SLIDESHOW_ID, slideSelector } from './slidev-dom.ts'
 
 /** High contrast on or off; `highContrast: true` in the headmatter starts it on */
@@ -16,7 +17,7 @@ if (typeof document !== 'undefined')
 
 /** "Slide 3 of 20: Title" (the title only when there is one) */
 export function slideAnnouncement(no: number, total: number, title?: string): string {
-  const clean = String(title ?? '').replace(/<[^>]*>/g, '').trim()
+  const clean = plainTitle(title)
   return `Slide ${no} of ${total}${clean ? `: ${clean}` : ''}`
 }
 

@@ -33,7 +33,7 @@ import { computed, ref, watch } from 'vue'
 import { configs, useNav } from '@slidev/client'
 import { TITLE_LAYOUTS } from '../utils/layouts'
 import { headmatterOf, isOff } from '../utils/frontmatter'
-import { autoStageIndex, autoStages, isAutoStages, stageLabelMode, stageOf, stagesOf, stageTarget } from '../utils/stages'
+import { autoStageIndex, autoStages, isAutoStages, stageLabelMode, stageOf, stagePosition, stagesOf, stageTarget } from '../utils/stages'
 import { releaseMouseFocus } from '../utils/pointer'
 
 const { currentLayout, currentFrontmatter, currentPage, go, slides } = useNav()
@@ -61,9 +61,7 @@ const currentIndex = computed(() => auto.value
   ? autoStageIndex(sections.value.starts, currentPage.value)
   : stageOf(frontmatter.value))
 
-const position = computed(() =>
-  (frontmatter.value.stagePosition as string) || (headmatter.stagePosition as string) || 'top'
-)
+const position = computed(() => stagePosition(frontmatter.value.stagePosition || headmatter.stagePosition))
 
 // The container says where the indicator is, for the slides' room below. (With
 // `:has()` for that, Chrome restyled every visited slide at each navigation.)
@@ -154,6 +152,15 @@ function goToStage(index: number) {
   right: 1.5rem;
   transform: translateY(-50%);
   flex-direction: column;
+}
+
+/* A row too long for the slide: its labels end in "…", but the current one's */
+:is(.stage-pos-top, .stage-pos-bottom) { max-width: calc(100% - 4rem); }
+:is(.stage-pos-top, .stage-pos-bottom) .stage-item { min-width: 0; }
+:is(.stage-pos-top, .stage-pos-bottom) .stage-active { flex-shrink: 0; max-width: 60%; }
+:is(.stage-pos-top, .stage-pos-bottom) .stage-label:not(.stage-label-pop) {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Side positions get a column of their own (see the unscoped block below):
@@ -295,7 +302,18 @@ function goToStage(index: number) {
   right: calc(100% + 0.5rem);
 }
 
+/* In a corner: from the dot inwards, clear of the slide's edge */
+.stage-pos-top-left .stage-item .stage-label.stage-label-pop {
+  left: 0;
+  transform: none;
+}
+.stage-pos-top-right .stage-item .stage-label.stage-label-pop {
+  left: var(--stage-dot-size, 6px);
+  transform: translateX(-100%);
+}
+
 .stage-connector {
+  flex: none;
   display: block;
   width: 1.5rem;
   height: 1px;

@@ -2,13 +2,14 @@
 // IdeChrome.vue): each slide is a file tab, the tab strip navigates, and a
 // status bar shows the repository, the branch and the page. Pure, so tested.
 
+import { plainTitle } from './plain-title.ts'
+
 /** A slide's file name: its own `file:`, else its title as a slug, `.md` */
 export function ideFileName(title: string | undefined, no: number, own?: unknown): string {
   if (typeof own === 'string' && own.trim()) return own.trim()
-  const slug = String(title ?? '')
+  const slug = plainTitle(title)
     .normalize('NFKC')
     .toLowerCase()
-    .replace(/<[^>]*>/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 28)

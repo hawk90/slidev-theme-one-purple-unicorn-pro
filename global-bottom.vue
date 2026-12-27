@@ -253,6 +253,9 @@ img.asset-missing { display: none; }
 :is(#slide-content, .print-slide-container):has(> .ribbon-top-right) > .stage-pos-top-right {
   right: calc(var(--ribbon-size, 9rem) + 0.5rem);
 }
+:is(#slide-content, .print-slide-container):has(> .slide-ribbon) > .stage-pos-top {
+  max-width: calc(100% - 2 * var(--ribbon-size, 9rem) - 1rem);
+}
 :is(#slide-content, .print-slide-container):has(> .ribbon-top-left) > .stage-pos-top-left {
   left: calc(var(--ribbon-size, 9rem) + 0.5rem);
 }

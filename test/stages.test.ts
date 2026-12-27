@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { autoStageIndex, autoStages, stageLabelMode, stageOf, stagesOf, stageTarget } from '../utils/stages.ts'
+import { autoStageIndex, autoStages, stageLabelMode, stageOf, stagePosition, stagesOf, stageTarget } from '../utils/stages.ts'
 
 describe('stageTarget', () => {
   const S = ['A', 'B']
@@ -78,5 +78,13 @@ describe('autoStages', () => {
     assert.equal(stageLabelMode(undefined, true, 7), 'active')
     assert.equal(stageLabelMode('hover', false, 2), 'hover')
     assert.equal(stageLabelMode('bogus', true, 9), 'active')
+  })
+})
+
+describe('stagePosition', () => {
+  it('known places, any case; the top for the rest', () => {
+    assert.equal(stagePosition('Bottom'), 'bottom')
+    assert.equal(stagePosition('bottom-left'), 'top')
+    assert.equal(stagePosition(undefined), 'top')
   })
 })

@@ -1,5 +1,7 @@
 // Stage indicator frontmatter (components/StageProgress.vue), parsed in one place
 
+import { plainTitle } from './plain-title.ts'
+
 type Frontmatter = Record<string, unknown>
 
 /** `stages`: a list; anything else (a stray string) means no indicator */
@@ -66,7 +68,7 @@ export function autoStages(slides: SectionSlide[]): AutoStages {
     if (ch === false || ch === 'false') continue
     const named = chapterName(ch)
     if (!named && s.frontmatter.layout !== 'section') continue
-    stages.push(named ?? String(s.frontmatter.title ?? s.title ?? `Section ${stages.length + 1}`))
+    stages.push(named ?? (plainTitle(s.frontmatter.title ?? s.title) || `Section ${stages.length + 1}`))
     starts.push(s.no)
   }
   return { stages, starts }
@@ -78,6 +80,12 @@ export function autoStageIndex(starts: number[], no: number): number {
   starts.forEach((start, i) => { if (start <= no) index = i })
   return index
 }
+
+const POSITIONS = ['top', 'top-left', 'top-right', 'bottom', 'left', 'right'] as const
+
+/** `stagePosition`; anything else is at the top */
+export const stagePosition = (value: unknown): typeof POSITIONS[number] =>
+  POSITIONS.find(p => p === String(value ?? '').trim().toLowerCase()) ?? 'top'
 
 /** Whether `stages` asks for the automatic ones */
 export const isAutoStages = (v: unknown) => v === 'auto'

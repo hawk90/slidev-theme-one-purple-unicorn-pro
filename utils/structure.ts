@@ -11,6 +11,7 @@
 //   own `# ` title carries the last title over: "Title (cont.)".
 
 import { chapterName } from './stages.ts' // .ts: node --test loads this file directly
+import { plainTitle } from './plain-title.ts'
 
 type Fm = Record<string, any>
 
@@ -29,7 +30,7 @@ export function structureSlide(state: Structure, content: string, fm: Fm, transi
   const start = ch !== false && ch !== 'false' && (!!named || fm.layout === 'section')
   if (start) {
     state.sectionNo++
-    state.section = named ?? String(fm.title ?? h1(content) ?? `Section ${state.sectionNo}`)
+    state.section = named ?? (plainTitle(fm.title ?? h1(content)) || `Section ${state.sectionNo}`)
   }
   if (state.sectionNo > 0) {
     fm.sectionTitle ??= state.section

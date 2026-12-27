@@ -5,6 +5,8 @@
 //   talk, each section linking back to its slide.
 // `handout: false` in the headmatter turns both off. Pure, so it is tested.
 
+import { plainTitle } from './plain-title.ts'
+
 export interface DeckSlide { no: number, title: string, content: string, note: string, hidden: boolean }
 
 /** A slide's Markdown without what only renders on the slide: comments, components, HTML tags (their text stays), click markers */
@@ -58,7 +60,7 @@ export function handoutHtml(slides: DeckSlide[], info: { title: string, author?:
   const sections = slides.filter(s => !s.hidden).map((s) => {
     const text = body(s.content)
     const note = s.note.trim() ? `<aside class="note">${render(cleanSlide(s.note))}</aside>` : ''
-    return `<section id="slide-${s.no}"><h2><a href="${esc(base)}${s.no}">${s.no}</a> ${esc(s.title || 'Untitled')}</h2>${text ? render(text) : ''}${note}</section>`
+    return `<section id="slide-${s.no}"><h2><a href="${esc(base)}${s.no}">${s.no}</a> ${esc(plainTitle(s.title) || 'Untitled')}</h2>${text ? render(text) : ''}${note}</section>`
   }).join('\n')
   return `<!doctype html>
 <html lang="en">

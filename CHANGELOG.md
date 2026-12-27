@@ -34,6 +34,11 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
 - **`<Benchmark>`**: values under 1 keep three digits (0.0012 showed as 0), and changed results glide.
 - **A hidden first slide** (`hide: true`): the next one's own `wip`, `footer`, `glossary`,
   `playground`… count again; it was taken for the headmatter.
+- **Stage indicator**: a row too long for the slide, or under the confidential ribbon, shortens its
+  labels except the current one; hovered labels in a corner stay on the slide; an unknown
+  `stagePosition` is the top (it left the slide).
+- **Slide titles as text**: automatic stages, the IDE tabs, screen readers and the handout no longer
+  show a title's Markdown or HTML (`` `cuBLAS` ``, `<br>`).
 - **`<ClickTabs>`** (#210): one underline glides to the active tab.
 - **`<BlockDiagram>`** (#211): the focus frame fades in and out.
 - **Click order** (#272): `<ImageTour>`, `<BlockDiagram>`, `<ClickTabs>`, `<Transcript>` and
