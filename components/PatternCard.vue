@@ -4,7 +4,7 @@
       <div
         class="pattern-section"
         :class="[`pattern-${s.key}`, { 'pattern-last': i === shown.length - 1 }]"
-        :style="s.color ? { '--pattern-color': colorValue(s.color) } : undefined"
+        :style="{ '--pattern-color': colorValue(s.color) }"
       >
         <div class="pattern-icon">{{ s.icon }}</div>
         <div class="pattern-label">{{ s.label }}</div>

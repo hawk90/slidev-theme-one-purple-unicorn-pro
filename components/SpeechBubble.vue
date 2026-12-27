@@ -26,7 +26,7 @@ const props = defineProps({
 })
 
 const side = computed(() => (props.side === 'right' ? 'right' : 'left'))
-const style = computed(() => ({ '--_speech': colorValue(props.color) ?? props.color }))
+const style = computed(() => ({ '--_speech': colorValue(props.color) }))
 </script>
 
 <style scoped>

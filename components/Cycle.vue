@@ -15,7 +15,7 @@
       v-for="(it, i) in items"
       :key="i"
       class="cycle-item"
-      :style="{ left: `${50 + 42 * Math.sin(angle(i))}%`, top: `${50 - 42 * Math.cos(angle(i))}%`, '--_cyc': it.color ? colorValue(it.color) : undefined }"
+      :style="{ left: `${50 + 42 * Math.sin(angle(i))}%`, top: `${50 - 42 * Math.cos(angle(i))}%`, '--_cyc': colorValue(it.color) }"
     >
       <span v-html="richText(it.title)" />
     </div>
@@ -29,6 +29,7 @@ let nextId = 0
 <script setup lang="ts">
 import { computed } from 'vue'
 import { colorValue } from '../utils/colors'
+import { asObjects } from '../utils/items'
 import { richText } from '../utils/rich-text'
 
 interface Item { title: string, color?: string }
@@ -42,7 +43,7 @@ const props = defineProps({
 })
 
 const arrowId = `cycle-arrow-${nextId++}`
-const items = computed(() => props.items.map(it => (typeof it === 'string' ? { title: it } : it)))
+const items = computed(() => asObjects(props.items, 'title'))
 const angle = (i: number) => (i / items.value.length) * 2 * Math.PI
 
 // Arcs on the ring (radius 84 of 100) from item to item, leaving room for them

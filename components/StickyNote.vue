@@ -23,7 +23,7 @@ const props = defineProps({
 })
 
 const style = computed(() => ({
-  '--_note': colorValue(props.color) ?? props.color,
+  '--_note': colorValue(props.color),
   '--_note-rotate': `${Number(props.rotate) || 0}deg`,
   ...(props.width ? { width: props.width } : {}),
 }))

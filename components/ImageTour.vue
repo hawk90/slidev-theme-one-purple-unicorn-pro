@@ -24,16 +24,15 @@
         </div>
       </template>
     </div>
-    <!-- the caption crossfades as the mask or zoom moves (the old one out quickly) -->
-    <figcaption v-if="mode !== 'callout' && spots.some(s => s.label)" class="tour-caption">
-      <Transition name="tour-cap" :css="settled">
-        <span v-if="spot?.label" :key="index" v-html="richText(spot.label)" />
-      </Transition>
-    </figcaption>
+    <StepCaption
+      v-if="mode !== 'callout' && spots.some(s => s.label)"
+      tag="figcaption" class="tour-caption" :text="spot?.label" :step="index" :settled="settled"
+    />
   </figure>
 </template>
 
 <script setup lang="ts">
+import StepCaption from './internal/StepCaption.vue'
 import { computed } from 'vue'
 import { resolveAssetUrl } from '@slidev/client'
 import { useClickSteps } from '../utils/click-steps'
@@ -151,16 +150,7 @@ const zoomStyle = computed(() => (props.mode === 'zoom' && spot.value ? tourZoom
 .tour-pin-current .tour-note { opacity: 1; }
 
 .tour-caption {
-  display: grid;
   min-height: 1lh; /* a line kept before the first spot: nothing below jumps */
   margin-top: 0.4rem;
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
 }
-.tour-caption > * { grid-area: 1 / 1; }
-.tour-cap-enter-active { transition: opacity calc(var(--motion-base, 0.4s) * 0.75) var(--motion-ease) calc(var(--motion-base, 0.4s) * 0.25); }
-.tour-cap-leave-active { transition: opacity calc(var(--motion-base, 0.4s) * 0.25) var(--motion-ease); }
-.tour-cap-enter-from,
-.tour-cap-leave-to { opacity: 0; }
 </style>

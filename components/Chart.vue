@@ -65,15 +65,14 @@
         <text v-if="c.text" :x="c.x" :y="type === 'bar' ? PAD_T - 3 : PAD_T - 7" text-anchor="middle">{{ c.text }}</text>
       </g>
     </svg>
-    <div v-if="series.length > 1 || series[0]?.name" class="chart-legend">
-      <span v-for="(s, si) in series" :key="si" class="chart-key" :style="{ '--_c': seriesColor(s, si) }">{{ s.name }}</span>
-    </div>
+    <ChartLegend :series="series" />
   </figure>
 </template>
 
 <script setup lang="ts">
+import ChartLegend from './internal/ChartLegend.vue'
 import { computed, ref, useId, watch } from 'vue'
-import { fitLabels, growthDelay, linePath, niceDomain, pointFractions, seriesColor, shortNumber, textWidth, timeAtProgress, toSeries } from '../utils/chart'
+import { fitLabels, growthDelay, linePath, niceDomain, pointFractions, seriesColor, shortNumber, textWidth, timeAtProgress, toSeries, valuesBySeries } from '../utils/chart'
 import { durationMs } from '../utils/number'
 import { useGrowing } from '../utils/slide-motion'
 import { useTween } from '../utils/tween'
@@ -119,10 +118,7 @@ const tickRoom = computed(() => Math.max(48, 8 + Math.max(...ticks.value.map(v =
 // new ones when the data changes (`:data="$clicks ? after : before"`)
 const root = ref<HTMLElement>()
 const { values: drawn, progress } = useTween(root, () => [scale.value.bottom, scale.value.top, tickRoom.value, ...all.value])
-const shown = computed(() => {
-  let k = 3
-  return series.value.map(s => s.values.map(() => drawn.value[k++]))
-})
+const shown = computed(() => valuesBySeries(series.value, drawn.value.slice(3)))
 const padL = computed(() => drawn.value[2])
 const slot = computed(() => (W - padL.value - PAD_R) / count.value)
 const shownLabels = computed(() => fitLabels(props.labels.map(String), slot.value, FONT))
@@ -238,23 +234,5 @@ const growing = useGrowing(root, () => {
 .chart-break { fill: none; stroke: var(--slide-bg, var(--dark-bg)); stroke-width: 3; }
 .chart-arrow { fill: var(--_c); }
 
-.chart-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin-top: 0.4rem;
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-}
-
-.chart-key::before {
-  content: '';
-  display: inline-block;
-  width: 0.7rem;
-  height: 0.7rem;
-  margin-right: 0.35rem;
-  border-radius: 2px;
-  background: var(--_c);
-  vertical-align: -0.05rem;
-}
+.chart-legend { margin-top: 0.4rem; }
 </style>

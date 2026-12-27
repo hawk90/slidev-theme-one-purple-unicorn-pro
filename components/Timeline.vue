@@ -12,7 +12,7 @@
       :style="entrance ? { '--anim-delay': `${i * staggerSeconds}s` } : undefined"
     >
       <div class="tl-marker">
-        <div class="tl-dot" :style="item.color ? { '--tl-dot-color': colorValue(item.color), '--tl-active-color': colorValue(item.color) } : undefined" />
+        <div class="tl-dot" :style="{ '--tl-dot-color': colorValue(item.color), '--tl-active-color': colorValue(item.color) }" />
         <div v-if="i < items.length - 1" class="tl-line" :class="{ 'tl-line-pending': i + 1 >= shown }" />
       </div>
       <div class="tl-content">

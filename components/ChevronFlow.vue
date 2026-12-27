@@ -7,7 +7,7 @@
       role="listitem"
       class="chevron"
       :class="{ 'chevron-first': i === 0, 'chevron-active': i === Number(active) - 1, 'chevron-done': Number(active) > 0 && i < Number(active) - 1 }"
-      :style="s.color ? { '--_chev': colorValue(s.color) } : undefined"
+      :style="{ '--_chev': colorValue(s.color) }"
     >
       <span class="chevron-title" v-html="richText(s.title)" />
       <span v-if="s.desc" class="chevron-desc" v-html="richText(s.desc)" />
@@ -18,6 +18,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { colorValue } from '../utils/colors'
+import { asObjects } from '../utils/items'
 import { richText } from '../utils/rich-text'
 
 interface Step { title: string, desc?: string, color?: string }
@@ -29,7 +30,7 @@ const props = defineProps({
   active: { type: [Number, String], default: 0 },
 })
 
-const items = computed(() => props.steps.map(s => (typeof s === 'string' ? { title: s } : s)))
+const items = computed(() => asObjects(props.steps, 'title'))
 </script>
 
 <style scoped>

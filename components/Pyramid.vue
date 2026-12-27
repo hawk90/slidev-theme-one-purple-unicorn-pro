@@ -5,7 +5,7 @@
     <div v-for="(l, i) in items" :key="i" class="pyramid-row">
       <div
         class="pyramid-level"
-        :style="{ '--_i': i, '--_lvl': l.color ? colorValue(l.color) : undefined }"
+        :style="{ '--_i': i, '--_lvl': colorValue(l.color) }"
       >
         <span v-html="richText(l.title)" />
       </div>
@@ -17,6 +17,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { colorValue } from '../utils/colors'
+import { asObjects } from '../utils/items'
 import { richText } from '../utils/rich-text'
 
 interface Level { title: string, note?: string, color?: string }
@@ -26,7 +27,7 @@ const props = defineProps({
   levels: { type: Array as () => (string | Level)[], required: true },
 })
 
-const items = computed(() => props.levels.map(l => (typeof l === 'string' ? { title: l } : l)))
+const items = computed(() => asObjects(props.levels, 'title'))
 </script>
 
 <style scoped>

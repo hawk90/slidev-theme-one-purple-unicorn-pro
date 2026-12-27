@@ -20,7 +20,7 @@ const props = defineProps({
 })
 
 const style = computed(() => ({
-  '--_ghost': colorValue(props.color) ?? props.color,
+  '--_ghost': colorValue(props.color),
   ...(props.size ? { '--_ghost-size': props.size } : {}),
   ...(props.opacity !== undefined ? { '--_ghost-opacity': String(props.opacity) } : {}),
 }))

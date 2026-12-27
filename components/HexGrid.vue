@@ -6,7 +6,7 @@
       :key="i"
       class="hex"
       :class="{ 'hex-shift': shifted(i) }"
-      :style="{ '--_hc': h.color ? colorValue(h.color) : undefined, gridColumn: `${col(i) * 2 + (shifted(i) ? 2 : 1)} / span 2`, gridRow: row(i) + 1 }"
+      :style="{ '--_hc': colorValue(h.color), gridColumn: `${col(i) * 2 + (shifted(i) ? 2 : 1)} / span 2`, gridRow: row(i) + 1 }"
     >
       <span v-if="h.icon" class="hex-icon">{{ h.icon }}</span>
       <span class="hex-title" v-html="richText(h.title)" />
@@ -17,6 +17,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { colorValue } from '../utils/colors'
+import { asObjects } from '../utils/items'
 import { richText } from '../utils/rich-text'
 
 interface Hex { title: string, icon?: string, color?: string }
@@ -30,7 +31,7 @@ const props = defineProps({
   size: { type: String, default: '9rem' },
 })
 
-const items = computed(() => props.items.map(h => (typeof h === 'string' ? { title: h } : h)))
+const items = computed(() => asObjects(props.items, 'title'))
 // three: two on top, one centered below (a triad); otherwise rows of `columns`
 const cols = computed(() => Number(props.columns) || (items.value.length === 3 ? 2 : Math.min(4, items.value.length)))
 const row = (i: number) => Math.floor(i / cols.value)

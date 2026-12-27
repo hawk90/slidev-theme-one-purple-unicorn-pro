@@ -8,7 +8,7 @@
       role="listitem"
       class="sd-layer"
       :class="{ 'sd-active': activeIndex === i, 'sd-dimmed': activeIndex >= 0 && activeIndex !== i }"
-      :style="{ '--_sd': colorValue(l.color) ?? undefined, '--_depth': i / Math.max(1, items.length - 1) }"
+      :style="{ '--_sd': colorValue(l.color), '--_depth': i / Math.max(1, items.length - 1) }"
     >
       <span class="sd-label" v-html="richText(l.title)" />
       <span v-if="l.note" class="sd-note" v-html="richText(l.note)" />
@@ -19,6 +19,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { colorValue } from '../utils/colors'
+import { asObjects } from '../utils/items'
 import { richText } from '../utils/rich-text'
 
 interface Layer { title: string, note?: string, color?: string }
@@ -30,7 +31,7 @@ const props = defineProps({
   active: { type: [String, Number], default: '' },
 })
 
-const items = computed(() => props.layers.map(l => (typeof l === 'string' ? { title: l } : l)))
+const items = computed(() => asObjects(props.layers, 'title'))
 const activeIndex = computed(() => {
   if (props.active === '' || props.active === undefined) return -1
   const n = Number(props.active)

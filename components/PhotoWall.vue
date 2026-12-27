@@ -12,6 +12,7 @@
 import { computed } from 'vue'
 import { resolveAssetUrl } from '@slidev/client'
 import { wallColumns } from '../utils/media'
+import { asObjects } from '../utils/items'
 
 interface Photo { src: string, caption?: string }
 
@@ -23,7 +24,7 @@ const props = defineProps({
   ratio: { type: String, default: '4 / 3' },
 })
 
-const items = computed(() => props.photos.map(p => (typeof p === 'string' ? { src: p } : p)))
+const items = computed(() => asObjects(props.photos, 'src'))
 const cols = computed(() => Number(props.columns) || wallColumns(items.value.length))
 </script>
 

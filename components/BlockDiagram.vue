@@ -18,18 +18,15 @@
         <div v-if="focused" class="bd-frame" :style="frameBox(focused)" />
       </Transition>
     </div>
-    <!-- the caption crossfades as the frame moves (the old one out quickly) -->
-    <div class="bd-caption">
-      <Transition name="bd-cap" :css="settled">
-        <span v-if="caption" :key="caption" v-html="richText(caption)" />
-      </Transition>
-    </div>
+    <StepCaption class="bd-caption" :text="caption" :step="caption" :settled="settled" />
   </div>
 </template>
 
 <script setup lang="ts">
+import StepCaption from './internal/StepCaption.vue'
 import { computed } from 'vue'
 import { useClickSteps } from '../utils/click-steps'
+import { asObjects } from '../utils/items'
 import { colorValue } from '../utils/colors'
 import { richText } from '../utils/rich-text'
 
@@ -45,7 +42,7 @@ const props = defineProps({
   height: { type: String, default: '16rem' },
 })
 
-const steps = computed(() => props.steps.map(s => (typeof s === 'string' ? { block: s } : s)))
+const steps = computed(() => asObjects(props.steps, 'block'))
 
 const { taken, settled } = useClickSteps(steps.value.length)
 const index = computed(() => taken.value - 1) // -1 before the first click: no step
@@ -55,7 +52,7 @@ const caption = computed(() => step.value?.caption ?? '')
 
 const box = (b: Block) => ({
   left: `${b.x}%`, top: `${b.y}%`, width: `${b.w}%`, height: `${b.h}%`,
-  ...(b.color ? { '--_bd': colorValue(b.color) } : {}),
+  '--_bd': colorValue(b.color),
 })
 // The frame moves by translate (in the layer's container units), smooth to
 // the subpixel; only its size is laid out again
@@ -121,14 +118,5 @@ const frameBox = (b: Block) => ({ '--_x': b.x, '--_y': b.y, 'width': `${b.w}%`, 
   top: calc(100% + 0.5rem);
   left: 0;
   right: 0;
-  display: grid;
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
 }
-.bd-caption > * { grid-area: 1 / 1; }
-.bd-cap-enter-active { transition: opacity calc(var(--motion-base, 0.4s) * 0.75) var(--motion-ease) calc(var(--motion-base, 0.4s) * 0.25); }
-.bd-cap-leave-active { transition: opacity calc(var(--motion-base, 0.4s) * 0.25) var(--motion-ease); }
-.bd-cap-enter-from,
-.bd-cap-leave-to { opacity: 0; }
 </style>

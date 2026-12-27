@@ -26,11 +26,17 @@ export function niceDomain(min: number, max: number, ticks = 4): { bottom: numbe
 
 export interface Series { name: string, values: number[], color?: string }
 
-const isGap = (v: unknown) => v === null || v === undefined || v === ''
+const isGap = (v: unknown) => v == null || v === ''
 const toValue = (v: unknown) => (isGap(v) ? Number.NaN : Number(v))
 
 /** `data` as series: a list of numbers is one series, else [{ name, values, color }].
  *  A missing value (null) is NaN: a gap */
+/** A flat list of every series' values, split by series again */
+export function valuesBySeries(series: Series[], flat: number[]): number[][] {
+  let taken = 0
+  return series.map(({ values }) => flat.slice(taken, taken += values.length))
+}
+
 export function toSeries(data: unknown): Series[] {
   if (!Array.isArray(data) || !data.length) return []
   if (data.every(v => isGap(v) || typeof v === 'number' || (typeof v === 'string' && !Number.isNaN(Number(v)))))

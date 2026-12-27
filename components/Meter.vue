@@ -47,7 +47,7 @@ const color = computed(() => {
   const at = (v: unknown) => v !== undefined && v !== '' && num.value >= Number(v)
   if (at(props.danger)) return colorValue('red')
   if (at(props.warn)) return colorValue('yellow')
-  return colorValue(props.color) ?? props.color
+  return colorValue(props.color)
 })
 const style = computed(() => ({ '--_meter': color.value, '--_meter-ratio': ratio.value }))
 

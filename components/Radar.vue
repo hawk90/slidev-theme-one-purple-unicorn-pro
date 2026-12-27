@@ -22,15 +22,14 @@
         <circle v-for="(p, i) in pts(shown[si])" :key="i" :cx="p[0]" :cy="p[1]" r="3" class="radar-dot" />
       </g>
     </svg>
-    <div v-if="series.length > 1 || series[0]?.name" class="chart-legend">
-      <span v-for="(s, si) in series" :key="si" class="chart-key" :style="{ '--_c': seriesColor(s, si) }">{{ s.name }}</span>
-    </div>
+    <ChartLegend :series="series" />
   </figure>
 </template>
 
 <script setup lang="ts">
+import ChartLegend from './internal/ChartLegend.vue'
 import { computed, ref } from 'vue'
-import { radarPoints, seriesColor, toSeries } from '../utils/chart'
+import { radarPoints, seriesColor, toSeries, valuesBySeries } from '../utils/chart'
 import { useGrowing } from '../utils/slide-motion'
 import { useTween } from '../utils/tween'
 
@@ -49,10 +48,7 @@ const series = computed(() => toSeries(props.data).map(s => ({ ...s, values: pro
 const top = computed(() => props.max ?? Math.max(1, ...series.value.flatMap(s => s.values)))
 const root = ref<HTMLElement>()
 const { values: drawn } = useTween(root, () => series.value.flatMap(s => s.values.map(v => v / top.value)))
-const shown = computed(() => {
-  let k = 0
-  return series.value.map(s => s.values.map(() => drawn.value[k++]))
-})
+const shown = computed(() => valuesBySeries(series.value, drawn.value))
 const pts = (values: number[]) => radarPoints(values, 1, R)
 const attr = (values: number[]) => pts(values).map(p => p.join(',')).join(' ')
 const label = (i: number) => radarPoints(props.axes.map((_, j) => (j === i ? 1 : 0)), 1, R + 14)[i]
@@ -72,6 +68,5 @@ const growing = useGrowing(root)
 .radar-series { transition: scale var(--motion-slow, 1.2s) var(--motion-ease, ease); }
 .radar-growing .radar-series { scale: 0; transition: none; }
 
-.chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1rem; font-size: 0.75rem; color: var(--text-secondary); }
-.chart-key::before { content: ''; display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.35rem; border-radius: 2px; background: var(--_c); vertical-align: -0.05rem; }
+.chart-legend { justify-content: center; }
 </style>
