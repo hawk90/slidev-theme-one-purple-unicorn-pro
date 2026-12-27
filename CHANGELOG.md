@@ -39,6 +39,8 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
 - **PDF, all slides at once** (the default): `ide` on one slide no longer pushes down the content of
   every slide.
 - **PDF or PNG with `--per-slide`**: `fit: true` shrinks its slide; it shrank the first one, unseen.
+- **PDF or PNG export**: `<ImageTour mode="mask">` keeps the rest of the image dimmed, and the shadow
+  of a full-width card (`.glass-gradient`) is no longer squeezed.
 - **Slide titles as text**: automatic stages, the IDE tabs, screen readers and the handout no longer
   show a title's Markdown or HTML (`` `cuBLAS` ``, `<br>`).
 - **`<ClickTabs>`** (#210): one underline glides to the active tab.

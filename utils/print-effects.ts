@@ -119,7 +119,9 @@ function withShadow(ctx: CanvasRenderingContext2D, res: number, sh: Shadow, draw
 export function redrawBoxShadow(el: HTMLElement, s: CSSStyleDeclaration) {
   if (el.hasAttribute(BOX_SHADOW_DONE)) return
   const shadows = parseShadows(s.boxShadow, true)
-  if (!shadows.length || s.visibility === 'hidden' || s.opacity === '0') return
+  // Without blur every viewer draws it right, and it stays above what it
+  // covers (ImageTour's dimming)
+  if (!shadows.some(sh => sh.blur > 0) || s.visibility === 'hidden' || s.opacity === '0') return
   const r = el.getBoundingClientRect()
   if (!r.width || !r.height) return
   const found = hostFor(el)

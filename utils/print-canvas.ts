@@ -89,6 +89,7 @@ export function overlayCanvas(className: string, w: number, h: number, x = 0, y 
   canvas.height = Math.max(1, Math.ceil(h * res))
   Object.assign(canvas.style, {
     position: 'absolute', left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`,
+    maxWidth: 'none', // the CSS reset's 100% would squeeze one wider than its host
     pointerEvents: 'none',
   })
   const ctx = canvas.getContext('2d')
