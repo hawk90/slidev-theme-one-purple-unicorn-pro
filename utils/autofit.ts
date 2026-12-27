@@ -10,7 +10,7 @@
 //   same floor.
 // Skipped on a slide with its own `zoom:` (Slidev scales the whole slide
 // then) and when slidev-addon-autofit is in the deck's addons. Run when a
-// slide is shown, and for each page of an export.
+// slide or its preview is shown, and for each page of an export.
 
 import { LAYOUT_CLASS, slideSelector } from './slidev-dom.ts' // .ts: node --test loads this file directly
 

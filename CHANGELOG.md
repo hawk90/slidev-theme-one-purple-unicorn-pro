@@ -4,6 +4,8 @@
 
 ### Fixes
 
+- **`fit: true` in previews** (#290): the overviews and the presenter's next slide show a fitted slide at the size
+  it has in the talk.
 - **PDF in one piece**: a Twoslash popup shows on its own slide only, not on every page after it, and the PDF
   no longer ends in an empty page.
 

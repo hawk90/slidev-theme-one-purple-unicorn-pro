@@ -47,17 +47,15 @@ import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { configs, resolveAssetUrl, useNav } from '@slidev/client'
 import { ribbonOf } from './utils/ribbon'
 import { useParallax } from './utils/parallax'
-import { MEDIA_LAYOUTS, NO_PAGE_NUMBER_LAYOUTS } from './utils/layouts'
+import { NO_PAGE_NUMBER_LAYOUTS } from './utils/layouts'
 import { formatPageNumber, pageLabels, parsePageList } from './utils/pages'
 import { startDeckFeatures } from './utils/deck-features'
 import { layoutGuide, wipLabel } from './utils/authoring'
 import { highContrast, useSlideAnnouncement } from './utils/a11y'
-import { hasAutofitAddon } from './utils/autofit'
+import { fitReserveOf, footerOf, ideOf, isFitted } from './utils/fit-rule'
 import { useOverflowWarning, useSlideFit } from './utils/slide-fit'
 import { headmatterOf, isHeadmatterSlide, isOff, isOn, ownFrontmatter } from './utils/frontmatter'
 import { progressMode as modeOf, progressPercent } from './utils/progress'
-import { footerParts, footerSetting } from './utils/talk-info'
-import { ideOptions } from './utils/ide'
 import ConfidentialRibbon from './components/internal/ConfidentialRibbon.vue'
 import IdeChrome from './components/internal/IdeChrome.vue'
 import LayoutGuide from './components/internal/LayoutGuide.vue'
@@ -126,12 +124,7 @@ const showPageNumber = computed(() => {
 // (image, iframe, full-image, full-split), whose picture or page reaches the
 // bottom edge: there only the slide's own `footer` shows it. Not to be
 // confused with <Footnote>.
-const footer = computed(() => {
-  if (isHidden.value || hiddenInExport('footerInExport')) return null
-  const value = footerSetting(own.value.footer, headmatter.footer, MEDIA_LAYOUTS.includes(currentLayout.value))
-  const parts = footerParts(value, headmatter)
-  return parts && (parts.text || parts.logo) ? parts : null
-})
+const footer = computed(() => hiddenInExport('footerInExport') ? null : footerOf(own.value, headmatter, currentLayout.value))
 
 // aside: true | "label" marks a deep-dive slide: an accent rail on the left
 // edge and a corner tag ("Deep dive", or the label). Its own frontmatter only;
@@ -147,20 +140,10 @@ const parallax = useParallax(slides, currentPage, headmatter)
 // ide: true (or { repo, branch, language }) in the headmatter: the IDE chrome
 // replaces the progress bar, footer and page number; a slide's `ide: false`
 // leaves it off there, and `ide: true` on a slide shows it on that slide alone
-const ide = computed(() => {
-  const v = own.value.ide
-  if (v !== undefined && isOff(v)) return null
-  const value = v === undefined || (isOn(v) && headmatter.ide) ? headmatter.ide : v
-  return ideOptions(value, String(headmatter.title ?? ''))
-})
+const ide = computed(() => ideOf(own.value, headmatter))
 
-// fit: true (a slide, or the headmatter; a slide's false wins) shrinks the
-// slide's content to fit. Not with the slide's own zoom:, nor with
-// slidev-addon-autofit in the deck. The footer line and the IDE status bar
-// overlap the layout's padding: fitReserve is their room.
-const fitReserve = computed(() => ide.value ? 22 : footer.value ? 28 : 0)
-const fitOn = computed(() => slide.value?.frontmatter?.zoom === undefined
-  && !hasAutofitAddon(headmatter.addons) && isOn(own.value.fit ?? headmatter.fit))
+const fitReserve = computed(() => fitReserveOf(ide.value, footer.value))
+const fitOn = computed(() => isFitted(slide.value, headmatter))
 useSlideFit(nav, fitOn, fitReserve)
 useOverflowWarning(nav, fitOn)
 
