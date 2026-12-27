@@ -198,6 +198,7 @@ Code uses Slidev's own syntax; the theme styles it:
 | `<FocusText>` | `text`, `steps` (phrases of it, in the order they get the focus; every word when left out), `whole` (a last click for all of it), `tag`: each click dims all but one phrase, counting in the slide's clicks. An export without clicks shows the sentence plain |
 | `<SwapText>` | `words` (in turn, a click each), `effect` (`roll`, or `morph`: one melts into the next), `every` ("2s": by itself instead of on clicks), `loop`: one word of a sentence that changes, the words after it gliding to make room. An export shows the last one |
 | `<RollingNumber>` | `value` (as written: `"$4.2M"`, `"1,024"`, or a list: the next on each click): the digits roll to it, each in its own column, once the slide has arrived and whenever it changes; unit and separators stay put. In a card: `<Stat roll>` |
+| `<SplitFlap>` | `text` (a short label, time or number, in capitals; or a list: the next on each click), `length` (tiles, the longest text's when left out): a departure board whose letters flip over to it. Hangul flips through Hangul on wider tiles |
 | `<ErrorSpotlight>` | slots `error`, `cause`, `fix` (Markdown, code); `errorTitle`, `causeTitle`, `fixTitle`: a bug story in three panels |
 | `<BeforeAfter>` | slots `before`, `after`; `beforeLabel`, `afterLabel`, `delta` (under the arrow, e.g. `4× faster`) |
 | `<Benchmark>` | `results` (`[{ label, value }]`, the first is the baseline), `unit`, `lowerIsBetter` (true: times; false: rates), `title`: bars, the winner lit, each result's ratio to the baseline; the bars grow in on arrival |
@@ -432,6 +433,7 @@ Every value below defaults to the theme's look.
 | `<Marker>` | `--marker-strength` (38%), `--marker-height` (88%), `--marker-duration` (`--motion-slow`, 1.2s) |
 | `<FocusText>` | `--focus-text-dim` (`--step-dim`, 0.35) |
 | `<RollingNumber>` | `--rolling-duration` (`--motion-slow`, 1.2s) |
+| `<SplitFlap>` | `--flap-bg`, `--flap-color`, `--flap-gap` (0.09em), `--flap-duration` (one flip, a third of `--motion-base`) |
 | `<Footnote>` | `--footnote-size`, `--footnote-bottom`, `--footnote-left`, `--footnote-right`, `--footnote-gap` (0.5rem: room left above it) |
 | `<Countdown>` | `--countdown-size`, `--countdown-color` |
 | `<QRCode>` | `--qrcode-size` |

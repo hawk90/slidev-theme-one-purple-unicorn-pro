@@ -17,6 +17,7 @@
 - **`<FocusText>`** (#217): one phrase of a sentence in focus at a time, moving on with each click.
 - **`<SwapText>`** (#218): one word of a sentence changes on each click or on a timer, rolling or melting into the next.
 - **`<RollingNumber>`, `<Stat roll>`** (#220): digits roll to the number, each in its own column, on arrival and when it changes.
+- **`<SplitFlap>`** (#221): a departure board for short labels, times and numbers.
 
 ## 4.7.1
 

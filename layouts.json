@@ -1372,6 +1372,21 @@
         }
       }
     },
+    "SplitFlap": {
+      "description": "A departure board: letters flip over to the text once the slide has arrived, and to the next one on each click. For short labels, times and numbers",
+      "props": {
+        "length": {
+          "type": "Number",
+          "default": 0,
+          "description": "How many tiles (the longest text's length when left out)"
+        },
+        "text": {
+          "type": "String | Number | Array",
+          "required": true,
+          "description": "A short label, or a list: the next one on each click"
+        }
+      }
+    },
     "StackDiagram": {
       "description": "A software stack, top layer first (App → cuBLAS → Runtime → Driver → GPU); `active` lights one layer, and a layer can note what it adds",
       "props": {

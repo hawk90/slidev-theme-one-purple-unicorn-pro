@@ -3519,6 +3519,19 @@ layout: section
 </div>
 
 ---
+
+# Split-Flap Board
+
+<div class="text-5xl mt-6"><SplitFlap text="GATE 12" /> <SplitFlap text="09:45" /></div>
+<div class="text-5xl mt-3"><SplitFlap :text="['탑승 준비', '탑승 중', '출발']" /></div>
+
+<div class="mt-8">
+
+`<SplitFlap text>`: letters flip over to a short label, a time or a number; a list goes on with each click. `--flap-bg`, `--flap-color`, `--flap-duration`.
+
+</div>
+
+---
 layout: section
 ---
 

@@ -106,6 +106,7 @@ export const CASES = {
   },
   RollingNumber: { ...numbers('value'), clicks: { value: ['980 ms', '1,204 ms', '45 ms'] }, empty: { value: [] }, long: { value: LONG } },
   SpeechBubble: { usual: [{ name: 'Ada' }, 'Hello'], right: [{ name: 'Bob', side: 'right' }, 'Hi'], long: [{ name: LONG }, LONG] },
+  SplitFlap: { usual: { text: 'GATE 7' }, clicks: { text: ['BOARDING', '탑승 중'] }, empty: { text: '' }, padded: { text: 42, length: 5 }, long: { text: LONG } },
   StackDiagram: { ...lists('layers', title => ({ title, note: 'A note' })), active: { layers: ['App', 'OS'], active: 'OS' } },
   StageProgress: { usual: {} },
   Stat: { ...numbers('value', { label: 'Users', delta: '+4%' }), counted: { value: 1234, count: true, label: 'Users' }, rolled: { value: '$1,234', roll: true, label: 'Users' }, long: { value: LONG, label: LONG } },

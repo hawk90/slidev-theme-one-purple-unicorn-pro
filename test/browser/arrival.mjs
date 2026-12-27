@@ -20,6 +20,7 @@ const MOVING = {
   'Marker': '<Marker>A marked phrase</Marker>',
   'SwapText': '<SwapText :words="[\'One\', \'Another\']" every="300ms" loop />',
   'RollingNumber': '<RollingNumber value="1,234" />',
+  'SplitFlap': '<SplitFlap text="GATE 7" />',
   'an entrance class': '<div class="anim-fade-up">Text</div>',
   'a stagger': `<div class="stagger">\n\n${LIST}\n\n</div>`,
 }

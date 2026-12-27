@@ -748,6 +748,15 @@ A speech bubble: a glass bubble with a tail toward the speaker, and an optional 
 | `name` | String | `""` |  |
 | `side` | String | `"left"` | Where the speaker is: left (default) or right; the tail points there |
 
+### `<SplitFlap>`
+
+A departure board: letters flip over to the text once the slide has arrived, and to the next one on each click. For short labels, times and numbers
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `length` | Number | `0` | How many tiles (the longest text's length when left out) |
+| `text` (required) | String \| Number \| Array |  | A short label, or a list: the next one on each click |
+
 ### `<StackDiagram>`
 
 A software stack, top layer first (App → cuBLAS → Runtime → Driver → GPU); `active` lights one layer, and a layer can note what it adds
