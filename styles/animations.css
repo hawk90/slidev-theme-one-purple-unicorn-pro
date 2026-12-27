@@ -705,9 +705,15 @@ html.print-mode:not(.print-clicks) :is(.grow-current .slidev-vclick-current, .sl
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* 0s, not 0.01ms: that is a transition of every property of every element,
+       and a size measured right after a change is still the old one */
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
   }
+  /* A light band standing still looks like a smudge */
+  .anim-shimmer::after, .hover-shine::after { display: none; }
 }
 
 /* PDF/PNG export and printing: html.print-mode (utils/print-mode.ts). A
@@ -719,7 +725,7 @@ html.print-mode:not(.print-clicks) :is(.grow-current .slidev-vclick-current, .sl
 .print-mode [class*="anim-gradient-text-"] {
   animation: none;
 }
-/* A light band frozen mid-sweep looks like a smudge */
+/* No light band, as with reduced motion above */
 .print-mode .anim-shimmer::after,
 .print-mode .hover-shine::after {
   display: none;

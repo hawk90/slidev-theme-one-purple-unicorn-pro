@@ -41,6 +41,8 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
 - **PDF or PNG with `--per-slide`**: `fit: true` shrinks its slide; it shrank the first one, unseen.
 - **PDF or PNG export**: `<ImageTour mode="mask">` keeps the rest of the image dimmed, and the shadow
   of a full-width card (`.glass-gradient`) is no longer squeezed.
+- **Reduced motion**: `fit: true` shrinks as far as it needs to (it went down to 0.42×), delays are gone
+  too, and `.anim-shimmer` shows no band standing still.
 - **Slide titles as text**: automatic stages, the IDE tabs, screen readers and the handout no longer
   show a title's Markdown or HTML (`` `cuBLAS` ``, `<br>`).
 - **`<ClickTabs>`** (#210): one underline glides to the active tab.
