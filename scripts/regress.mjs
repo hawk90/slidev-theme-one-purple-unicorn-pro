@@ -87,7 +87,7 @@ async function pinRemoteImages(deckDir) {
   fs.mkdirSync(pub, { recursive: true })
   let out = md
   for (const url of urls) {
-    const name = createHash('sha1').update(url).digest('hex').slice(0, 12) + '.img'
+    const name = createHash('sha1').update(url).digest('hex').slice(0, 12) + '.jpg' // Vite only imports extensions it knows
     const cached = path.join(cacheDir, name)
     if (!fs.existsSync(cached)) {
       const r = await fetch(url)
