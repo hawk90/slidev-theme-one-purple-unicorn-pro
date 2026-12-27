@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 4.8.0
+
+Text that moves, three new layouts, and exports that leave nothing out.
 
 - **Entrances in a `v-click` or a later tab** play when that shows: `<DrawOn>`, `<Stat count>`, the charts, `anim-*` and
   `stagger` had finished before anyone saw them (#289).
