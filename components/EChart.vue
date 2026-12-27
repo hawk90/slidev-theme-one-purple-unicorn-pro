@@ -14,6 +14,8 @@
 import { useDarkMode } from '@slidev/client'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { easingOf, SERIES_COLORS } from '../utils/chart'
+import type { EChartTheme } from '../utils/echart-option'
+import { themedOption } from '../utils/echart-option'
 import { durationMs } from '../utils/number'
 import { isStill, onSlideArrival } from '../utils/slide-motion'
 
@@ -27,8 +29,8 @@ const root = ref<HTMLElement>()
 const missing = ref(false)
 let chart: any = null
 
-/** The theme's colors, read where the chart is (light mode, a dark slide) */
-function palette(el: HTMLElement) {
+/** The theme's look, read where the chart is (light mode, a dark slide) */
+function themeOf(el: HTMLElement): EChartTheme {
   const cs = getComputedStyle(el)
   const read = (v: string) => {
     const name = /var\((--[\w-]+)\)/.exec(v)?.[1]
@@ -66,41 +68,10 @@ async function load() {
  */
 async function draw(replay = false) {
   if (!(await load()) || !root.value?.offsetWidth) return // hidden: drawn when it shows
-  const p = palette(root.value)
   if (!chart) chart = echarts.init(root.value, null, { renderer: 'svg' })
   else chart.resize()
   if (replay) chart.clear()
-  // axes get the theme's lines and labels only where the option has them
-  // (a pie has none)
-  const axis = { axisLine: { lineStyle: { color: p.line } }, splitLine: { lineStyle: { color: p.line } }, axisLabel: { color: p.text } }
-  const styled = (a: unknown) => (Array.isArray(a) ? a.map(x => ({ ...axis, ...x })) : a ? { ...axis, ...(a as object) } : undefined)
-  const option: Record<string, unknown> = { ...props.option }
-  for (const k of ['xAxis', 'yAxis']) if (option[k]) option[k] = styled(option[k])
-  // series labels (a pie's) in the theme's text, without an outline: ECharts 6
-  // draws them #333 with a white text border, which the global textStyle
-  // doesn't reach; labels inside a shape keep ECharts' own contrast
-  // The theme's timing, on each series: a series has its own defaults (a pie
-  // ~1s), which the top-level settings don't reach. The option's own top-level
-  // values, then a series' own, still win.
-  const timing = {
-    animationDuration: option.animationDuration ?? p.slow,
-    animationEasing: option.animationEasing ?? p.ease,
-    animationDurationUpdate: option.animationDurationUpdate ?? p.base,
-    animationEasingUpdate: option.animationEasingUpdate ?? p.ease,
-  }
-  const plain = (s: any) => {
-    const inside = /inside|center/i.test(String(s?.label?.position ?? ''))
-    return { ...timing, ...s, label: { ...(inside ? {} : { color: p.text }), textBorderWidth: 0, textBorderColor: 'transparent', textShadowBlur: 0, ...s?.label } }
-  }
-  if (option.series) option.series = Array.isArray(option.series) ? option.series.map(plain) : plain(option.series)
-  chart.setOption({
-    color: p.color,
-    textStyle: { color: p.text, fontFamily: p.font, textBorderWidth: 0 },
-    legend: { textStyle: { color: p.text } },
-    animation: !isStill(),
-    ...timing,
-    ...option,
-  }, { notMerge: replay })
+  chart.setOption({ animation: !isStill(), ...themedOption(props.option, themeOf(root.value)) }, { notMerge: replay })
 }
 
 // Animated: empty while the slide comes in, drawn once it has arrived, again
