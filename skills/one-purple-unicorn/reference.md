@@ -374,6 +374,17 @@ src, alt, caption, position (left/right), width, rounded |
 | `src` (required) | String |  |  |
 | `width` | String | `"40%"` |  |
 
+### `<FocusText>`
+
+One phrase of a sentence at a time: each click dims the rest. Before the first click, and in an export without clicks, all of it is plain
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `steps` | Array |  | The phrases in the order they get the focus, a click each; every word when left out |
+| `tag` | String | `"span"` |  |
+| `text` (required) | String |  |  |
+| `whole` | Boolean | `false` | One more click at the end, for the whole sentence again |
+
 ### `<Footnote>`
 
 (slot; pinned at the bottom of the slide; a column layout's bottom slot stays above it) |

@@ -3465,6 +3465,22 @@ layout: section
 </div>
 
 ---
+
+# <FocusText text="Measure, Then Change One Thing" :steps="['Measure', 'Change One Thing']" />
+
+<div class="text-2xl leading-loose mt-8">
+
+<FocusText text="먼저 재고, 하나만 바꾸고, 다시 잰다." :steps="['먼저 재고', '하나만 바꾸고', '다시 잰다']" whole />
+
+</div>
+
+<div class="mt-8">
+
+`<FocusText text :steps whole>`: a click for each phrase, the others dimmed (`--focus-text-dim`); `whole` brings the sentence back at the end. Going back works.
+
+</div>
+
+---
 layout: section
 ---
 

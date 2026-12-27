@@ -731,6 +731,28 @@
         }
       }
     },
+    "FocusText": {
+      "description": "One phrase of a sentence at a time: each click dims the rest. Before the first click, and in an export without clicks, all of it is plain",
+      "props": {
+        "steps": {
+          "type": "Array",
+          "description": "The phrases in the order they get the focus, a click each; every word when left out"
+        },
+        "tag": {
+          "type": "String",
+          "default": "span"
+        },
+        "text": {
+          "type": "String",
+          "required": true
+        },
+        "whole": {
+          "type": "Boolean",
+          "default": false,
+          "description": "One more click at the end, for the whole sentence again"
+        }
+      }
+    },
     "Footnote": {
       "description": "(slot; pinned at the bottom of the slide; a column layout's bottom slot stays above it) |",
       "props": {}

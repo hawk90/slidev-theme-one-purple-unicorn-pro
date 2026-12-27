@@ -62,6 +62,7 @@ export const CASES = {
   EChart: { usual: { height: '12rem', option: { xAxis: { data: ['a', 'b'] }, yAxis: {}, series: [{ type: 'bar', data: [1, 2] }] } }, empty: { height: '12rem', option: {} } },
   ErrorSpotlight: { usual: [{}, '<template #error>Segfault</template><template #cause>Null</template><template #fix>Check</template>'], empty: {}, long: [{ errorTitle: LONG }, `<template #error>${LONG}</template>`] },
   FloatImage: { usual: { src: IMAGE, alt: 'The demo', caption: 'A caption', width: '40%' }, long: { src: IMAGE, alt: '', caption: LONG, width: '30%' } },
+  FocusText: { usual: { text: '먼저 재고, 하나만 바꾼다', steps: ['먼저 재고', '하나만'] }, words: { text: 'One two', whole: true }, missing: { text: 'One two', steps: ['gone'] }, empty: { text: '', steps: [] }, long: { text: LONG, steps: ['공유메모리'] } },
   Footnote: { usual: [{}, 'A source'], long: [{}, LONG.repeat(3)] },
   Ghost: { usual: { text: '42' }, long: { text: LONG } },
   GithubCard: { usual: { repo: 'slidevjs/slidev', title: 'A bug', number: 12, labels: ['bug'], author: 'someone' }, many: { repo: 'a/b', title: 'x', labels: many(i => `label-${i}`) }, long: { repo: `a/${LONG}`, title: LONG, state: 'unknown', labels: [LONG] } },

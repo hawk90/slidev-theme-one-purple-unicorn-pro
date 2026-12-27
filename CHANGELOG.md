@@ -14,6 +14,7 @@
 - **A slide reached in the very moment Slidev mounts it** no longer keeps its entrances hidden.
 - **`<Typewriter>`** (#214): text typed out with a cursor, or several phrases in turn; Hangul is composed as on a keyboard.
 - **`<Marker>`** (#216): a highlighter drawn behind a phrase as the slide arrives or on a click, on across line breaks.
+- **`<FocusText>`** (#217): one phrase of a sentence in focus at a time, moving on with each click.
 
 ## 4.7.1
 
