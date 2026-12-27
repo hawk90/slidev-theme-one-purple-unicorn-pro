@@ -1,12 +1,13 @@
 <template>
   <!-- Benchmark bars: one per result, the winner lit, each with its value and
-       how it compares to the baseline (the first) -->
-  <div class="benchmark">
+       how it compares to the baseline (the first); the bars grow in once the
+       slide has arrived -->
+  <div ref="root" class="benchmark" :class="{ 'bm-growing': growing }">
     <div v-if="title" class="bm-title">{{ title }}</div>
     <div v-for="(r, i) in rows" :key="i" class="bm-row" :class="{ 'bm-winner': r.winner }">
       <span class="bm-label">{{ r.label }}</span>
       <div class="bm-track">
-        <div class="bm-bar" :style="{ width: `${r.share * 100}%` }" />
+        <div class="bm-bar" :style="{ width: `${r.share * 100}%`, transitionDelay: growthDelay(i, rows.length) }" />
       </div>
       <span class="bm-value num">{{ r.text }}</span>
       <span class="bm-ratio num">{{ r.ratio }}</span>
@@ -15,8 +16,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { benchmarkRows } from '../utils/benchmark'
+import { growthDelay } from '../utils/chart'
+import { onSlideArrival } from '../utils/slide-motion'
 
 const props = defineProps({
   /** [{ label, value }]: the first is the baseline */
@@ -28,6 +31,10 @@ const props = defineProps({
 })
 
 const rows = computed(() => benchmarkRows(props.results, props.lowerIsBetter, props.unit))
+
+const root = ref<HTMLElement>()
+const growing = ref(false)
+onSlideArrival(root, () => { growing.value = true }, () => requestAnimationFrame(() => { growing.value = false }))
 </script>
 
 <style scoped>
@@ -66,7 +73,10 @@ const rows = computed(() => benchmarkRows(props.results, props.lowerIsBetter, pr
   height: 100%;
   border-radius: 4px;
   background: color-mix(in srgb, var(--benchmark-color, var(--text-muted)) 55%, transparent);
+  /* slides out of the track's left edge at its full length: the end stays round */
+  transition: translate var(--motion-slow, 1.2s) var(--motion-ease, ease);
 }
+.bm-growing .bm-bar { translate: -100% 0; transition: none; }
 
 .bm-winner .bm-bar {
   background: var(--benchmark-winner, var(--gradient-primary));
