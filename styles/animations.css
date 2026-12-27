@@ -549,7 +549,7 @@
   transform: translateX(-100%);
 }
 .hover-shine:hover::after {
-  animation: hover-shine-sweep var(--hover-duration, 0.9s) var(--motion-ease)-out;
+  animation: hover-shine-sweep var(--hover-duration, 0.9s) var(--motion-ease);
 }
 @keyframes hover-shine-sweep {
   from { transform: translateX(-100%); }
