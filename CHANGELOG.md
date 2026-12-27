@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **No reload on the first formula or chart**: in a deck run for the first time, Vite found KaTeX and ECharts only when a
+  slide needed them, and reloaded the page there. The theme names them up front.
+
 ## 4.7.1
 
 Components that look right in a column too, and tests that open every one of them in a browser.
