@@ -9,7 +9,7 @@ import type { TextShadowJob } from './print-effects'
 import { redrawBoxShadow, redrawRing, redrawTextShadows, RING_DONE, textShadowJob } from './print-effects'
 import { canRedraw, noPseudoClass } from './print-canvas'
 import { isPrintMode, onPrintModeChange } from './print-mode'
-import { addHold, hold, isHolding, release, removePageHold, slidesLoaded } from './export-hold'
+import { addHold, hold, isHolding, release, picturesLoaded, removePageHold, slidesLoaded } from './export-hold'
 import { CHROME_CLASS } from './layouts'
 import { record, undoAll } from './dom-journal'
 import { HIDDEN_SLIDE, LAYOUT_CLASS, LOADING_CLASS, SLIDE_NO_ATTR } from './slidev-dom'
@@ -148,6 +148,7 @@ function start() {
     await document.fonts.ready
     if (!isPrintMode() || !canRedraw()) return false
     if (added) {
+      await picturesLoaded()
       const roots = [...added].filter((r, _, all) => r.isConnected && !all.some(o => o !== r && o.contains(r)))
       added.clear()
       redraw(roots)
@@ -160,6 +161,7 @@ function start() {
     // KaTeX loads on demand (rich-text.ts): let the props' math render
     await katexSettled()
     await nextTick()
+    await picturesLoaded()
     added = new Set()
     redraw([document])
     return false

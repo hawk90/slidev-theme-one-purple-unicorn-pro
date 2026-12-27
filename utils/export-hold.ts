@@ -56,3 +56,17 @@ export function slidesLoaded() {
     && slides.every(slide => [...slide.children].some(c => !holds.has(c as HTMLElement)))
     && shown(`.${LOADING_CLASS}`).every(el => holds.has(el))
 }
+
+const PICTURES_MS = 8000 // under HOLD_MS: the redraws come after
+
+/** The shown pictures have loaded, or failed to; one that never answers is
+ *  given up. (A lazy one far down the page isn't even asked for) */
+export function picturesLoaded() {
+  const pictures = shown('img').filter(el => !(el as HTMLImageElement).complete && (el as HTMLImageElement).loading !== 'lazy')
+  const giveUp = AbortSignal.timeout(PICTURES_MS)
+  return Promise.all(pictures.map(picture => new Promise<unknown>((done) => {
+    picture.addEventListener('load', done)
+    picture.addEventListener('error', done)
+    giveUp.addEventListener('abort', done)
+  })))
+}

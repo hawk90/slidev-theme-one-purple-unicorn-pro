@@ -40,6 +40,7 @@
 - **`layout: exercise`** says `1 min 30 s` and `1 h 40 min` as its countdown does; **`<StackDiagram active>`** past the last layer no longer dims them all; **`<PanZoom>`** leaves the browser's own zoom keys alone.
 - **Bibliography names** keep their accents (`Schr{\"o}dinger`), `and others` reads "et al."; a contact's `url: example.com` is no longer a broken link; the handout names all `authors:`.
 - **`one-purple-unicorn-lint`** reads the slides of every file (`src:`), numbered as shown, and knows the deck's components in subfolders.
+- **Exports wait for the slides' pictures**: on a busy computer one (the footer's logo) could be missing from the PDF.
 
 ## 4.7.1
 

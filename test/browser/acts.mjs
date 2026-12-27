@@ -72,6 +72,21 @@ export const testActs = deck => describe('what a presenter does', SERIAL, () => 
         && last.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 50
     }, null, { timeout: 4000 })
   })
+  it('an export waits for a picture that comes late', async () => {
+    const own = await deck().open(acts)
+    await own.load(no.Start)
+    await own.page.route('**/demo-loop.jpg', async (route) => {
+      await new Promise(done => setTimeout(done, 2500))
+      await route.continue()
+    })
+    await own.page.goto(new URL(`/export?range=${no.Pictures}`, own.page.url()).href)
+    const there = await own.page.waitForFunction(() => {
+      const picture = document.querySelector('.print-slide-container img.lightbox')
+      return picture && !document.querySelector('.slidev-slide-loading') && { complete: picture.complete }
+    }, null, { timeout: 20000 })
+    assert.deepEqual(await there.jsonValue(), { complete: true })
+    await own.close()
+  })
   it('a countdown goes by the clock, not by its ticks', async () => {
     await view.go(no.Break)
     const [before, after] = await view.page.evaluate(async () => {
