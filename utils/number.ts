@@ -34,11 +34,11 @@ export function parseNumber(text: string | number): ParsedNumber | null {
 }
 
 /** A CSS time (`1.2s`, `800ms`) in ms; `fallback` when unset or not a
- *  positive time */
+ *  time; 0 is no motion */
 export function durationMs(raw: string, fallback: number) {
   const v = raw.trim()
   const ms = v.endsWith('ms') ? Number.parseFloat(v) : Number.parseFloat(v) * 1000
-  return Number.isFinite(ms) && ms > 0 ? ms : fallback
+  return Number.isFinite(ms) && ms >= 0 ? ms : fallback
 }
 
 /** `n` written the way `like` was written */

@@ -22,6 +22,10 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
   short one end in "…", and a long unit gets the room it needs.
 - **`<DrawOn>`** (#207): dashed strokes stay dashed while they are drawn; arrowheads come in with
   the end of their line.
+  A stroke's own inline opacity and arrows hold while it is drawn, and `non-scaling-stroke` lines
+  draw in one piece.
+- **`--motion-slow: 0s`** (and `--motion-base`, `<DrawOn duration="0s">`) is no motion for `<Stat>`,
+  the charts and `<DrawOn>` too; they fell back to their default times.
 - **`<ImageCompare>`** (#209) follows the pointer without 1% steps.
 - **`<ClickTabs>`** (#210): one underline glides to the active tab.
 - **`<BlockDiagram>`** (#211): the focus frame fades in and out.
