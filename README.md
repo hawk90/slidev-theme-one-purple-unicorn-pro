@@ -507,7 +507,7 @@ To set a single token instead, put it and its light counterpart on `:root`:
 
 ## Development
 
-Working on the theme itself needs Node 24 and npm 12 (checked through `devEngines`). Run `scripts/bootstrap.sh` once, then `cd example && npm run dev`. See [DEV.md](DEV.md) (Korean) for the workflow, conventions and release steps.
+Working on the theme itself needs the Node in `.node-version` (checked through `devEngines`). Run `scripts/bootstrap.sh` once, then `cd example && npm run dev`. See [DEV.md](DEV.md) (Korean) for the workflow, conventions and release steps.
 
 ## License
 

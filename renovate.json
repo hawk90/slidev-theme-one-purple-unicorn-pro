@@ -27,10 +27,14 @@
       "before 9am on the first day of the month"
     ]
   },
-  "nodenv": {
-    "enabled": false
-  },
   "packageRules": [
+    {
+      "description": "The development Node is in .node-version (mise, fnm) and devEngines (npm): one PR moves both, test/node-version.test.ts holds them together",
+      "matchDepNames": [
+        "node"
+      ],
+      "groupName": "node"
+    },
     {
       "description": "Non-major updates: one weekly PR, merged by hand (no CI here)",
       "matchUpdateTypes": [
