@@ -2,9 +2,9 @@
 // sets the component's size variable) or any CSS length (set on the variable
 // inline).
 
-export const SIZE_PRESETS = ['sm', 'default', 'lg', 'xl'] as const
+const SIZE_PRESETS = ['sm', 'default', 'lg', 'xl'] as const
 
-export const isSizePreset = (size: string) => (SIZE_PRESETS as readonly string[]).includes(size)
+const isSizePreset = (size: string) => (SIZE_PRESETS as readonly string[]).includes(size)
 
 /** Class and style for `size` on a component whose CSS reads `cssVar` */
 export function sizeAttrs(prefix: string, size: string, cssVar: string) {

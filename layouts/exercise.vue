@@ -41,13 +41,13 @@ const fm = computed(() => ($frontmatter ?? {}) as Record<string, any>)
 
 const label = computed(() => {
   const v = fm.value.exercise
-  if (v === undefined || v === null || v === true || v === '') return 'Exercise'
+  if (v == null || v === true || v === '') return 'Exercise'
   return /^\d+$/.test(String(v)) ? `Exercise ${v}` : String(v)
 })
 // time: "15min", "1h", 15 (minutes, as Countdown takes them)
 const minutes = computed(() => {
   const t = fm.value.time
-  if (t === undefined || t === null || t === '') return 0
+  if (t == null || t === '') return 0
   if (typeof t === 'number' || /^\d+(\.\d+)?$/.test(String(t))) return Number(t)
   return (durationSeconds(t) ?? 0) / 60
 })

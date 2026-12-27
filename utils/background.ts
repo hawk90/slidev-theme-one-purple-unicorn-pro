@@ -2,7 +2,9 @@
 // (an image, a color or a gradient), `backgroundOpacity`, `backgroundFilter`,
 // `backgroundScrim`, and the generated `bg:` patterns.
 
-export const BG_PATTERNS = ['mesh', 'aurora', 'grain', 'dots', 'grid'] as const
+import { isOff, isOn } from './frontmatter.ts'
+
+const BG_PATTERNS = ['mesh', 'aurora', 'grain', 'dots', 'grid'] as const
 export type BgPattern = typeof BG_PATTERNS[number]
 
 export type BackgroundKind = 'color' | 'gradient' | 'image'
@@ -22,7 +24,7 @@ export function backgroundKind(value: string): BackgroundKind {
 
 /** `backgroundOpacity`: 0–1, or a percentage ("60%"); null when unset or junk */
 export function opacityOf(value: unknown): number | null {
-  if (value === undefined || value === null || value === '') return null
+  if (value == null || value === '') return null
   const text = String(value).trim()
   const n = Number.parseFloat(text)
   if (Number.isNaN(n)) return null
@@ -42,10 +44,10 @@ export function patternOf(value: unknown): BgPattern | null {
  * off, a number (0–1 or a percentage) sets its strength (default 0.55).
  */
 export function scrimOf(value: unknown, kind: BackgroundKind | null): number | null {
-  if (value === false || value === 'false') return null
-  const set = opacityOf(value === true || value === 'true' ? undefined : value)
+  if (isOff(value)) return null
+  const set = opacityOf(isOn(value) ? undefined : value)
   if (set !== null) return set
-  if (value === true || value === 'true') return 0.55
+  if (isOn(value)) return 0.55
   return kind === 'image' ? 0.55 : null
 }
 

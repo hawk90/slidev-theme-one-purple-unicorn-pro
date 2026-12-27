@@ -29,26 +29,21 @@ export function lineMark(text: string): LineMark | null {
   return m ? { kind: m[1] as LineMark['kind'], text: (m[2] ?? '').trim(), at: m.index } : null
 }
 
-/** Cut a line's text at `at`: drop the text nodes (and emptied spans) after it */
-function truncate(node: Element, at: number): number {
-  let pos = 0
-  const keep: Content[] = []
+/** Cut a node's text at `at`: drop the text (and emptied spans) after it */
+function truncate(node: Element, at: number) {
+  const kept: Content[] = []
+  let left = at
   for (const child of node.children) {
-    if (pos >= at) break
-    if (child.type === 'text') {
-      const end = pos + child.value.length
-      keep.push(end <= at ? child : { ...child, value: child.value.slice(0, at - pos) })
-      pos = end
+    if (left <= 0) break
+    const { length } = textOf(child)
+    if (length > left) {
+      if (child.type === 'text') { kept.push({ ...child, value: child.value.slice(0, left) }); break }
+      if (child.type === 'element') truncate(child, left)
     }
-    else if (child.type === 'element') {
-      const len = textOf(child).length
-      if (pos + len <= at) keep.push(child)
-      else { truncate(child, at - pos); if (textOf(child)) keep.push(child) }
-      pos += len
-    }
+    if (length || child.type === 'text') kept.push(child)
+    left -= length
   }
-  node.children = keep
-  return pos
+  node.children = kept
 }
 
 const span = (cls: string, text: string): Element => ({

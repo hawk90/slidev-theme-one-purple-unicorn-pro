@@ -11,9 +11,9 @@ import { watchPages } from './watch-pages'
 
 /** The code windows of a slide: blocks, code groups, <ClickTabs>; not a block
  *  inside one of those (a group's or a tab's pane) */
-export const WINDOW = '.slidev-code-wrapper, .slidev-code-group, .click-tabs'
+const WINDOW = '.slidev-code-wrapper, .slidev-code-group, .click-tabs'
 
-export function nameCodeWindows(page: Element) {
+function nameCodeWindows(page: Element) {
   const windows = [...page.querySelectorAll<HTMLElement>(WINDOW)]
     .filter(w => !w.parentElement?.closest('.slidev-code-group, .click-tabs') && !w.querySelector(':scope > pre.slidev-prose'))
   // A data attribute, not an inline style: Vue rewrites the style of the

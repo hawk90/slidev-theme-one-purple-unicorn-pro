@@ -4,10 +4,11 @@
 // Compiler Explorer opens the block's code in an editor with the language set,
 // ready to compile (CUDA shows PTX/SASS there).
 
+import { isOn } from './frontmatter.ts'
 import { watchPages } from './watch-pages.ts' // .ts: node --test loads this file directly
 
 /** Compiler Explorer's language ids, by the fence's language */
-export const PLAYGROUND_LANGS: Record<string, string> = {
+const PLAYGROUND_LANGS: Record<string, string> = {
   cuda: 'cuda', cu: 'cuda', cuh: 'cuda',
   cpp: 'c++', 'c++': 'c++', cc: 'c++', hpp: 'c++',
   c: 'c',
@@ -23,7 +24,7 @@ export const PLAYGROUND_LANGS: Record<string, string> = {
 /** Which fence languages get a button: `true` all of the above, a list (or
  *  "cuda, python") those of them; null for none */
 export function playgroundLangs(value: unknown): Set<string> | null {
-  if (value === true || value === 'true') return new Set(Object.keys(PLAYGROUND_LANGS))
+  if (isOn(value)) return new Set(Object.keys(PLAYGROUND_LANGS))
   const list = Array.isArray(value) ? value.map(String) : typeof value === 'string' && value !== 'false' ? value.split(',') : []
   const langs = list.map(s => s.trim().toLowerCase()).filter(l => l in PLAYGROUND_LANGS)
   return langs.length ? new Set(langs) : null
@@ -44,7 +45,7 @@ export function playgroundUrl(lang: string, source: string): string | null {
 
 /** The code a block shows, without what the theme adds to lines (inline
  *  diagnostics' messages and values) */
-export function blockSource(code: Element): string {
+function blockSource(code: Element): string {
   const lines = [...code.querySelectorAll('.line')]
   return lines.map((line) => {
     const clone = line.cloneNode(true) as Element

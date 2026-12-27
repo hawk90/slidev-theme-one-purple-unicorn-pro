@@ -14,7 +14,7 @@
 
 import { LAYOUT_CLASS, slideSelector } from './slidev-dom.ts' // .ts: node --test loads this file directly
 
-export const FLOOR = 0.42
+const FLOOR = 0.42
 const STEP = 0.04
 
 /** The scale to try first: what fits if everything shrank evenly */
@@ -101,7 +101,7 @@ export function fitSlide(root: HTMLElement, label = '', reserve = 0): number {
 }
 
 /** Display formulas wider than their box: a smaller font, to the floor */
-export function fitMath(root: HTMLElement) {
+function fitMath(root: HTMLElement) {
   for (const d of root.querySelectorAll<HTMLElement>('.katex-display')) {
     d.style.removeProperty('font-size')
     const box = d.clientWidth

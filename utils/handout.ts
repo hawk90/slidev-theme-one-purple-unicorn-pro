@@ -6,6 +6,7 @@
 // `handout: false` in the headmatter turns both off.
 
 import { FENCED } from './fences.ts'
+import { escapeHtml } from './html.ts'
 import { plainTitle } from './plain-title.ts'
 
 export interface DeckSlide { no: number, title: string, content: string, note: string, hidden: boolean }
@@ -52,22 +53,20 @@ export function deckText(slides: DeckSlide[], info: { title: string, author?: st
   return `${out.join('\n').trim()}\n`
 }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-
 /** A standalone page; `render` turns Markdown into HTML (the deck's markdown-it) */
 export function handoutHtml(slides: DeckSlide[], info: { title: string, author?: string, event?: string, date?: string }, render: (md: string) => string, base = '/'): string {
-  const meta = [info.author, info.event, info.date].flatMap(v => v ? [esc(v)] : []).join(' · ')
+  const meta = [info.author, info.event, info.date].flatMap(v => v ? [escapeHtml(v)] : []).join(' · ')
   const sections = slides.filter(s => !s.hidden).map((s) => {
     const text = body(s.content)
     const note = s.note.trim() ? `<aside class="note">${render(cleanSlide(s.note))}</aside>` : ''
-    return `<section id="slide-${s.no}"><h2><a href="${esc(base)}${s.no}">${s.no}</a> ${esc(plainTitle(s.title) || 'Untitled')}</h2>${text ? render(text) : ''}${note}</section>`
+    return `<section id="slide-${s.no}"><h2><a href="${escapeHtml(base)}${s.no}">${s.no}</a> ${escapeHtml(plainTitle(s.title) || 'Untitled')}</h2>${text ? render(text) : ''}${note}</section>`
   }).join('\n')
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(info.title)} · handout</title>
+<title>${escapeHtml(info.title)} · handout</title>
 <style>
 body { max-width: 46rem; margin: 2rem auto; padding: 0 1rem; font: 16px/1.6 system-ui, "Noto Sans KR", sans-serif; color: #1a1d23; word-break: keep-all; }
 h1 { margin-bottom: 0.2rem; } .meta { color: #4b5563; margin-top: 0; }
@@ -81,7 +80,7 @@ img { max-width: 100%; }
 </style>
 </head>
 <body>
-<h1>${esc(info.title)}</h1>
+<h1>${escapeHtml(info.title)}</h1>
 ${meta ? `<p class="meta">${meta}</p>` : ''}
 ${sections}
 </body>

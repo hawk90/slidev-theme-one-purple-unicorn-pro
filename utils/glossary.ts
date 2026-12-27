@@ -59,7 +59,7 @@ function markTerm(node: Text, at: number, length: number, definition: string) {
 }
 
 /** Mark the first use of each term in `root` (a slide's layout) */
-export function markGlossary(root: Element, entries: Entries) {
+function markGlossary(root: Element, entries: Entries) {
   const pattern = glossaryPattern([...entries.values()].map(e => e.term))
   if (!pattern) return
   const seen = new Set([...root.querySelectorAll<HTMLElement>('.gloss')].map(g => g.dataset.term))

@@ -5,7 +5,7 @@
 // registered: a grammar with no rules, nothing colored.
 import type { LanguageRegistration, ShikiTransformer } from 'shiki'
 
-export const PROSE_LANGS = new Set(['prose', 'quote'])
+const PROSE_LANGS = new Set(['prose', 'quote'])
 
 const prose: LanguageRegistration = { name: 'prose', scopeName: 'text.prose', repository: {}, patterns: [] }
 const quote: LanguageRegistration = { name: 'quote', scopeName: 'text.quote', repository: {}, patterns: [] }

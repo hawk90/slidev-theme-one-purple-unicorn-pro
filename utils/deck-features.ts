@@ -20,24 +20,29 @@ export function startDeckFeatures(nav: ReturnType<typeof useNav>, headmatter: In
   const { currentPage, clicks, slides, isPrintMode, isPresenter } = nav
   const own = (no: number) => ownFrontmatter(slides.value[no - 1]?.meta?.slide)
   const uses = (key: string) => !!headmatter[key] || slides.value.some(r => ownFrontmatter(r.meta?.slide)[key])
-  const stops = [watchDarkChrome(currentPage), watchMissingAssets(currentPage)]
+  const presenting = !isPrintMode.value
+  // the presenter view's steps reach the audience's, so there only that one acts
+  const audience = presenting && !isPresenter.value
+  const morphs = configs.transition === 'view-transition'
+    || slides.value.some(r => (r.meta?.transition ?? r.meta?.slide?.frontmatter?.transition) === 'view-transition')
 
-  if (isPrintMode.value) {
-    if (!isOff(headmatter.printUrls)) stops.push(watchPrintLinks())
-  }
-  else {
-    stops.push(watchSlideArrival(), watchStaggerClicks(currentPage, clicks), watchLightbox(isOn(headmatter.lightbox)))
-    if (configs.transition === 'view-transition'
-      || slides.value.some(r => (r.meta?.transition ?? r.meta?.slide?.frontmatter?.transition) === 'view-transition'))
-      stops.push(watchCodeMorph(Number(configs.magicMoveDuration) || 800))
-    if (uses('glossary'))
-      stops.push(watchGlossary(no => glossaryEntries(headmatter.glossary, own(no).glossary)))
-    // the presenter view's steps reach the audience's, so only that one advances
-    if (!isPresenter.value && uses('playground'))
-      stops.push(watchPlaygrounds(no => playgroundLangs(own(no).playground ?? headmatter.playground)))
-    if (!isPresenter.value && uses('autoAdvance'))
-      stops.push(startAutoAdvance(nav, () => advanceDelay(own(currentPage.value).autoAdvance, headmatter.autoAdvance),
-        isOn(headmatter.autoAdvanceLoop), (durationSeconds(headmatter.autoAdvanceIdle) ?? 30) * 1000))
-  }
+  const features: [used: boolean, start: () => () => void][] = [
+    [true, () => watchDarkChrome(currentPage)],
+    [true, () => watchMissingAssets(currentPage)],
+    [!presenting && !isOff(headmatter.printUrls), watchPrintLinks],
+    [presenting, watchSlideArrival],
+    [presenting, () => watchStaggerClicks(currentPage, clicks)],
+    [presenting, () => watchLightbox(isOn(headmatter.lightbox))],
+    [presenting && morphs, () => watchCodeMorph(Number(configs.magicMoveDuration) || 800)],
+    [presenting && uses('glossary'), () => watchGlossary(no => glossaryEntries(headmatter.glossary, own(no).glossary))],
+    [audience && uses('playground'), () => watchPlaygrounds(no => playgroundLangs(own(no).playground ?? headmatter.playground))],
+    [audience && uses('autoAdvance'), () => startAutoAdvance(
+      nav,
+      () => advanceDelay(own(currentPage.value).autoAdvance, headmatter.autoAdvance),
+      isOn(headmatter.autoAdvanceLoop),
+      (durationSeconds(headmatter.autoAdvanceIdle) ?? 30) * 1000,
+    )],
+  ]
+  const stops = features.filter(([used]) => used).map(([, start]) => start())
   return () => stops.forEach(stop => stop())
 }

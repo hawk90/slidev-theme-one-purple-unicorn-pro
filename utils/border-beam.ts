@@ -60,9 +60,9 @@ export function setupBorderBeams() {
     running.delete(el)
     el.classList.remove('ab-beam')
   }
-  const watch = (root: ParentNode) => root.querySelectorAll?.('.anim-border').forEach(start)
+  const bordersIn = (n: Node) => (n instanceof HTMLElement ? [n, ...n.querySelectorAll('.anim-border')].filter(el => el.classList.contains('anim-border')) : [])
 
-  watch(document)
+  bordersIn(document.body).forEach(start)
   new MutationObserver(mutations => {
     for (const m of mutations) {
       // `anim-border` added to (or taken off) an element already on the page
@@ -72,16 +72,8 @@ export function setupBorderBeams() {
         else stop(el)
         continue
       }
-      m.addedNodes.forEach((n) => {
-        if (!(n instanceof HTMLElement)) return
-        if (n.classList.contains('anim-border')) start(n)
-        watch(n)
-      })
-      m.removedNodes.forEach((n) => {
-        if (!(n instanceof HTMLElement)) return
-        const els = n.classList.contains('anim-border') ? [n] : [...n.querySelectorAll('.anim-border')]
-        els.forEach(stop)
-      })
+      m.addedNodes.forEach(n => bordersIn(n).forEach(start))
+      m.removedNodes.forEach(n => bordersIn(n).forEach(stop))
     }
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
 

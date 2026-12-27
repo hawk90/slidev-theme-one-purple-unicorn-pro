@@ -7,6 +7,7 @@
 // - `wip: true` (or a label) on a slide, or in the headmatter for all of
 //   them, puts a draft watermark across it (exports too: it is a draft).
 
+import { isOff } from './frontmatter.ts'
 import type { Ref } from 'vue'
 import { ref, watch } from 'vue'
 
@@ -16,7 +17,7 @@ export const toggleLayoutGuide = () => { layoutGuide.value = !layoutGuide.value 
 /** The watermark's text for a slide's `wip` (its own, else the deck's), or '' */
 export function wipLabel(own: unknown, deck: unknown): string {
   const v = own === undefined ? deck : own
-  if (v === undefined || v === null || v === false || v === 'false') return ''
+  if (v == null || isOff(v)) return ''
   if (typeof v === 'string' && v.trim() && v !== 'true') return v.trim()
   return 'WIP'
 }

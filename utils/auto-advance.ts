@@ -12,7 +12,7 @@ import { durationSeconds } from './pace.ts'
  *  seconds; "8s", "1m", "0:30" work as for `duration`. */
 export function advanceDelay(own: unknown, deck: unknown): number | null {
   const value = own ?? deck
-  if (value === undefined || value === null || isOff(value) || value === '') return null
+  if (value == null || isOff(value) || value === '') return null
   const seconds = durationSeconds(value)
   return seconds ? Math.max(500, seconds * 1000) : null
 }

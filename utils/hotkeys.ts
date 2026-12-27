@@ -3,7 +3,7 @@
 /** Keys Slidev itself uses in the presentation (setup/shortcuts.ts in
  *  @slidev/client, plus `f` for fullscreen). A hotkey on one of them would
  *  fire both */
-export const RESERVED_KEYS = new Set([
+const RESERVED_KEYS = new Set([
   'space', 'enter', 'escape', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown',
   'left', 'right', 'up', 'down', 'pageup', 'pagedown', 'd', 'o', 'g', 'f', '`',
   'shift+l', // the theme's layout guide (utils/authoring.ts)
@@ -34,7 +34,7 @@ export function slideHotkeys(slides: { no: number, frontmatter: Record<string, u
   const taken = new Map<string, number>()
   for (const s of slides) {
     const raw = s.frontmatter.hotkey
-    if (raw === undefined || raw === null || raw === false) continue
+    if (raw == null || raw === false) continue
     const key = normalizeHotkey(raw)
     if (!key) { warnings.push(`slide ${s.no}: "${raw}" is not a key`); continue }
     if (RESERVED_KEYS.has(key)) { warnings.push(`slide ${s.no}: "${key}" is one of Slidev's own keys`); continue }

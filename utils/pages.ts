@@ -1,5 +1,8 @@
 // Parse a page list like "1, 5, 10-12" or [1, 5, "10-12"] into a set of page numbers.
 // Pages are 1-based; anything below 1 or above `max` (the deck's page count) is ignored.
+
+import { isOn } from './frontmatter.ts'
+
 export function parsePageList(value: unknown, max = Number.POSITIVE_INFINITY): Set<number> {
   const pages = new Set<number>()
   const items = Array.isArray(value) ? value : String(value ?? '').split(',')
@@ -31,7 +34,7 @@ export function pageLabels(frontmatters: Frontmatter[]): { labels: PageLabel[], 
   let inAppendix = false
   let total: number | undefined
   for (const fm of frontmatters) {
-    if (!inAppendix && (fm.appendix === true || fm.appendix === 'true')) {
+    if (!inAppendix && isOn(fm.appendix)) {
       inAppendix = true
       total = count
       count = 0
@@ -48,8 +51,7 @@ export function pageLabels(frontmatters: Frontmatter[]): { labels: PageLabel[], 
   return { labels, total: total ?? count }
 }
 
-export const PAGE_FORMATS = ['c/t', 'c', 'c of t'] as const
-export type PageFormat = typeof PAGE_FORMATS[number]
+export type PageFormat = 'c/t' | 'c' | 'c of t'
 
 /**
  * The text of the page number: `pageNumberFormat` "c/t" (default, "3 / 12"),

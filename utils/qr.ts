@@ -187,92 +187,107 @@ const MASK_TILES = [
   return tile
 })
 
+type SetModule = (x: number, y: number, dark: boolean) => void
+
+/** Squares around (cx, cy), dark except the rings at the given distances */
+function drawRings(set: SetModule, cx: number, cy: number, radius: number, light: number[]) {
+  for (let dy = -radius; dy <= radius; dy++)
+    for (let dx = -radius; dx <= radius; dx++) set(cx + dx, cy + dy, !light.includes(Math.max(Math.abs(dx), Math.abs(dy))))
+}
+
+function drawTiming(set: SetModule, size: number) {
+  for (let i = 0; i < size; i++) {
+    set(6, i, i % 2 === 0)
+    set(i, 6, i % 2 === 0)
+  }
+}
+
+function drawFinders(set: SetModule, size: number) {
+  const inside: SetModule = (x, y, dark) => { if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, dark) }
+  for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]]) drawRings(inside, cx, cy, 4, [2, 4])
+}
+
+function drawAlignment(set: SetModule, ver: number, size: number) {
+  const positions = alignmentPositions(ver, size)
+  const [first, last] = [positions[0], positions.at(-1)]
+  const onFinder = (x: number, y: number) => (x === first && y === first) || (x === first && y === last) || (x === last && y === first)
+  for (const x of positions)
+    for (const y of positions) if (!onFinder(x, y)) drawRings(set, x, y, 2, [1])
+}
+
+function drawVersion(set: SetModule, ver: number, size: number) {
+  if (ver < 7) return
+  let rem = ver
+  for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25)
+  const bits = ver << 12 | rem
+  for (let i = 0; i < 18; i++) {
+    const bit = ((bits >>> i) & 1) === 1
+    const a = size - 11 + i % 3
+    const b = Math.floor(i / 3)
+    set(a, b, bit)
+    set(b, a, bit)
+  }
+}
+
+/** Data modules in reading order: a zigzag through two-module columns */
+function* dataModules(size: number, isFunction: Uint8Array) {
+  // column 6 is the timing pattern: the pairs left of it are one further left
+  for (let right = size - 1; right >= 1; right -= right === 8 ? 3 : 2) {
+    const upward = ((right + 1) & 2) === 0
+    for (let vert = 0; vert < size; vert++) {
+      const row = (upward ? size - 1 - vert : vert) * size
+      if (!isFunction[row + right]) yield row + right
+      if (!isFunction[row + right - 1]) yield row + right - 1
+    }
+  }
+}
+
+function drawCodewords(modules: Uint8Array, places: Iterable<number>, codewords: Uint8Array) {
+  const total = codewords.length * 8
+  let i = 0
+  for (const p of places) {
+    if (i >= total) return
+    modules[p] = (codewords[i >>> 3] >>> (7 - (i & 7))) & 1
+    i++
+  }
+}
+
+function masked(modules: Uint8Array, isFunction: Uint8Array, size: number, tile: Uint8Array) {
+  const out = modules.slice()
+  for (let y = 0, p = 0; y < size; y++) {
+    const row = (y % 12) * 12
+    for (let x = 0; x < size; x++, p++) {
+      if (!isFunction[p]) out[p] ^= tile[row + x % 12]
+    }
+  }
+  return out
+}
+
 function drawSymbol(ver: number, ecc: Ecc, codewords: Uint8Array): QrMatrix {
   const size = ver * 4 + 17
   const modules = new Uint8Array(size * size)
   const isFunction = new Uint8Array(size * size)
-  const setFunction = (x: number, y: number, dark: boolean) => {
+  const setFunction: SetModule = (x, y, dark) => {
     modules[y * size + x] = dark ? 1 : 0
     isFunction[y * size + x] = 1
   }
-
   // Timing patterns, then finders and alignment patterns over them
-  for (let i = 0; i < size; i++) {
-    setFunction(6, i, i % 2 === 0)
-    setFunction(i, 6, i % 2 === 0)
-  }
-  for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]]) {
-    for (let dy = -4; dy <= 4; dy++) {
-      for (let dx = -4; dx <= 4; dx++) {
-        const dist = Math.max(Math.abs(dx), Math.abs(dy))
-        const x = cx + dx
-        const y = cy + dy
-        if (x >= 0 && x < size && y >= 0 && y < size) setFunction(x, y, dist !== 2 && dist !== 4)
-      }
-    }
-  }
-  const align = alignmentPositions(ver, size)
-  const n = align.length
-  for (let i = 0; i < n; i++) {
-    for (let j = 0; j < n; j++) {
-      // Not over the three finder patterns
-      if ((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0)) continue
-      for (let dy = -2; dy <= 2; dy++) {
-        for (let dx = -2; dx <= 2; dx++) setFunction(align[i] + dx, align[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1)
-      }
-    }
-  }
+  drawTiming(setFunction, size)
+  drawFinders(setFunction, size)
+  drawAlignment(setFunction, ver, size)
   drawFormatBits(setFunction, size, ecc, 0) // reserves the area; redrawn per mask
-  if (ver >= 7) {
-    let rem = ver
-    for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25)
-    const bits = ver << 12 | rem
-    for (let i = 0; i < 18; i++) {
-      const bit = ((bits >>> i) & 1) === 1
-      const a = size - 11 + i % 3
-      const b = Math.floor(i / 3)
-      setFunction(a, b, bit)
-      setFunction(b, a, bit)
-    }
-  }
-
-  // Codewords zigzag through two-module columns, skipping function patterns
-  let i = 0
-  const total = codewords.length * 8
-  for (let right = size - 1; right >= 1; right -= 2) {
-    if (right === 6) right = 5
-    const upward = ((right + 1) & 2) === 0
-    for (let vert = 0; vert < size; vert++) {
-      const y = upward ? size - 1 - vert : vert
-      for (let x = right; x > right - 2; x--) {
-        const p = y * size + x
-        if (isFunction[p] || i >= total) continue
-        modules[p] = (codewords[i >>> 3] >>> (7 - (i & 7))) & 1
-        i++
-      }
-    }
-  }
+  drawVersion(setFunction, ver, size)
+  drawCodewords(modules, dataModules(size, isFunction), codewords)
 
   // Try each mask on a copy, keep the lowest penalty
-  let best: Uint8Array = modules
-  let minPenalty = Infinity
-  for (let mask = 0; mask < 8; mask++) {
-    const candidate = modules.slice()
-    const tile = MASK_TILES[mask]
-    for (let y = 0, p = 0; y < size; y++) {
-      const row = (y % 12) * 12
-      for (let x = 0; x < size; x++, p++) {
-        if (!isFunction[p]) candidate[p] ^= tile[row + x % 12]
-      }
-    }
+  let best = { modules, score: Infinity }
+  MASK_TILES.forEach((tile, mask) => {
+    const candidate = masked(modules, isFunction, size, tile)
     drawFormatBits((x, y, dark) => { candidate[y * size + x] = dark ? 1 : 0 }, size, ecc, mask)
     const score = penalty(candidate, size)
-    if (score < minPenalty) {
-      best = candidate
-      minPenalty = score
-    }
-  }
-  return { size, modules: best }
+    if (score < best.score) best = { modules: candidate, score }
+  })
+  return { size, modules: best.modules }
 }
 
 function alignmentPositions(ver: number, size: number) {
@@ -303,13 +318,21 @@ function drawFormatBits(set: (x: number, y: number, dark: boolean) => void, size
   set(8, size - 8, true) // always dark
 }
 
-// The standard's penalty rules: N1 runs of 5+, N2 2x2 blocks, N3 finder-like
-// 1:1:3:1:1 patterns, N4 dark/light balance. Hot (eight masks), so the run
-// history is seven plain variables, h0 the newest run.
+// The standard's penalty rules: N1 runs of 5+ and N3 finder-like 1:1:3:1:1
+// patterns along each row and column, N2 2x2 blocks, N4 dark/light balance
 function penalty(m: Uint8Array, size: number) {
+  let result = blockPenalty(m, size) + balancePenalty(m)
+  for (let i = 0; i < size; i++)
+    result += linePenalty(m, size, i * size, 1) + linePenalty(m, size, i, size)
+  return result
+}
+
+// One line of `size` modules from `start`, `step` apart. Hot (eight masks), so
+// the run history is seven plain variables, h0 the newest run.
+function linePenalty(m: Uint8Array, size: number, start: number, step: number) {
   let result = 0
   let h0 = 0, h1 = 0, h2 = 0, h3 = 0, h4 = 0, h5 = 0, h6 = 0
-  // The first run of a line also counts the light border before it
+  // The first run also counts the light border before it
   const push = (len: number) => {
     h6 = h5; h5 = h4; h4 = h3; h3 = h2; h2 = h1; h1 = h0
     h0 = h1 === 0 ? len + size : len
@@ -317,51 +340,46 @@ function penalty(m: Uint8Array, size: number) {
   const finderLike = () => {
     const n = h1
     if (!(n > 0 && h2 === n && h3 === n * 3 && h4 === n && h5 === n)) return 0
-    return (h0 >= n * 4 && h6 >= n ? 1 : 0) + (h6 >= n * 4 && h0 >= n ? 1 : 0)
+    return ((h0 >= n * 4 && h6 >= n ? 1 : 0) + (h6 >= n * 4 && h0 >= n ? 1 : 0)) * 40
   }
 
-  for (let pass = 0; pass < 2; pass++) {
-    // Rows: step 1 along a line, size between lines; columns the other way
-    const along = pass === 0 ? 1 : size
-    const across = pass === 0 ? size : 1
-    for (let a = 0; a < size; a++) {
-      h0 = h1 = h2 = h3 = h4 = h5 = h6 = 0
-      let runColor = 0
-      let runLen = 0
-      for (let b = 0, p = a * across; b < size; b++, p += along) {
-        const color = m[p]
-        if (color === runColor) {
-          runLen++
-          if (runLen === 5) result += 3
-          else if (runLen > 5) result++
-        }
-        else {
-          push(runLen)
-          if (!runColor) result += finderLike() * 40
-          runColor = color
-          runLen = 1
-        }
-      }
-      // The light border beyond the end of the line
-      if (runColor) {
-        push(runLen)
-        runLen = 0
-      }
-      push(runLen + size)
-      result += finderLike() * 40
+  let color = 0
+  let length = 0
+  for (let i = 0, p = start; i < size; i++, p += step) {
+    if (m[p] === color) {
+      length++
+      if (length === 5) result += 3
+      else if (length > 5) result++
+      continue
+    }
+    push(length)
+    if (!color) result += finderLike()
+    color = m[p]
+    length = 1
+  }
+  // The light border beyond the end of the line
+  if (color) {
+    push(length)
+    length = 0
+  }
+  push(length + size)
+  return result + finderLike()
+}
+
+function blockPenalty(m: Uint8Array, size: number) {
+  let result = 0
+  for (let y = 0; y < size - 1; y++) {
+    for (let x = 0, p = y * size; x < size - 1; x++, p++) {
+      if (m[p] === m[p + 1] && m[p] === m[p + size] && m[p] === m[p + size + 1]) result += 3
     }
   }
+  return result
+}
 
+function balancePenalty(m: Uint8Array) {
   let dark = 0
-  for (let y = 0; y < size; y++) {
-    for (let x = 0, p = y * size; x < size; x++, p++) {
-      const c = m[p]
-      dark += c
-      if (x < size - 1 && y < size - 1 && c === m[p + 1] && c === m[p + size] && c === m[p + size + 1]) result += 3
-    }
-  }
-  const total = size * size
-  return result + (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10
+  for (const module of m) dark += module
+  return (Math.ceil(Math.abs(dark * 20 - m.length * 10) / m.length) - 1) * 10
 }
 
 /**

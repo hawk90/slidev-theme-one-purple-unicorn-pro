@@ -39,7 +39,7 @@ export interface RibbonInput {
   isFirst?: boolean
 }
 
-const isGiven = (v: unknown) => v !== undefined && v !== null
+const isGiven = (v: unknown) => v != null
 const wantsRibbon = (v: unknown) => isGiven(v) && v !== '' && !isOff(v)
 /** A label or `{ label, … }`, not a plain `true` */
 const hasDetails = (v: unknown) => wantsRibbon(v) && !isOn(v)

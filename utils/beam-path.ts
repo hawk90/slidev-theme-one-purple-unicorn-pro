@@ -3,7 +3,7 @@
 import { durationMs } from './number.ts'
 
 /** A box this long around takes one --ab-duration per lap */
-export const REF_PERIMETER = 600
+const REF_PERIMETER = 600
 
 /** Keyframes along a w×h box's border, clockwise from the top-left corner:
  *  each corner's offset is the distance travelled, so the light moves at one

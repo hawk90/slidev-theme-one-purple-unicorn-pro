@@ -23,4 +23,4 @@ export function picturesWithoutAlt(content: string): string[] {
 
 /** Whether a slide's layout shows a picture that needs `alt:` */
 export const layoutNeedsAlt = (fm: Record<string, unknown>) =>
-  IMAGE_LAYOUTS.has(String(fm.layout ?? '')) && !!fm.image && (fm.alt === undefined || fm.alt === null)
+  IMAGE_LAYOUTS.has(String(fm.layout ?? '')) && !!fm.image && (fm.alt == null)

@@ -15,7 +15,7 @@ const line = 'var(--mermaid-line, var(--text-secondary))'
 const cluster = 'var(--mermaid-cluster-bg, color-mix(in srgb, var(--secondary-400) 8%, transparent))'
 const note = 'var(--mermaid-note-bg, color-mix(in srgb, var(--one-dark-yellow) 18%, var(--slide-bg, #282c34)))'
 
-export const mermaidThemeCSS = `
+const mermaidThemeCSS = `
 .node rect, .node circle, .node ellipse, .node polygon, .node path,
 .basic.label-container, rect.actor, .classGroup rect, .stateGroup rect, rect.er.entityBox {
   fill: ${node} !important; stroke: ${border} !important;

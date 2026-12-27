@@ -80,13 +80,13 @@ function tiling(s: CSSStyleDeclaration, w: number) {
 // The gradient over the element, tiled like the background, on the scratch
 // canvas: with 'source-in' on the text's own, every fill would clear what the
 // previous tile left
-function paintGradient(target: HTMLCanvasElement, res: number, area: Box, s: CSSStyleDeclaration, w: number, h: number) {
+function paintGradient(target: { canvas: HTMLCanvasElement, res: number }, area: Box, s: CSSStyleDeclaration, { width: w, height: h }: { width: number, height: number }) {
   paint ??= document.createElement('canvas')
-  paint.width = target.width // also clears it
-  paint.height = target.height
+  paint.width = target.canvas.width // also clears it
+  paint.height = target.canvas.height
   const ctx = paint.getContext('2d')
   if (!ctx) return null
-  ctx.scale(res, res)
+  ctx.scale(target.res, target.res)
   ctx.translate(-area.x, -area.y)
   const tile = tiling(s, w)
   for (let x = tile.start; x < w; x += tile.width) {
@@ -109,8 +109,8 @@ export function redrawGradientText(el: HTMLElement, s: CSSStyleDeclaration) {
   const area = textArea(box, runs)
   const made = overlayCanvas('print-gradient-text', area)
   if (!made) return
-  const { canvas, ctx, res } = made
-  const gradient = paintGradient(canvas, res, area, s, box.width, box.height)
+  const { canvas, ctx } = made
+  const gradient = paintGradient(made, area, s, box)
   if (!gradient) return
 
   // The text in any solid color, then the gradient only where the text is

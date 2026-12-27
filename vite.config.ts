@@ -8,6 +8,7 @@ import path from 'node:path'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vite'
 import { deckText, handoutHtml } from './utils/handout'
+import { isOff } from './utils/frontmatter.ts'
 import type { DeckSlide } from './utils/handout'
 
 function handout(): Plugin {
@@ -24,7 +25,7 @@ function handout(): Plugin {
       const deck = (globalThis as any).__onePurpleUnicornDeck as { slides: DeckSlide[], headmatter: Record<string, any> } | undefined
       if (!deck?.slides.length) return
       const hm = deck.headmatter ?? {}
-      if (hm.handout === false || hm.handout === 'false') return
+      if (isOff(hm.handout)) return
       const info = {
         title: String(hm.title ?? deck.slides[0]?.title ?? 'Slides'),
         author: typeof hm.author === 'string' ? hm.author : undefined,

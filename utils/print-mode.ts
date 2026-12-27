@@ -26,7 +26,7 @@ export const isPrintMode = () => {
 
 /** An export of every click (`slidev export --with-clicks`: ?print=clicks):
  *  click-step styles (dim-prior, only-current…) then show per page */
-export const isPrintWithClicks = () => {
+const isPrintWithClicks = () => {
   const route = router?.currentRoute.value
   return new URLSearchParams(location.search).get('print') === 'clicks'
     || route?.query?.print === 'clicks'

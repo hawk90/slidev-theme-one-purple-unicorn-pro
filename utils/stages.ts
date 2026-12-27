@@ -1,5 +1,6 @@
 // Stage indicator frontmatter (components/StageProgress.vue), parsed in one place
 
+import { isOff } from './frontmatter.ts'
 import { plainTitle } from './plain-title.ts'
 
 type Frontmatter = Record<string, unknown>
@@ -24,7 +25,7 @@ export function stageTarget(index: number, stages: string[], stageMap: unknown, 
   const isStage = (s: StageSlide) => stageOf(s.frontmatter) === index && sameStages(stagesOf(s.frontmatter), stages)
   const auto = slides.find(isStage)?.no
   const entry = Array.isArray(stageMap) ? stageMap[index] : undefined
-  if (entry === undefined || entry === null || entry === '') return { no: auto }
+  if (entry == null || entry === '') return { no: auto }
 
   const mapped = slides.find(s => s.no === Number(entry) || (typeof entry === 'string' && s.frontmatter.routeAlias === entry))
   if (!mapped)
@@ -40,7 +41,7 @@ export function stageTarget(index: number, stages: string[], stageMap: unknown, 
  */
 export function stageOf(fm: Frontmatter): number {
   const v = fm.currentStage
-  if (v === undefined || v === null || v === '' || typeof v === 'boolean') return -1
+  if (v == null || v === '' || typeof v === 'boolean') return -1
   const n = Number(v)
   return Number.isInteger(n) && n >= 0 ? n : -1
 }
@@ -65,7 +66,7 @@ export function autoStages(slides: SectionSlide[]): AutoStages {
   const starts: number[] = []
   for (const s of slides) {
     const ch = s.frontmatter.chapter
-    if (ch === false || ch === 'false') continue
+    if (isOff(ch)) continue
     const named = chapterName(ch)
     if (!named && s.frontmatter.layout !== 'section') continue
     stages.push(named ?? (plainTitle(s.frontmatter.title ?? s.title) || `Section ${stages.length + 1}`))

@@ -138,7 +138,7 @@ const footer = computed(() => {
 // not on title slides and section dividers.
 const asideLabel = computed(() => {
   const v = slide.value?.frontmatter?.aside
-  if (isHidden.value || v === undefined || v === null || isOff(v) || v === '') return ''
+  if (isHidden.value || v == null || isOff(v) || v === '') return ''
   return isOn(v) ? 'Deep dive' : String(v)
 })
 

@@ -7,7 +7,7 @@ import type { Ref } from 'vue'
 import { watch } from 'vue'
 import { SLIDESHOW_ID, slideSelector } from './slidev-dom'
 
-export const STAGGER_DONE = 'stagger-done'
+const STAGGER_DONE = 'stagger-done'
 
 export function watchStaggerClicks(currentPage: Ref<number>, clicks: Ref<number>): () => void {
   const slideshow = document.getElementById(SLIDESHOW_ID)

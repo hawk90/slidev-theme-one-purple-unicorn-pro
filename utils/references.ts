@@ -12,6 +12,7 @@
 import type { BibEntry } from './bibtex.ts'
 import { formatEntry, shortEntry } from './bibtex.ts'
 import { fenceWalker, replaceLines } from './fences.ts'
+import { escapeHtml } from './html.ts'
 
 const NAMES: Record<string, string> = { thm: 'Theorem', lem: 'Lemma', def: 'Definition', fig: 'Figure', tab: 'Table', sec: 'Section', alg: 'Algorithm' }
 
@@ -53,8 +54,6 @@ function forEachText(lines: string[], fn: (text: string) => void) {
     if (!inCode(line)) fn(line.replace(/`[^`]*`/g, m => ' '.repeat(m.length)))
 }
 
-const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-
 /** The lines of a `<References from="…" to="…" all />` */
 function referenceList(attrs: string, cites: string[], bib: Map<string, BibEntry>): string[] {
   const from = Number(/\bfrom="?(\d+)/.exec(attrs)?.[1] ?? 1)
@@ -63,7 +62,7 @@ function referenceList(attrs: string, cites: string[], bib: Map<string, BibEntry
   const items = keys.slice(Math.max(0, from - 1), to).flatMap(k => bib.get(k) ?? [])
   return [
     `<ol class="references" start="${from}">`,
-    ...items.map(e => `<li id="ref-${escapeAttr(e.key)}">\n\n${formatEntry(e)}\n\n</li>`),
+    ...items.map(e => `<li id="ref-${escapeHtml(e.key)}">\n\n${formatEntry(e)}\n\n</li>`),
     '</ol>',
   ]
 }
@@ -75,7 +74,7 @@ function labelText(key: string, n: number) {
 }
 
 const citeLink = (e: BibEntry, n: number) =>
-  `<a class="cite" href="#ref-${escapeAttr(e.key)}" title="${escapeAttr(shortEntry(e))}">${n}</a>`
+  `<a class="cite" href="#ref-${escapeHtml(e.key)}" title="${escapeHtml(shortEntry(e))}">${n}</a>`
 
 /** Second pass: rewrite the lines (outside code) with the numbers */
 export function apply(lines: string[], { cites, labels }: Numbered, bib: Map<string, BibEntry>, warn: (msg: string) => void = () => {}) {

@@ -31,7 +31,7 @@ export function mediaList(value: unknown): string[] {
  * default half otherwise.
  */
 export function mediaWidth(value: unknown): string {
-  if (value === undefined || value === null || value === '') return '50%'
+  if (value == null || value === '') return '50%'
   const s = String(value).trim()
   const ratio = /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(s)
   if (ratio && Number(ratio[2]) > 0) return `${Math.round((Number(ratio[1]) / Number(ratio[2])) * 1000) / 10}%`

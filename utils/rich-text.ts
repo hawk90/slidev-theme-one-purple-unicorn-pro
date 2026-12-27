@@ -1,4 +1,5 @@
 import { shallowRef } from 'vue'
+import { escapeHtml } from './html.ts'
 
 type Katex = typeof import('katex').default
 
@@ -17,9 +18,6 @@ export function loadKatex(): Promise<Katex> {
 /** Settles once KaTeX has loaded, if a prop asked for it (exports wait on this
  *  before capturing, so a PDF never shows a formula as plain text) */
 export const katexSettled = (): Promise<unknown> => loading ?? Promise.resolve()
-
-const escapeHtml = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 // Plain text with "x^y" exponents rendered as superscripts, `code` and
 // **bold** as in Markdown (inside `code`, nothing else applies)

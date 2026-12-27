@@ -5,6 +5,7 @@
 
 import type { ShikiTransformer } from 'shiki'
 import type { Content, Element } from './hast'
+import { codeOf } from './hast.ts' // .ts: node --test loads this file directly
 import { cudaTokens } from './cuda-tokens.ts' // .ts: node --test loads this file directly
 
 const STYLES = new Map<string, string>()
@@ -31,33 +32,32 @@ const quietTest = (colors: string[]): IsQuiet => {
   return (el: Element) => re.test(String(el.properties?.style ?? ''))
 }
 
+interface Range { start: number, end: number, style: string }
+
+/** A text cut at the ranges (in order), each in a styled span of its own */
+function splitText(value: string, ranges: Range[]): Content[] {
+  const text = (start: number, end?: number): Content[] => (value.slice(start, end) ? [{ type: 'text', value: value.slice(start, end) }] : [])
+  return [
+    ...ranges.flatMap(({ start, end, style }, i) => [
+      ...text(ranges[i - 1]?.end ?? 0, start),
+      { type: 'element', tagName: 'span', properties: { style }, children: text(start, end) } as Element,
+    ]),
+    ...text(ranges.at(-1)?.end ?? 0),
+  ]
+}
+
 function processSpan(span: Element, isQuiet: IsQuiet) {
   if (span.tagName !== 'span' || !span.children || isQuiet(span)) return
-
-  const newChildren: Content[] = []
-
-  for (const child of span.children) {
-    if (child.type !== 'text') {
-      newChildren.push(child)
-      continue
-    }
-
-    const text = child.value
-    let lastIndex = 0
+  span.children = span.children.flatMap((child) => {
+    if (child.type !== 'text') return [child]
     // \w+, so a name inside a longer word (mydim3, dim3x) is not one. Shiki
     // splits a number from what follows: in `3dim3`, `dim3` is marked
-    for (const m of text.matchAll(/\w+/g)) {
-      const style = STYLES.get(m[0])
-      if (!style) continue
-      if (m.index > lastIndex) newChildren.push({ type: 'text', value: text.slice(lastIndex, m.index) })
-      newChildren.push({ type: 'element', tagName: 'span', properties: { style }, children: [{ type: 'text', value: m[0] }] })
-      lastIndex = m.index + m[0].length
-    }
-    if (lastIndex === 0) newChildren.push(child)
-    else if (lastIndex < text.length) newChildren.push({ type: 'text', value: text.slice(lastIndex) })
-  }
-
-  span.children = newChildren
+    const names = [...child.value.matchAll(/\w+/g)].flatMap(({ 0: name, index: start }) => {
+      const style = STYLES.get(name)
+      return style ? [{ start, end: start + name.length, style }] : []
+    })
+    return names.length ? splitText(child.value, names) : [child]
+  })
 }
 
 const LAUNCH_STYLE = 'color:#ff6188;font-weight:bold;'
@@ -84,8 +84,6 @@ function textNodes(line: Element, isQuiet: IsQuiet): TextNode[] {
   return nodes
 }
 
-interface Range { start: number, end: number, style: string }
-
 /** The kernel name and the <<< and >>> of each launch on a line of text,
  *  skipping launches that start in a comment or string (`quietAt`) */
 export function launchRanges(text: string, quietAt: (i: number) => boolean = () => false): Range[] {
@@ -102,24 +100,14 @@ export function launchRanges(text: string, quietAt: (i: number) => boolean = () 
   return ranges
 }
 
-// Split each text node at the range edges, wrapping the parts inside a range
-// in a styled span; last node first, so the earlier nodes' indexes hold
-function splitAtRanges(nodes: TextNode[], ranges: Range[], text: string) {
-  for (const n of [...nodes].reverse()) {
-    const end = n.start + n.value.length
-    const cuts = ranges.filter(r => r.start < end && r.end > n.start)
-    if (!cuts.length) continue
-    const pieces: Content[] = []
-    let at = n.start
-    for (const r of cuts) {
-      const a = Math.max(r.start, n.start)
-      const b = Math.min(r.end, end)
-      if (a > at) pieces.push({ type: 'text', value: text.slice(at, a) })
-      pieces.push({ type: 'element', tagName: 'span', properties: { style: r.style }, children: [{ type: 'text', value: text.slice(a, b) }] })
-      at = b
-    }
-    if (at < end) pieces.push({ type: 'text', value: text.slice(at, end) })
-    n.parent.children.splice(n.index, 1, ...pieces)
+// Split each text node at the range edges; last node first, so the earlier
+// nodes' indexes hold
+function splitAtRanges(nodes: TextNode[], ranges: Range[]) {
+  for (const { parent, index, start, value } of nodes.toReversed()) {
+    const inside = ranges
+      .map(r => ({ ...r, start: Math.max(0, r.start - start), end: Math.min(value.length, r.end - start) }))
+      .filter(r => r.start < r.end)
+    if (inside.length) parent.children.splice(index, 1, ...splitText(value, inside))
   }
 }
 
@@ -134,7 +122,7 @@ function markKernelLaunch(codeNode: Element, isQuiet: IsQuiet) {
     if (!text.includes('<<<')) continue
     const quietAt = (i: number) => nodes.some(n => n.quiet && i >= n.start && i < n.start + n.value.length)
     const ranges = launchRanges(text, quietAt)
-    if (ranges.length) splitAtRanges(nodes, ranges, text)
+    if (ranges.length) splitAtRanges(nodes, ranges)
   }
 }
 
@@ -146,7 +134,7 @@ export function cudaTransformer({ quiet = THEME_QUIET }: { quiet?: string[] } = 
     name: 'cuda-highlighter',
     pre(node) {
       if (!this.source.includes('<<<')) return // no launch to mark
-      const code = node.children.find((c): c is Element => c.type === 'element' && c.tagName === 'code')
+      const code = codeOf(node)
       if (code) {
         markKernelLaunch(code, isQuiet)
       }

@@ -10,7 +10,7 @@
 
 import type { ShikiTransformer } from 'shiki'
 import type { Element } from './hast'
-import { textOf } from './hast.ts' // .ts: node --test loads this file directly
+import { codeOf, textOf } from './hast.ts' // .ts: node --test loads this file directly
 
 const SHELLS = new Set(['bash', 'sh', 'shell', 'shellscript', 'zsh', 'fish', 'console', 'shellsession'])
 // `$ cmd`, zsh's `% cmd`, or a themed prompt ending in ❯ / ➜ (starship,
@@ -116,7 +116,7 @@ export function terminalTransformer(): ShikiTransformer {
     name: 'terminal-output',
     pre(node) {
       if (!SHELLS.has(this.options.lang)) return
-      const code = node.children.find((c): c is Element => c.type === 'element' && c.tagName === 'code')
+      const code = codeOf(node)
       if (!code) return
       const lines = code.children.filter((c): c is Element => c.type === 'element')
       const output = outputLines(lines.map(textOf))

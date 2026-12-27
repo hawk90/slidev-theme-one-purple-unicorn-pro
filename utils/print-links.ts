@@ -22,7 +22,7 @@ export function printedUrl(text: string, href: string | null | undefined): strin
 
 const SKIP = '.slide-chrome, .snippet-source, .scaled-iframe-url, .no-print-url, pre, code, .slidev-code-wrapper, svg'
 
-export function markPrintLinks(root: ParentNode) {
+function markPrintLinks(root: ParentNode) {
   for (const a of root.querySelectorAll<HTMLAnchorElement>('a[href]:not([data-print-url])')) {
     // links around pictures, and card-like ones (a block: the URL would land
     // at the card's end), are left alone
