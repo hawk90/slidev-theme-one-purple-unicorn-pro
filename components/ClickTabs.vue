@@ -4,7 +4,7 @@
        (styles/code-theme.css) and claims its clicks from the slide, so the
        slide's click count includes them, as with <v-clicks>. -->
   <div class="slidev-code-group click-tabs">
-    <div class="slidev-code-group-tabs click-tabs-bar" role="tablist">
+    <div ref="bar" class="slidev-code-group-tabs click-tabs-bar" :class="{ 'click-tabs-placed': line }" role="tablist">
       <button
         v-for="(tab, i) in tabs"
         :key="`ct-${i}`"
@@ -18,6 +18,8 @@
       >
         <span>{{ tab }}</span>
       </button>
+      <!-- one underline that glides to the active tab -->
+      <span v-if="line" class="click-tabs-line" :class="{ 'click-tabs-glide': gliding }" :style="line" aria-hidden="true" />
     </div>
     <!-- every pane in the same cell, so the window is as tall as the tallest
          and doesn't jump between steps -->
@@ -41,7 +43,7 @@ let nextId = 0
 </script>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useNav, useSlideContext } from '@slidev/client'
 
 const props = defineProps({
@@ -79,6 +81,31 @@ const active = computed(() => {
   return Math.max(0, Math.min(props.tabs.length - 1, clicks.current - stepInfo.start + 1))
 })
 
+// The underline's place, measured (tabs are as wide as their labels). It
+// glides when the tab changes; anything else that moves the tabs (the slide
+// coming on screen, a font loading) puts it there at once.
+const bar = ref<HTMLElement>()
+const line = ref<{ width: string, translate: string }>()
+const gliding = ref(false)
+function place(glide: boolean) {
+  const tab = bar.value?.querySelectorAll<HTMLElement>('.click-tab')[active.value]
+  if (!tab?.offsetWidth) return // hidden: measured when it shows
+  const pad = Number.parseFloat(getComputedStyle(tab).paddingLeft) || 0
+  gliding.value = glide
+  line.value = {
+    width: `${tab.offsetWidth - 2 * pad}px`,
+    translate: `${tab.offsetLeft + pad}px ${tab.offsetTop + tab.offsetHeight - 2}px`,
+  }
+}
+watch(active, () => place(true), { flush: 'post' })
+let sizes: ResizeObserver | undefined
+onMounted(() => {
+  place(false)
+  sizes = new ResizeObserver(() => place(false))
+  bar.value?.querySelectorAll('.click-tab').forEach(t => sizes!.observe(t))
+})
+onBeforeUnmount(() => sizes?.disconnect())
+
 // A click on a tab goes to its step (the slide's click count follows), or
 // just shows it without steps. A mouse click leaves no focus behind, so the
 // arrows and space keep driving the slides.
@@ -98,6 +125,7 @@ function pick(event: MouseEvent, i: number) {
 }
 
 .click-tabs-bar {
+  position: relative;
   display: flex;
   align-items: center;
 }
@@ -119,15 +147,27 @@ function pick(event: MouseEvent, i: number) {
   color: var(--slidev-code-tab-active-text-color);
 }
 
-.click-tab-active > span::after {
-  content: '';
+.click-tabs-line,
+.click-tabs-bar:not(.click-tabs-placed) .click-tab-active > span::after {
   position: absolute;
-  left: 0.5rem;
-  right: 0.5rem;
-  bottom: 0;
   height: 2px;
   border-radius: 1px;
   background: var(--click-tabs-active, var(--_root-primary-400, #c678dd));
+}
+/* until the tabs are measured */
+.click-tabs-bar:not(.click-tabs-placed) .click-tab-active > span::after {
+  content: '';
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0;
+}
+.click-tabs-line {
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.click-tabs-glide {
+  transition: translate var(--motion-base, 0.4s) var(--motion-ease-move), width var(--motion-base, 0.4s) var(--motion-ease-move);
 }
 
 .click-tab:focus-visible {
