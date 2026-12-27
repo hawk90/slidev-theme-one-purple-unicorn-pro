@@ -11,18 +11,18 @@
       <div v-if="mode === 'mask'" class="tour-spotlight-layer">
         <div v-if="spot" class="tour-spotlight" :style="box(spot)" />
       </div>
-      <template v-if="mode === 'callout'">
+      <div v-if="mode === 'callout'" class="tour-spotlight-layer">
         <div
           v-for="(s, i) in shownSpots"
           :key="i"
           class="tour-pin"
           :class="{ 'tour-pin-current': i === index }"
-          :style="{ left: `${s.x * 100}%`, top: `${s.y * 100}%` }"
+          :style="{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, '--_room': (s.x > 0.6 ? s.x : 1 - s.x) * 100 }"
         >
           <span class="tour-num">{{ i + 1 }}</span>
-          <span v-if="s.label" class="tour-note" :class="{ 'tour-note-left': s.x > 0.6 }" v-html="richText(s.label)" />
+          <span v-if="s.label" class="tour-note" :class="{ 'tour-note-left': s.x > 0.6, 'tour-note-up': s.y > 0.8, 'tour-note-down': s.y < 0.2 }" v-html="richText(s.label)" />
         </div>
-      </template>
+      </div>
     </div>
     <StepCaption
       v-if="mode !== 'callout' && spots.some(s => s.label)"
@@ -130,12 +130,13 @@ const zoomStyle = computed(() => (props.mode === 'zoom' && spot.value ? tourZoom
 .tour-pin-current .tour-num { opacity: 1; scale: 1.15; }
 
 .tour-note {
+  text-wrap: balance;
   position: absolute;
   left: calc(100% + 0.5rem);
   top: 50%;
   translate: 0 -50%;
   width: max-content;
-  max-width: 16rem;
+  max-width: min(16rem, calc(var(--_room) * 1cqw - 1.8rem)); /* to the picture's edge */
   padding: 0.35rem 0.6rem;
   border-radius: 6px;
   background: color-mix(in srgb, var(--note-bg) 88%, transparent);
@@ -147,6 +148,8 @@ const zoomStyle = computed(() => (props.mode === 'zoom' && spot.value ? tourZoom
 }
 
 .tour-note-left { left: auto; right: calc(100% + 0.5rem); }
+.tour-note-up { top: auto; bottom: 0; translate: 0 0; }
+.tour-note-down { top: 0; translate: 0 0; }
 .tour-pin-current .tour-note { opacity: 1; }
 
 .tour-caption {

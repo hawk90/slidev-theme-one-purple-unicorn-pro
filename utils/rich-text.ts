@@ -11,7 +11,10 @@ const katex = shallowRef<Katex | null>(null)
 let loading: Promise<Katex> | undefined
 
 export function loadKatex(): Promise<Katex> {
-  loading ??= import('katex').then(m => (katex.value = m.default))
+  // its styles too: Slidev adds them only to a deck with math in its Markdown,
+  // and without them each formula shows twice
+  loading ??= Promise.all([import('katex'), import('katex/dist/katex.min.css').catch(() => {})]) // (node --test has no CSS)
+    .then(([m]) => (katex.value = m.default))
   return loading
 }
 

@@ -100,6 +100,7 @@ const arcs = computed(() => {
   text-align: center;
   /* as wide as its words: placed by its center, it would wrap at the edge */
   width: max-content;
+  text-wrap: balance;
   max-width: calc(var(--_size) * 0.55);
 }
 

@@ -23,11 +23,12 @@ defineProps({
 <style scoped>
 .step-caption {
   display: grid;
+  grid-template-columns: minmax(0, auto);
   text-align: center;
   font-size: 0.85rem;
   color: var(--text-secondary);
 }
-.step-caption > * { grid-area: 1 / 1; }
+.step-caption > * { grid-area: 1 / 1; min-width: 0; }
 .step-caption-enter-active { transition: opacity calc(var(--motion-base, 0.4s) * 0.75) var(--motion-ease) calc(var(--motion-base, 0.4s) * 0.25); }
 .step-caption-leave-active { transition: opacity calc(var(--motion-base, 0.4s) * 0.25) var(--motion-ease); }
 .step-caption-enter-from,

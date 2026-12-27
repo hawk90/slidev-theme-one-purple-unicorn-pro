@@ -3,7 +3,7 @@
        (kernel v1 / v2 / v3, C++ / Python). It looks like a code group
        (styles/code-theme.css) and claims its clicks from the slide, so the
        slide's click count includes them, as with <v-clicks>. -->
-  <div class="slidev-code-group click-tabs">
+  <div class="slidev-code-group click-tabs" :style="{ '--_tabs': tabs.length }">
     <div ref="bar" class="slidev-code-group-tabs click-tabs-bar" :class="{ 'click-tabs-placed': line }" role="tablist">
       <button
         v-for="(tab, i) in tabs"
@@ -109,6 +109,9 @@ function pick(event: MouseEvent, i: number) {
 
 .click-tab {
   position: relative;
+  /* names share the bar: a short one stays whole, a long one ends in "…" */
+  min-width: min(4rem, 100% / var(--_tabs));
+  overflow-wrap: anywhere;
   padding: 0.45rem 0.5rem;
   background: none;
   border: 0;
@@ -117,6 +120,13 @@ function pick(event: MouseEvent, i: number) {
   cursor: pointer;
   line-height: 1em;
   transition: color var(--transition-fast);
+}
+
+.click-tab > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .click-tab:hover,
@@ -155,6 +165,7 @@ function pick(event: MouseEvent, i: number) {
 
 .click-tabs-panes {
   display: grid;
+  color: var(--_root-text-primary, #abb2bf); /* on the window, dark in both modes */
 }
 
 .click-tabs-pane {
@@ -180,4 +191,9 @@ function pick(event: MouseEvent, i: number) {
 .click-tabs-pane > :deep(:not(.slidev-code-wrapper)) {
   margin-inline: var(--click-tabs-pane-padding, 0.75rem);
 }
+
+/* Text in a pane, without a code block */
+.click-tabs-pane:not(:has(> .slidev-code-wrapper)) { padding-block: 0.6rem; }
+.click-tabs-pane:not(:has(> *)) { padding-inline: var(--click-tabs-pane-padding, 0.75rem); }
+.click-tabs-pane > :deep(:is(p, ul, ol)) { color: inherit; }
 </style>

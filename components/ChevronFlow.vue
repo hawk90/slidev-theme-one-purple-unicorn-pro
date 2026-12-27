@@ -50,7 +50,7 @@ const items = computed(() => asObjects(props.steps, 'title'))
   flex-direction: column;
   justify-content: center;
   margin-left: calc(-1 * var(--_tip) + 4px);
-  padding: 0.4rem calc(var(--_tip) + 0.6rem);
+  padding: 0.4rem min(calc(var(--_tip) + 0.6rem), 7%); /* less of it in a narrow box */
   clip-path: polygon(0 0, calc(100% - var(--_tip)) 0, 100% 50%, calc(100% - var(--_tip)) 100%, 0 100%, var(--_tip) 50%);
   background: color-mix(in srgb, var(--_chev) 18%, var(--bg-secondary));
   color: var(--text-primary);
@@ -71,6 +71,6 @@ const items = computed(() => asObjects(props.steps, 'title'))
 :global(:is(.dark, .slide-dark) .chevron-active) { color: #14151c; }
 .chevron-active .chevron-desc { opacity: 1; }
 
-.chevron-title { font-weight: 700; font-size: 0.9rem; }
+.chevron-title { text-wrap: balance; font-weight: 700; font-size: 0.9rem; }
 .chevron-desc { font-size: 0.7rem; opacity: 0.8; }
 </style>

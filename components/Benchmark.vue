@@ -2,7 +2,7 @@
   <!-- Benchmark bars: one per result, the winner lit, each with its value and
        how it compares to the baseline (the first); the bars grow in once the
        slide has arrived -->
-  <div ref="root" class="benchmark" :class="{ 'bm-growing': growing }">
+  <div ref="root" class="benchmark" :class="{ 'bm-growing': growing, 'bm-narrow': narrow }">
     <div v-if="title" class="bm-title">{{ title }}</div>
     <div v-for="(r, i) in rows" :key="i" class="bm-row" :class="{ 'bm-winner': r.winner }">
       <span class="bm-label">{{ r.label }}</span>
@@ -19,6 +19,7 @@
 import { computed, ref } from 'vue'
 import { benchmarkRows } from '../utils/benchmark'
 import { growthDelay } from '../utils/chart'
+import { useElementSize } from '../utils/element-size'
 import { useGrowing } from '../utils/slide-motion'
 
 const props = defineProps({
@@ -33,6 +34,8 @@ const props = defineProps({
 const rows = computed(() => benchmarkRows(props.results, props.lowerIsBetter, props.unit))
 
 const root = ref<HTMLElement>()
+const size = useElementSize(root)
+const narrow = computed(() => size.value.width > 0 && size.value.width < 480)
 const growing = useGrowing(root)
 </script>
 
@@ -59,7 +62,11 @@ const growing = useGrowing(root)
   font-size: 0.8rem;
 }
 
-.bm-label { color: var(--text-primary); font-weight: 600; }
+.bm-narrow .bm-row { grid-template-columns: minmax(0, 1fr) auto 3rem; gap: 0.2rem 0.5rem; }
+.bm-narrow .bm-track { grid-area: 2 / 1 / 3 / -1; height: 0.7rem; }
+.bm-narrow { gap: 0.7rem; }
+
+.bm-label { text-wrap: pretty; color: var(--text-primary); font-weight: 600; }
 
 .bm-track {
   height: 1.1rem;

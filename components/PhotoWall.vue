@@ -1,6 +1,6 @@
 <template>
   <!-- Photos in even rows, cropped to one shape, with optional captions -->
-  <div class="photo-wall" :style="{ '--_cols': cols, '--_ratio': ratio }">
+  <div ref="root" class="photo-wall" :style="{ '--_cols': cols, '--_ratio': ratio }">
     <figure v-for="(p, i) in items" :key="i" class="photo-wall-item">
       <img :src="resolveAssetUrl(p.src)" :alt="p.caption || ''" class="photo-wall-img">
       <figcaption v-if="p.caption" class="photo-wall-caption">{{ p.caption }}</figcaption>
@@ -9,8 +9,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { resolveAssetUrl } from '@slidev/client'
+import { useColumns } from '../utils/element-size'
 import { wallColumns } from '../utils/media'
 import { asObjects } from '../utils/items'
 
@@ -25,14 +26,15 @@ const props = defineProps({
 })
 
 const items = computed(() => asObjects(props.photos, 'src'))
-const cols = computed(() => Number(props.columns) || wallColumns(items.value.length))
+const root = ref<HTMLElement>()
+const cols = useColumns(root, () => Number(props.columns) || wallColumns(items.value.length), 120)
 </script>
 
 <style scoped>
 /* Variables: --photo-wall-gap (0.6rem) */
 .photo-wall {
   display: grid;
-  grid-template-columns: repeat(var(--_cols), 1fr);
+  grid-template-columns: repeat(var(--_cols), minmax(0, 1fr));
   gap: var(--photo-wall-gap, 0.6rem);
   margin: 1rem 0;
 }
@@ -58,6 +60,7 @@ const cols = computed(() => Number(props.columns) || wallColumns(items.value.len
 .photo-wall-item:hover .photo-wall-img { scale: 1.04; }
 
 .photo-wall-caption {
+  text-wrap: pretty;
   position: absolute;
   inset: auto 0 0;
   padding: 0.6rem 0.75rem 0.45rem;

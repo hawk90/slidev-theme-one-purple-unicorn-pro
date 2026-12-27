@@ -4,7 +4,7 @@
        has arrived (exports show it drawn) -->
   <figure ref="root" class="chart" :class="{ 'chart-growing': growing }">
     <figcaption v-if="title" class="chart-title">{{ title }}</figcaption>
-    <svg :viewBox="`0 0 ${W} ${H}`" class="chart-svg" role="img" :aria-label="title || 'Chart'">
+    <svg ref="svg" :viewBox="`0 0 ${W} ${H}`" class="chart-svg" :style="{ '--_font': `${font}px` }" role="img" :aria-label="title || 'Chart'">
       <!-- grid and axis labels: when the axis changes, the old lines fade as
            the new ones come in, all of them moving with the scale -->
       <g class="chart-grid">
@@ -14,7 +14,7 @@
         </template>
       </g>
       <g class="chart-labels">
-        <text v-for="(l, i) in shownLabels" :key="l + i" :x="cx(i)" :y="H - 6" text-anchor="middle">{{ l }}<title v-if="l !== labels[i]">{{ labels[i] }}</title></text>
+        <text v-for="(l, i) in shownLabels" :key="l + i" :x="cx(i)" :y="H - font * 0.55" text-anchor="middle">{{ l }}<title v-if="l !== labels[i]">{{ labels[i] }}</title></text>
       </g>
       <!-- bars: the series side by side in each slot. They grow out of the
            zero line (cut off on its other side), up or down, so their corners
@@ -73,8 +73,10 @@
 import ChartLegend from './internal/ChartLegend.vue'
 import { computed, ref, useId, watch } from 'vue'
 import { fitLabels, growthDelay, linePath, niceDomain, pointFractions, seriesColor, shortNumber, textWidth, timeAtProgress, toSeries, valuesBySeries } from '../utils/chart'
+import { useElementSize } from '../utils/element-size'
 import { durationMs } from '../utils/number'
 import { useGrowing } from '../utils/slide-motion'
+import { useTextWidth } from '../utils/text-width'
 import { useTween } from '../utils/tween'
 
 const props = defineProps({
@@ -93,11 +95,11 @@ const props = defineProps({
 })
 
 const W = 600
-const H = 300
 const PAD_R = 12
 const PAD_T = 12
-const PAD_B = 26
-const FONT = 11 // the axes' (in the styles below)
+const FONT = 11 // the axes', in the drawing's units
+const PIXELS = [10, 14] // …and on the slide: readable in a small chart, not huge in a wide one
+const TALLEST = 380 // pixels: a chart as wide as the slide stays above the page number
 
 const series = computed(() => toSeries(props.data))
 const count = computed(() => Math.max(props.labels.length, ...series.value.map(s => s.values.length), 1))
@@ -112,20 +114,29 @@ const ticks = computed(() => {
 })
 const unitSuffix = computed(() => (props.unit ? ` ${props.unit}` : ''))
 const tickLabel = (v: number) => shortNumber(v) + (v === scale.value.top ? unitSuffix.value : '')
+// (at FONT)
 const tickRoom = computed(() => Math.max(48, 8 + Math.max(...ticks.value.map(v => textWidth(tickLabel(v), FONT)))))
 
 // What is drawn: the axis, the room for its numbers and the values, gliding to
 // new ones when the data changes (`:data="$clicks ? after : before"`)
 const root = ref<HTMLElement>()
+const svg = ref<SVGSVGElement>()
+const size = useElementSize(svg)
+/** The drawing's units per pixel */
+const perPixel = computed(() => W / (size.value.width || W))
+const H = computed(() => Math.min(W / 2, TALLEST * perPixel.value))
+const font = computed(() => Math.min(PIXELS[1] * perPixel.value, Math.max(FONT, PIXELS[0] * perPixel.value)))
+const padB = computed(() => 26 * font.value / FONT)
 const { values: drawn, progress } = useTween(root, () => [scale.value.bottom, scale.value.top, tickRoom.value, ...all.value])
 const shown = computed(() => valuesBySeries(series.value, drawn.value.slice(3)))
-const padL = computed(() => drawn.value[2])
+const padL = computed(() => drawn.value[2] * font.value / FONT)
 const slot = computed(() => (W - padL.value - PAD_R) / count.value)
-const shownLabels = computed(() => fitLabels(props.labels.map(String), slot.value, FONT))
+const widthOf = useTextWidth(svg)
+const shownLabels = computed(() => fitLabels(props.labels.map(String), slot.value, font.value, widthOf.value))
 const barW = computed(() => (slot.value * 0.76) / Math.max(1, series.value.length))
 const cx = (i: number) => padL.value + slot.value * (i + 0.5)
 
-const at = (v: number, bottom: number, top: number) => PAD_T + (1 - (v - bottom) / (top - bottom)) * (H - PAD_T - PAD_B)
+const at = (v: number, bottom: number, top: number) => PAD_T + (1 - (v - bottom) / (top - bottom)) * (H.value - PAD_T - padB.value)
 const y = (v: number) => at(v, drawn.value[0], drawn.value[1])
 /** A value's place, held at the top of the axis */
 const py = (v: number) => Math.max(PAD_T, y(v))
@@ -136,7 +147,7 @@ const gridLines = computed(() => {
   const p = progress.value
   if (p >= 1) return ticks.value.map(v => ({ v, opacity: 1 }))
   // one still outside the axis waits until it is on it
-  const onAxis = (v: number) => y(v) >= PAD_T - 1 && y(v) <= H - PAD_B + 1
+  const onAxis = (v: number) => y(v) >= PAD_T - 1 && y(v) <= H.value - padB.value + 1
   return [
     ...ticks.value.map(v => ({ v, opacity: !onAxis(v) ? 0 : oldTicks.value.includes(v) ? 1 : p })),
     ...oldTicks.value.filter(v => !ticks.value.includes(v)).map(v => ({ v, opacity: onAxis(v) ? 1 - p : 0 })),
@@ -196,7 +207,7 @@ const growing = useGrowing(root, () => {
 .chart-grid line { stroke: color-mix(in srgb, var(--text-muted) 25%, transparent); stroke-width: 1; }
 .chart-grid .chart-zero { stroke: color-mix(in srgb, var(--text-muted) 80%, transparent); }
 .chart-grid text,
-.chart-labels text { fill: var(--text-secondary); font-size: 11px; }
+.chart-labels text { fill: var(--text-secondary); font-size: var(--_font); }
 
 .chart-bar {
   fill: var(--_c);
@@ -230,7 +241,7 @@ const growing = useGrowing(root, () => {
 
 .chart-cut { transition: opacity calc(var(--motion-base, 0.4s) * 0.5) var(--motion-ease, ease) calc(var(--motion-slow, 1.2s) * 0.6); }
 .chart-growing .chart-cut { opacity: 0; transition: none; }
-.chart-cut text { fill: var(--text-primary); font-size: 10px; font-weight: 600; }
+.chart-cut text { fill: var(--text-primary); font-size: calc(var(--_font) * 0.9); font-weight: 600; }
 .chart-break { fill: none; stroke: var(--slide-bg, var(--dark-bg)); stroke-width: 3; }
 .chart-arrow { fill: var(--_c); }
 

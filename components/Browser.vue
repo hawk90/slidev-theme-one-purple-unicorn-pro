@@ -17,7 +17,7 @@
     <div class="browser-page" :style="height ? { height } : undefined">
       <iframe v-if="iframe" :src="url" :title="title || shownUrl" loading="lazy" class="browser-iframe" />
       <img v-else-if="src" :src="resolveAssetUrl(src)" :alt="alt" class="browser-img">
-      <slot v-else />
+      <div v-else class="browser-content"><slot /></div>
     </div>
   </div>
 </template>
@@ -45,7 +45,7 @@ const shownUrl = computed(() => props.url.replace(/^https?:\/\//, '').replace(/\
 </script>
 
 <style scoped>
-/* Variables: --browser-bar-bg, --browser-url-bg */
+/* Variables: --browser-bar-bg, --browser-url-bg, --browser-padding (around text) */
 .device-browser {
   display: flex;
   flex-direction: column;
@@ -119,4 +119,11 @@ const shownUrl = computed(() => props.url.replace(/^https?:\/\//, '').replace(/\
   border: 0;
   background: #fff;
 }
+
+.browser-content { height: 100%; }
+/* text keeps off the edges; a picture or a page of its own (a div) fills the window */
+.browser-content:not(:has(> :is(img, video, iframe, canvas, svg, div, figure))) {
+  padding: var(--browser-padding, 1rem 1.25rem);
+}
+.browser-content > :deep(:first-child) { margin-top: 0; }
 </style>

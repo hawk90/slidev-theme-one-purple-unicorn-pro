@@ -66,6 +66,8 @@ const initials = computed(() => props.name.split(/\s+/).filter(Boolean).slice(0,
   font-size: calc(var(--_size) * 0.36);
 }
 
+.person-text { text-wrap: pretty; min-width: 0; }
+
 .person-name {
   font-weight: 700;
   font-size: 1.05rem;

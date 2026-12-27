@@ -44,6 +44,7 @@ describe('fitLabels', () => {
   it('cuts long names in a short one, by their width', () => {
     assert.deepEqual(fitLabels(['abcdefghij', 'ab'], 36, 10), ['abcd…', 'ab'])
     assert.deepEqual(fitLabels(['가나다라마바', 'ab'], 36, 10), ['가나…', 'ab'])
+    assert.deepEqual(fitLabels(['WWWW', 'ab'], 36, 10, t => t.length * 10), ['WW…', 'ab'])
   })
 })
 

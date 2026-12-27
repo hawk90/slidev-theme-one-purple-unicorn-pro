@@ -104,6 +104,10 @@ function start(e: PointerEvent) {
 
 .ic-label {
   position: absolute;
+  max-width: calc(50% - 0.75rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   top: 0.5rem;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;

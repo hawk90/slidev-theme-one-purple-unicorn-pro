@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
 import { configs, useSlideContext } from '@slidev/client'
-import { fitReserveOf, footerOf, ideOf, isFitted } from './utils/fit-rule'
+import { fitReserveOf, footerOf, hasPageNumber, ideOf, isFitted } from './utils/fit-rule'
 import { headmatterOf, ownFrontmatter } from './utils/frontmatter'
 import { usePreviewFit } from './utils/slide-fit'
 
@@ -21,5 +21,5 @@ const layout = String($route?.meta.layout ?? ($route?.no === 1 ? 'cover' : 'defa
 const isPreview = ['overview', 'previewNext'].includes($renderContext.value) && isFitted(slide, headmatter)
 const marker = useTemplateRef<HTMLElement>('marker')
 if (isPreview)
-  usePreviewFit(marker, `slide ${$route?.no}`, fitReserveOf(ideOf(own, headmatter), footerOf(own, headmatter, layout)))
+  usePreviewFit(marker, `slide ${$route?.no}`, fitReserveOf(ideOf(own, headmatter), footerOf(own, headmatter, layout), hasPageNumber(own, headmatter, layout)))
 </script>

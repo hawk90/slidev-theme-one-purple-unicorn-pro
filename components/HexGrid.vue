@@ -46,8 +46,7 @@ const shifted = (i: number) => row(i) % 2 === 1
   display: grid;
   /* flat-topped hexagons: a row under another is shifted half a hexagon
      across, a hexagon's height down (with a gap), so none overlap */
-  grid-template-columns: repeat(calc(var(--_cols) * 2 + 1), calc(var(--_hex) / 2));
-  grid-auto-rows: calc(var(--_hex) * 0.866);
+  grid-template-columns: repeat(calc(var(--_cols) * 2 + 1), minmax(0, calc(var(--_hex) / 2)));
   column-gap: 0.3rem;
   row-gap: 0.3rem;
   justify-content: center;
@@ -55,7 +54,7 @@ const shifted = (i: number) => row(i) % 2 === 1
 }
 
 .hex {
-  width: var(--_hex);
+  width: calc(100% - 0.3rem); /* two columns and the gap between: --_hex, less in a narrow box */
   aspect-ratio: 1 / 0.866;
   clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
   display: flex;
@@ -70,5 +69,12 @@ const shifted = (i: number) => row(i) % 2 === 1
 }
 
 .hex-icon { font-size: 1.3rem; }
-.hex-title { font-weight: 700; font-size: 0.8rem; line-height: 1.2; }
+.hex-title {
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  max-width: 100%;
+  font-weight: 700; font-size: 0.8rem; line-height: 1.2; }
 </style>

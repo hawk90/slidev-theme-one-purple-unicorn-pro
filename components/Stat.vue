@@ -87,6 +87,7 @@ onUnmounted(() => stop())
 <style scoped>
 /* Variables: --stat-size, --stat-color (or `color`), --stat-count-duration */
 .stat {
+  text-wrap: pretty;
   --_stat-count-duration: var(--stat-count-duration, var(--motion-slow, 1.2s));
   --card-margin: 0;
   display: flex;
@@ -104,11 +105,12 @@ onUnmounted(() => stop())
   font-weight: 700;
   line-height: 1.1;
   color: var(--stat-color, var(--primary-400));
-  white-space: nowrap;
 }
 
 .stat-figure {
   display: inline-grid;
+  grid-template-columns: minmax(0, auto);
+  max-width: 100%;
   text-align: inherit;
 }
 .stat-figure > * { grid-area: 1 / 1; }

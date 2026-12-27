@@ -39,6 +39,7 @@ const iconMap: Record<string, string> = {
 
 <style scoped>
 .story-box {
+  text-wrap: pretty;
   border-radius: var(--story-radius, var(--radius-lg));
   padding: var(--story-padding, 0.75rem 1rem);
   margin: 0.75rem 0;
@@ -61,10 +62,12 @@ const iconMap: Record<string, string> = {
 }
 
 .story-icon {
+  flex: none;
   font-size: 0.9rem;
 }
 
 .story-title {
+  min-width: 0;
   font-weight: 700;
   font-size: 0.8rem;
   color: var(--text-primary);
@@ -73,6 +76,7 @@ const iconMap: Record<string, string> = {
 .story-year {
   --tint: var(--story-color);
   padding: 0.1rem 0.5rem;
+  flex: none;
   margin-left: auto;
 }
 

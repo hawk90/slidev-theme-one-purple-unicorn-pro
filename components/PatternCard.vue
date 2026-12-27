@@ -95,6 +95,8 @@ const shown = computed(() => list.value.filter(s => textOf(s) || slots[s.key]))
 
 
 .pattern-body {
+  text-wrap: pretty;
+  min-width: 0;
   font-size: 0.8rem;
   line-height: 1.5;
   color: var(--text-primary);

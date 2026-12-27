@@ -5,7 +5,7 @@
     <div class="phone-screen">
       <iframe v-if="url" :src="url" :title="title || url" loading="lazy" class="phone-iframe" />
       <img v-else-if="src" :src="resolveAssetUrl(src)" :alt="alt" class="phone-img">
-      <slot v-else />
+      <div v-else class="phone-content"><slot /></div>
       <span class="phone-island" aria-hidden="true" />
     </div>
   </div>
@@ -72,4 +72,12 @@ defineProps({
   object-fit: cover;
   object-position: top;
 }
+
+.phone-content { height: 100%; }
+/* text keeps off the edges; a picture or a page of its own (a div) fills the window */
+.phone-content:not(:has(> :is(img, video, iframe, canvas, svg, div, figure))) {
+  /* clear of the camera */
+  padding: calc(var(--_phone-w) * 0.16) calc(var(--_phone-w) * 0.07) calc(var(--_phone-w) * 0.07);
+}
+.phone-content > :deep(:first-child) { margin-top: 0; }
 </style>

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { after, before, describe, it } from 'node:test'
 import { BLEEDS } from './cases.mjs'
 import { numbered, serve } from './deck.mjs'
-import { difference, leaks, moving, outside } from './page.mjs'
+import { broken, difference, leaks, moving, outside } from './page.mjs'
 
 export function testStates(scheme, port) {
   describe(`every component, ${scheme}, reduced motion`, () => {
@@ -29,6 +29,7 @@ export function testStates(scheme, port) {
         }
         const found = {
           outside: BLEEDS.slide.includes(component) ? [] : await view.page.evaluate(outside, { no, pastComponent: !BLEEDS.component.includes(component) }),
+          broken: await view.page.evaluate(broken, no),
           leaks: await view.page.evaluate(leaks, no),
           moving: await view.page.evaluate(moving, no),
         }
@@ -36,7 +37,7 @@ export function testStates(scheme, port) {
           await view.go(no, click)
           assert.equal(difference(looks[click], await view.look(no)), null, `back at click ${click}`)
         }
-        assert.deepEqual({ ...found, console: view.said() }, { outside: [], leaks: [], moving: [], console: [] })
+        assert.deepEqual({ ...found, console: view.said() }, { outside: [], broken: [], leaks: [], moving: [], console: [] })
       }))
     }
   })

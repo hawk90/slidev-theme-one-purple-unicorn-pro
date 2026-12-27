@@ -4,9 +4,19 @@
 
 ### Fixes
 
-- **Long words** (a Korean label without spaces, an identifier): wrap inside `<ChevronFlow>`, `<TeamGrid>`,
-  `<LogoWall>`, `<ProsCons>`, `<Cycle>` and `<BlockDiagram>` instead of running out of them or the slide.
-- **`<Radar>`**: axis names too long for its box are cut with "…", as in `<Chart>`, instead of running out of it.
+- **Components in a column** (`two-cols`, `three-cols`, a grid) look as they should there, not only on a whole slide:
+  - `<Benchmark>` keeps its bars (each under its label), `<LogoWall>`, `<PhotoWall>` and `<TeamGrid>` take fewer
+    columns, `<ErrorSpotlight>` stacks, `<HexGrid>` and `<Pyramid>` get smaller.
+  - `<Chart>` and `<Radar>` keep letters of at least 10 px; a radar's web makes room for long axis names.
+  - Long names, with or without spaces, wrap or end in "…" instead of running out, being cut off or breaking short
+    words, in 24 components; a title no longer leaves one word on its last line.
+- **`<Chart>` as wide as the slide**: no taller than 380 px (it reached over the page number), with smaller letters.
+- **`<ClickTabs>`**: text in a pane is readable in light mode and keeps off the edge.
+- **`<Browser>`, `<Phone>`**: text in the slot has a margin (`--browser-padding`), and stays clear of the camera. A
+  picture or a `<div>` still fills the window.
+- **`<StickyNote>`**: paper colors in light mode instead of muddy ones.
+- **Math in `<ComplexityTable>` and other props**: no longer shown twice in a deck without math in its Markdown.
+- **`fit: true`**: the content stays above the page number.
 - **`<Transcript>`**: no "↑ 1 above" on its first turn; a turn without a `role` is the agent's.
 - **`fit: true` with a chart or picture as wide as the slide**: it gets smaller too, not only the text around it.
 - **Reduced motion**: scrolling jumps instead of gliding.
@@ -19,7 +29,7 @@
 
 - **Browser tests** (#274, #275): `npm run test:browser` opens every component in Chromium, with usual and odd
   data (empty, one, twenty, long Korean text, zero, negative, huge, missing), in light and dark, at each click
-  forwards and backwards, opened at a click, animated and exported. A component without a case fails `npm test`.
+  forwards and backwards, opened at a click, animated, exported, and in a narrow column. A component without a case fails `npm test`.
 - **CI** (#277): lint, unit tests, browser tests and the checks run on every push to `main` and pull request.
 
 ## 4.7.0

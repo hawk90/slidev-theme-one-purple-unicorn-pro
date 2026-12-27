@@ -1,6 +1,6 @@
 <template>
   <!-- Logos (sponsors, users, tools) in even rows, quiet (grey) until hovered -->
-  <div class="logo-wall" :class="{ 'logo-wall-color': color }" :style="{ '--_cols': cols }">
+  <div ref="root" class="logo-wall" :class="{ 'logo-wall-color': color }" :style="{ '--_cols': cols }">
     <component
       :is="item.url ? 'a' : 'div'"
       v-for="(item, i) in items"
@@ -17,8 +17,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { resolveAssetUrl } from '@slidev/client'
+import { useColumns } from '../utils/element-size'
 import { wallColumns } from '../utils/media'
 
 interface Logo { src?: string, name?: string, url?: string }
@@ -33,7 +34,8 @@ const props = defineProps({
 })
 
 const items = computed(() => props.logos.map(l => (typeof l === 'string' ? { src: l, name: '' } : { name: '', ...l })))
-const cols = computed(() => Number(props.columns) || wallColumns(items.value.length))
+const root = ref<HTMLElement>()
+const cols = useColumns(root, () => Number(props.columns) || wallColumns(items.value.length), 96)
 </script>
 
 <style scoped>
@@ -52,7 +54,7 @@ const cols = computed(() => Number(props.columns) || wallColumns(items.value.len
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
   width: 100%;
-  height: calc(var(--logo-wall-height, 3rem) + 1.5rem);
+  min-height: calc(var(--logo-wall-height, 3rem) + 1.5rem);
   padding: 0.75rem;
   border-radius: var(--radius-lg);
   border: 0;
@@ -81,6 +83,7 @@ const cols = computed(() => Number(props.columns) || wallColumns(items.value.len
 }
 
 .logo-wall-name {
+  text-wrap: balance;
   font-weight: 700;
   font-size: 1.1rem;
   color: var(--text-secondary);

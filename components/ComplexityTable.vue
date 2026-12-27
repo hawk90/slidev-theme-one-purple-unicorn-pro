@@ -1,5 +1,5 @@
 <template>
-  <div class="complexity-table box-shell">
+  <div ref="root" class="complexity-table box-shell" :class="{ 'ct-narrow': narrow }">
     <div v-if="title" class="ct-title tint-chip">{{ title }}</div>
     <table>
       <thead>
@@ -41,7 +41,8 @@ const DEFAULT_ROWS: Row[] = [
 </script>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { useElementSize } from '../utils/element-size'
 
 // Cells accept $...$ (KaTeX) and x^y (superscript)
 import { richText } from '../utils/rich-text'
@@ -65,6 +66,10 @@ const COLUMNS = [
 const columns = computed(() =>
   props.showComplexity ? COLUMNS : COLUMNS.filter(c => c.key !== 'complexity')
 )
+
+const root = ref<HTMLElement>()
+const size = useElementSize(root)
+const narrow = computed(() => size.value.width > 0 && size.value.width < 440)
 </script>
 
 <style scoped>
@@ -126,6 +131,15 @@ tbody tr.ct-highlight:hover {
   color: var(--text-primary);
 }
 
+/* a long name breaks where it has to; n and the complexity stay whole */
+.ct-target,
+.ct-algo { overflow-wrap: anywhere; }
+.ct-narrow :is(th, td) { padding-inline: 0.3rem; }
+.ct-narrow :deep(.katex) { font-size: 1em; }
+.ct-narrow td.ct-algo { min-width: 4.6rem; } /* whole words */
+.ct-narrow table { font-size: 0.65rem; }
+.ct-narrow th { font-size: 0.55rem; letter-spacing: 0; }
+
 .complexity-table :deep(sup) {
   font-size: 0.7em;
   line-height: 0;
@@ -141,7 +155,6 @@ tbody tr.ct-highlight:hover {
 .ct-target {
   font-family: var(--font-mono);
   color: var(--one-dark-yellow);
-  white-space: nowrap;
 }
 
 .ct-algo {

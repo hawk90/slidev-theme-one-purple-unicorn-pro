@@ -3,7 +3,7 @@
        the series grow out from the centre once the slide has arrived
        (exports show it drawn) -->
   <figure ref="root" class="radar" :class="{ 'radar-growing': growing }">
-    <svg ref="svg" viewBox="-150 -130 300 260" class="radar-svg" role="img" :aria-label="title || 'Radar chart'">
+    <svg ref="svg" viewBox="-150 -130 300 260" class="radar-svg" :style="{ '--_font': `${font}px` }" role="img" :aria-label="title || 'Radar chart'">
       <g class="radar-grid">
         <polygon v-for="k in rings" :key="k" :points="attr(axes.map(() => k / rings))" />
         <line v-for="(p, i) in pts(axes.map(() => 1))" :key="i" x1="0" y1="0" :x2="p[0]" :y2="p[1]" />
@@ -28,9 +28,11 @@
 
 <script setup lang="ts">
 import ChartLegend from './internal/ChartLegend.vue'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { fitLabels, radarPoints, seriesColor, toSeries, valuesBySeries } from '../utils/chart'
+import { useElementSize } from '../utils/element-size'
 import { useGrowing } from '../utils/slide-motion'
+import { useTextWidth } from '../utils/text-width'
 import { useTween } from '../utils/tween'
 
 const props = defineProps({
@@ -42,30 +44,34 @@ const props = defineProps({
   title: { type: String, default: '' },
 })
 
-const R = 100
 const rings = 4
+const FONT = 10 // the names', in the drawing's units (300 × 260)…
+const LEAST = 10 // …and on the slide, in pixels: a small radar gets larger letters
 const series = computed(() => toSeries(props.data).map(s => ({ ...s, values: props.axes.map((_, i) => s.values[i] || 0) })))
 const top = computed(() => props.max ?? Math.max(1, ...series.value.flatMap(s => s.values)))
 const root = ref<HTMLElement>()
 const { values: drawn } = useTween(root, () => series.value.flatMap(s => s.values.map(v => v / top.value)))
 const shown = computed(() => valuesBySeries(series.value, drawn.value))
-const pts = (values: number[]) => radarPoints(values, 1, R)
-const attr = (values: number[]) => pts(values).map(p => p.join(',')).join(' ')
-const label = (i: number) => radarPoints(props.axes.map((_, j) => (j === i ? 1 : 0)), 1, R + 14)[i]
 
-// The names reach past the drawing, as far as the box is wide: half of it, in
-// the drawing's units (nothing is cut before it is measured)
+// The names reach past the drawing, as far as its box is wide. Where they need
+// more, the web gets smaller, and only then they are cut
 const svg = ref<SVGSVGElement>()
-const half = ref(Infinity)
-const sizes = new ResizeObserver(([{ contentRect: { width, height } }]) => {
-  if (width && height) half.value = width / Math.min(width / 300, height / 260) / 2
-})
-onMounted(() => sizes.observe(svg.value!))
-onBeforeUnmount(() => sizes.disconnect())
+const size = useElementSize(svg)
+const widthOf = useTextWidth(svg)
+const scale = computed(() => (size.value.width ? Math.min(size.value.width / 300, size.value.height / 260) : 1))
+const font = computed(() => Math.max(FONT, LEAST / scale.value))
+const half = computed(() => (size.value.width ? size.value.width / scale.value / 2 : Infinity))
+const sides = computed(() => radarPoints(props.axes.map(() => 1), 1, 1).map(([x]) => Math.abs(x)))
+const R = computed(() => Math.max(55, Math.min(100, ...props.axes.map((a, i) =>
+  (sides.value[i] < 0.05 ? 100 : (half.value - widthOf.value(a, font.value) - font.value * 0.7) / sides.value[i] - 14)))))
 const named = computed(() => props.axes.map((a, i) => {
-  const x = Math.abs(label(i)[0])
-  return fitLabels([a], x < 5 ? half.value * 2 : half.value - x, 10)[0]
+  const x = sides.value[i] * (R.value + 14)
+  return fitLabels([a], x < 5 ? half.value * 2 : half.value - x, font.value, widthOf.value)[0]
 }))
+
+const pts = (values: number[]) => radarPoints(values, 1, R.value)
+const attr = (values: number[]) => pts(values).map(p => p.join(',')).join(' ')
+const label = (i: number) => radarPoints(props.axes.map((_, j) => (j === i ? 1 : 0)), 1, R.value + 14)[i]
 
 const growing = useGrowing(root)
 </script>
@@ -75,7 +81,7 @@ const growing = useGrowing(root)
 .radar-svg { display: block; width: 100%; height: auto; max-height: var(--radar-height, 17rem); overflow: visible; }
 .radar-grid polygon,
 .radar-grid line { fill: none; stroke: color-mix(in srgb, var(--text-muted) 28%, transparent); stroke-width: 1; }
-.radar-axis { fill: var(--text-secondary); font-size: 10px; }
+.radar-axis { fill: var(--text-secondary); font-size: var(--_font); }
 .radar-area { fill: color-mix(in srgb, var(--_c) 22%, transparent); stroke: var(--_c); stroke-width: 2; stroke-linejoin: round; }
 .radar-dot { fill: var(--_c); }
 /* scaled about the centre, the SVG origin (0, 0) */

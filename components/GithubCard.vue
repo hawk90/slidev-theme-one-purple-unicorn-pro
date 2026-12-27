@@ -71,7 +71,7 @@ const stateIcon = computed(() => ({ open: '●', closed: '✓', merged: '⤴', d
 .gh-draft { background: #6e7781; }
 /* stylelint-enable declaration-property-value-disallowed-list */
 
-.gh-repo { font-family: var(--font-mono); color: var(--text-secondary); }
+.gh-repo { min-width: 0; font-family: var(--font-mono); color: var(--text-secondary); }
 
 .gh-title { margin-top: 0.4rem; font-weight: 700; font-size: 0.95rem; }
 
@@ -85,6 +85,7 @@ const stateIcon = computed(() => ({ open: '●', closed: '✓', merged: '⤴', d
 }
 
 .gh-label {
+  max-width: 100%;
   padding: 0.05rem 0.5rem;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--primary-400) 45%, transparent);

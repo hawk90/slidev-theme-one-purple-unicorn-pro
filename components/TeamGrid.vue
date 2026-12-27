@@ -1,6 +1,6 @@
 <template>
   <!-- People in even rows: avatar (or initials), name, role -->
-  <div class="team-grid" :style="{ '--_cols': cols }">
+  <div ref="root" class="team-grid" :style="{ '--_cols': cols }">
     <div v-for="(p, i) in people" :key="i" class="team-member">
       <img v-if="p.avatar" :src="resolveAssetUrl(p.avatar)" alt="" class="team-avatar">
       <div v-else class="team-avatar team-initials" aria-hidden="true">{{ initials(p.name) }}</div>
@@ -11,8 +11,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref } from 'vue'
 import { resolveAssetUrl } from '@slidev/client'
+import { useColumns } from '../utils/element-size'
 import { wallColumns } from '../utils/media'
 
 interface Member { name: string, role?: string, avatar?: string }
@@ -23,7 +24,8 @@ const props = defineProps({
   columns: { type: [Number, String], default: undefined },
 })
 
-const cols = computed(() => Number(props.columns) || wallColumns(props.people.length))
+const root = ref<HTMLElement>()
+const cols = useColumns(root, () => Number(props.columns) || wallColumns(props.people.length), 80)
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => [...w][0]).join('').toUpperCase()
 </script>
 
@@ -64,6 +66,6 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 
 .team-name,
 .team-role { max-width: 100%; }
-.team-name { font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
+.team-name { text-wrap: balance; font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
 .team-role { font-size: 0.75rem; color: var(--text-secondary); }
 </style>

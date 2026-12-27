@@ -25,8 +25,13 @@ export function ideOf(own: Info, headmatter: Info) {
   return ideOptions(value, String(headmatter.title ?? ''))
 }
 
-/** Room the IDE status bar or the footer line takes from the layout's padding */
-export const fitReserveOf = (ide: unknown, footer: unknown) => (ide ? 22 : footer ? 28 : 0)
+/** Whether a slide shows its page number (some exports leave it out) */
+export const hasPageNumber = (own: Info, headmatter: Info, layout: string) =>
+  !NO_PAGE_NUMBER_LAYOUTS.includes(layout) && !isOff(own.pageNumber ?? headmatter.pageNumber)
+
+/** Room the IDE status bar, or the line with the footer and the page number,
+ *  takes from the layout's padding */
+export const fitReserveOf = (ide: unknown, footer: unknown, pageNumber: boolean) => (ide ? 22 : footer || pageNumber ? 28 : 0)
 
 /** `fit: true` on the slide, or in the headmatter (a slide's false wins). Not
  *  with the slide's own `zoom:`, nor with slidev-addon-autofit in the deck */

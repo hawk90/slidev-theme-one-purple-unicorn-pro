@@ -32,15 +32,16 @@ const style = computed(() => ({
 <style scoped>
 /* Variables: --sticky-note-width, --sticky-note-text */
 .sticky-note {
+  text-wrap: pretty;
   position: relative;
   display: inline-block;
   width: var(--sticky-note-width, 14rem);
   padding: 0.9rem 1rem 1rem;
   rotate: var(--_note-rotate);
   border-radius: 4px 4px 12px 4px;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--_note) 30%, transparent), color-mix(in srgb, var(--_note) 18%, transparent)),
-    color-mix(in srgb, var(--bg-secondary) 70%, transparent);
+  /* paper in the note's hue: the light mode's accents are dark, for text, and
+     mixed into white they look like mud */
+  background: linear-gradient(180deg, oklch(from var(--_note) 0.95 min(c * 0.55, 0.07) h), oklch(from var(--_note) 0.91 min(c * 0.65, 0.085) h));
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid color-mix(in srgb, var(--_note) 45%, transparent);
@@ -49,6 +50,13 @@ const style = computed(() => ({
   font-size: 0.85rem;
   line-height: 1.45;
   text-align: left;
+}
+
+/* …and glass on a dark slide */
+:global(:is(.dark, .slide-dark) .sticky-note) {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--_note) 30%, transparent), color-mix(in srgb, var(--_note) 18%, transparent)),
+    color-mix(in srgb, var(--bg-secondary) 70%, transparent);
 }
 
 /* a strip of tape at the top */

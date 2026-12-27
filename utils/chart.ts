@@ -71,20 +71,20 @@ export const textWidth = (text: string, size: number) => [...text].reduce((w, c)
 /**
  * The labels under an axis with `slot` room for each, so that none overlap:
  * of a long list every 2nd, 3rd… one (the others ''), in a short one the long
- * ones cut with "…".
+ * ones cut with "…". `widthOf` measures them (useTextWidth).
  */
-export function fitLabels(labels: string[], slot: number, size: number): string[] {
+export function fitLabels(labels: string[], slot: number, size: number, widthOf = textWidth): string[] {
   const room = slot - size * 0.6
-  const widest = Math.max(0, ...labels.map(l => textWidth(l, size)))
+  const widest = Math.max(0, ...labels.map(l => widthOf(l, size)))
   if (widest <= room) return labels
   if (labels.length > 10) {
     const every = Math.ceil((widest + size * 0.6) / slot)
     return labels.map((l, i) => (i % every ? '' : l))
   }
   return labels.map((l) => {
-    if (textWidth(l, size) <= room) return l
+    if (widthOf(l, size) <= room) return l
     let cut = [...l]
-    while (cut.length > 1 && textWidth(`${cut.join('')}…`, size) > room) cut = cut.slice(0, -1)
+    while (cut.length > 1 && widthOf(`${cut.join('')}…`, size) > room) cut = cut.slice(0, -1)
     return `${cut.join('').trimEnd()}…`
   })
 }

@@ -130,11 +130,24 @@ const PLACED = ['StageProgress']
 
 const attribute = ([name, value]) => (typeof value === 'string' ? ` ${name}="${value}"` : ` :${name}='${JSON.stringify(value).replaceAll('\'', '&#39;')}'`)
 
-/** One slide per case: { component, name, markdown } */
-export const slides = Object.entries(CASES).flatMap(([component, cases]) => Object.entries(cases).map(([name, given]) => {
+const NARROW = '290px' // a column of three
+
+const slidesOf = width => Object.entries(CASES).flatMap(([component, cases]) => Object.entries(cases).map(([name, given]) => {
   const [props, content = ''] = Array.isArray(given) ? given : [given]
-  // twenty items don't fit a slide: `fit` is for that
-  const own = { ...FRONTMATTER[component], ...(name === 'many' ? { fit: true } : {}) }
+  // twenty items don't fit a slide, nor a table's seven rows in a column: `fit` is for that
+  const own = { ...FRONTMATTER[component], ...(name === 'many' || (width && component === 'ComplexityTable') ? { fit: true } : {}) }
   const tag = PLACED.includes(component) ? '' : `<${component}${Object.entries(props).map(attribute).join('')}>${content}</${component}>`
-  return { component, name, markdown: `---\ntitle: '${component}: ${name}'\n${Object.entries(own).map(([k, v]) => `${k}: ${JSON.stringify(v)}\n`).join('')}---\n\n# ${component}\n\n${tag}\n` }
+  const placed = width ? `<div class="narrow" style="width: ${width}">${tag}</div>` : tag
+  return { component, name, markdown: `---\ntitle: '${component}: ${name}'\n${Object.entries(own).map(([k, v]) => `${k}: ${JSON.stringify(v)}\n`).join('')}---\n\n# ${component}\n\n${placed}\n` }
 }))
+
+/** One slide per case: { component, name, markdown } */
+export const slides = slidesOf()
+
+// Not in a column: placed on the slide, or kept on one line on purpose (a
+// word or two, never broken inside a table)
+const WHOLE = ['Footnote', 'Badge: long', 'Kbd: long']
+
+/** The same in a narrow column, without the twenty items */
+export const narrow = slidesOf(NARROW).filter(s => s.name !== 'many'
+  && ![...PLACED, ...WHOLE].some(w => w === s.component || w === `${s.component}: ${s.name}`))

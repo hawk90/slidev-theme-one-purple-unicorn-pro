@@ -27,7 +27,10 @@ export function outside({ no, pastComponent }) {
   }
   for (const el of slide.querySelectorAll('*')) {
     const rect = el.getBoundingClientRect()
-    if (rect.width && rect.height && !el.closest('svg svg, svg *') && !clipped(el) && el.checkVisibility()) report(el, 'past the slide', past(rect, box, all))
+    if (!rect.width || !rect.height || el.closest('svg svg, svg *') || clipped(el) || !el.checkVisibility()) continue
+    report(el, 'past the slide', past(rect, box, all))
+    const column = pastComponent && el.closest('.narrow')
+    if (column) report(el, 'past its column', past(rect, column.getBoundingClientRect(), all.slice(0, 2)))
   }
   return [...new Set(found)].slice(0, 6)
 }
@@ -73,4 +76,23 @@ export function difference(a, b) {
   if (a.length !== b.length) return `${a.length} elements, then ${b.length}`
   const i = a.findIndex((x, k) => !same(x, b[k]))
   return i < 0 ? null : `${JSON.stringify(a[i])}, then ${JSON.stringify(b[i])}`
+}
+
+/** Short words (up to 9 letters) broken over two lines on slide `no` */
+export function broken(no) {
+  const slide = document.querySelector(`[data-slidev-no="${no}"] .slidev-layout`)
+  const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT)
+  const found = []
+  while (walker.nextNode()) {
+    const { currentNode: node } = walker
+    if (!node.parentElement.checkVisibility() || node.parentElement.closest('.sr-only, .katex, pre')) continue
+    for (const { 0: word, index } of node.data.matchAll(/[\p{L}\p{N}]+/gu)) {
+      if (word.length < 2 || word.length > 9) continue
+      const range = document.createRange()
+      range.setStart(node, index)
+      range.setEnd(node, index + word.length)
+      if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) found.push(word)
+    }
+  }
+  return found
 }

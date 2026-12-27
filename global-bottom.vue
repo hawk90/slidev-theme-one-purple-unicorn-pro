@@ -52,7 +52,7 @@ import { formatPageNumber, pageLabels, parsePageList } from './utils/pages'
 import { startDeckFeatures } from './utils/deck-features'
 import { layoutGuide, wipLabel } from './utils/authoring'
 import { highContrast, useSlideAnnouncement } from './utils/a11y'
-import { fitReserveOf, footerOf, ideOf, isFitted } from './utils/fit-rule'
+import { fitReserveOf, footerOf, hasPageNumber, ideOf, isFitted } from './utils/fit-rule'
 import { useOverflowWarning, useSlideFit } from './utils/slide-fit'
 import { headmatterOf, isHeadmatterSlide, isOff, isOn, ownFrontmatter } from './utils/frontmatter'
 import { progressMode as modeOf, progressPercent } from './utils/progress'
@@ -110,8 +110,7 @@ const pageText = computed(() => {
 
 // pageNumber: false hides the page number (headmatter for the deck, or a slide)
 const showPageNumber = computed(() => {
-  if (isHidden.value || !pageText.value) return false
-  if (isOff(own.value.pageNumber ?? headmatter.pageNumber)) return false
+  if (!pageText.value || !hasPageNumber(own.value, headmatter, currentLayout.value)) return false
   return !hiddenInExport('pageNumberInExport')
 })
 
@@ -142,7 +141,7 @@ const parallax = useParallax(slides, currentPage, headmatter)
 // leaves it off there, and `ide: true` on a slide shows it on that slide alone
 const ide = computed(() => ideOf(own.value, headmatter))
 
-const fitReserve = computed(() => fitReserveOf(ide.value, footer.value))
+const fitReserve = computed(() => fitReserveOf(ide.value, footer.value, showPageNumber.value))
 const fitOn = computed(() => isFitted(slide.value, headmatter))
 useSlideFit(nav, fitOn, fitReserve)
 useOverflowWarning(nav, fitOn)

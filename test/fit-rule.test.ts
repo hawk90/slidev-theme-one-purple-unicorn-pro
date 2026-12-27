@@ -32,6 +32,6 @@ describe('what a slide shows along its bottom edge', () => {
     assert.equal(ideOf({}, {}), null)
   })
   it('the IDE status bar takes the footer line\'s place', () => {
-    assert.deepEqual([fitReserveOf({}, {}), fitReserveOf(null, {}), fitReserveOf(null, null)], [22, 28, 0])
+    assert.deepEqual([fitReserveOf({}, {}, true), fitReserveOf(null, {}, false), fitReserveOf(null, null, true), fitReserveOf(null, null, false)], [22, 28, 28, 0])
   })
 })

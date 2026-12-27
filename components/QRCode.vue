@@ -122,6 +122,7 @@ const path = computed(() => (matrix.value ? qrPath(matrix.value, BORDER) : ''))
 <style scoped>
 .qrcode {
   display: inline-flex;
+  max-width: 100%;
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
@@ -174,6 +175,7 @@ svg.qrcode-img path {
 }
 
 .qrcode-caption {
+  max-width: 100%;
   font-size: 0.7rem;
   color: var(--text-muted);
   text-align: center;

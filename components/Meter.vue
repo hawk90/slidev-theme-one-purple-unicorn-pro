@@ -67,6 +67,7 @@ const filling = props.animate ? useGrowing(root) : ref(false)
 .meter-lg { --_h: var(--meter-height, 0.9rem); }
 
 .meter-head {
+  text-wrap: pretty;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -74,8 +75,8 @@ const filling = props.animate ? useGrowing(root) : ref(false)
   margin-bottom: 0.3rem;
   font-size: 0.8rem;
 }
-.meter-label { color: var(--text-secondary); }
-.meter-value { color: var(--text-primary); font-weight: 600; font-family: var(--font-mono); font-size: 0.75rem; }
+.meter-label { min-width: 0; color: var(--text-secondary); }
+.meter-value { flex: none; max-width: 60%; color: var(--text-primary); font-weight: 600; font-family: var(--font-mono); font-size: 0.75rem; }
 
 .meter-track {
   height: var(--_h);

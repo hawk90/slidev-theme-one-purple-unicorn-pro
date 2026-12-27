@@ -25,8 +25,8 @@ const panels = [
 
 <style scoped>
 .spotlight {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
   margin: 0.75rem 0;
   text-align: left;
@@ -36,6 +36,8 @@ const panels = [
   --_c: var(--one-dark-red);
   display: flex;
   flex-direction: column;
+  /* side by side, or in a box under 24rem each on a line of its own */
+  flex: 1 1 calc((24rem - 100%) * 999);
   min-width: 0;
   border-radius: var(--radius-lg);
   border: 1px solid color-mix(in srgb, var(--_c) 40%, transparent);
@@ -46,18 +48,21 @@ const panels = [
 .spot-fix { --_c: var(--one-dark-green); }
 
 .spot-head {
+  text-wrap: balance;
   display: flex;
-  align-items: center;
+  align-items: first baseline;
   gap: 0.45rem;
   padding: 0.5rem 0.75rem 0.25rem;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
   color: var(--_c);
 }
 
 .spot-icon {
+  flex: none;
   display: grid;
   place-items: center;
   width: 1.2rem;

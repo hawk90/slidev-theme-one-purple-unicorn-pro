@@ -70,6 +70,8 @@ const activeIndex = computed(() => {
 :global(:is(.dark, .slide-dark) .sd-active) { color: #14151c; }
 .sd-dimmed { opacity: 0.5; }
 
-.sd-label { font-weight: 700; font-size: 0.85rem; font-family: var(--font-mono); }
-.sd-note { font-size: 0.75rem; color: var(--text-secondary); text-align: right; }
+/* the label keeps its words whole; what is left is the note's */
+.sd-label { flex: none; max-width: 70%; font-weight: 700; font-size: 0.85rem; font-family: var(--font-mono); }
+.sd-label:last-child { max-width: 100%; }
+.sd-note { min-width: 0; font-size: 0.75rem; color: var(--text-secondary); text-align: right; }
 </style>

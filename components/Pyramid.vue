@@ -41,7 +41,7 @@ const items = computed(() => asObjects(props.levels, 'title'))
 
 .pyramid-row {
   display: grid;
-  grid-template-columns: var(--pyramid-width, 28rem) 1fr;
+  grid-template-columns: min(var(--pyramid-width, 28rem), 70%) minmax(0, 1fr);
   align-items: center;
   gap: 1.25rem;
 }
@@ -50,16 +50,29 @@ const items = computed(() => asObjects(props.levels, 'title'))
 .pyramid-level {
   --_top: calc(var(--_i) / var(--_levels) * 50%);
   --_bottom: calc((var(--_i) + 1) / var(--_levels) * 50%);
-  height: 2.6rem;
+  position: relative;
+  isolation: isolate;
+  min-height: 2.6rem;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-align: center;
+}
+.pyramid-level span { text-wrap: balance; max-width: 100%; }
+
+/* The shape is behind the text, so that a name wider than its level shows whole */
+.pyramid-level::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   clip-path: polygon(calc(50% - var(--_top)) 0, calc(50% + var(--_top)) 0, calc(50% + var(--_bottom)) 100%, calc(50% - var(--_bottom)) 100%);
   /* soft fills under the theme's text: AA in both modes (white on the
      paler levels was 2.2-4.3:1) */
   background: color-mix(in srgb, var(--_lvl, var(--pyramid-color, var(--primary-400))) calc(28% - var(--_i) * 3%), var(--bg-secondary));
-  color: var(--text-primary);
-  font-weight: 700;
-  font-size: 0.8rem;
 }
 
 /* the top is a point: its label goes below the middle */

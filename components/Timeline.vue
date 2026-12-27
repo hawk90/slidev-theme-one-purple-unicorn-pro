@@ -132,6 +132,8 @@ const entrance = computed(() => props.animate && !stepping.value)
 }
 
 .tl-content {
+  text-wrap: pretty;
+  min-width: 0;
   padding-bottom: 0.75rem;
 }
 

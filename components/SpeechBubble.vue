@@ -49,6 +49,7 @@ const style = computed(() => ({ '--_speech': colorValue(props.color) }))
   align-items: center;
   gap: 0.25rem;
   flex: none;
+  max-width: 35%;
 }
 
 .speech-avatar {
@@ -60,13 +61,18 @@ const style = computed(() => ({ '--_speech': colorValue(props.color) }))
 }
 
 .speech-name {
+  text-wrap: balance;
+  max-width: 100%;
+  text-align: center;
   font-size: 0.65rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
 
 .speech-bubble {
+  text-wrap: pretty;
   position: relative;
+  min-width: 0;
   max-width: var(--speech-max-width, 28rem);
   padding: 0.7rem 1rem;
   border-radius: 16px;
