@@ -19,6 +19,7 @@
 - **`<RollingNumber>`, `<Stat roll>`** (#220): digits roll to the number, each in its own column, on arrival and when it changes.
 - **`<SplitFlap>`** (#221): a departure board for short labels, times and numbers.
 - **`<Handwriting>`** (#267): a word or a short note written stroke by stroke, Hangul in its stroke order.
+- **`layout: bento`** (#222): cells of different sizes in one grid, drawn in words with `areas:`.
 
 ## 4.7.1
 

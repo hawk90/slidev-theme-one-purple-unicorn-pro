@@ -6,6 +6,15 @@ Layouts go in a slide's frontmatter (`layout: two-cols`), their props as frontma
 
 ## Layouts
 
+### `bento`
+
+Cells of different sizes in one tidy grid, under the title (the default slot). `areas` draws the grid in words, one line a row; each word is a cell and the name of its slot: areas: - big big stat - big big code and then `::big::`, `::stat::`, `::code::` in the slide. A picture alone in a cell fills it
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `areas` | Array \| String |  | The grid in words: a list of rows, or a block of text |
+| `entrance` | Boolean | `false` | The cells come in one after another once the slide has arrived |
+
 ### `center`
 
 Centered content

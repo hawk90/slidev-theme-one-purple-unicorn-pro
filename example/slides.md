@@ -3549,6 +3549,54 @@ layout: section
 layout: section
 ---
 
+# More Layouts
+
+A grid of cells, a poster, a chapter
+
+---
+layout: bento
+entrance: true
+areas:
+  - big big stat pic
+  - big big note note
+  - code code note note
+---
+
+# Bento 한눈에 보기
+
+::big::
+
+## 전역 메모리 접근을 줄였다
+
+타일을 공유 메모리에 올려 두고, 같은 줄을 열 번 읽던 것을 한 번만 읽습니다.
+
+- `areas:` draws the grid in words
+- each word is a slot: `::big::`
+
+::stat::
+
+<Stat value="3.2×" label="처리량" delta="+220%" plain />
+
+::pic::
+
+![A gradient](/demo-loop.jpg)
+
+::note::
+
+### 다음 단계
+
+워프 단위로 묶어 보기. A picture alone in a cell fills it; `entrance: true` brings the cells in one after another.
+
+::code::
+
+```cpp
+__shared__ float tile[32][32];
+```
+
+---
+layout: section
+---
+
 # Customization
 
 Brand colors, color modes, fonts, and CSS variables

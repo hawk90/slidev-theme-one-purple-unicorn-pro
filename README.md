@@ -90,6 +90,7 @@ The quote mark uses a serif and the macOS button styles use the system UI font b
 | `full-image` | Background image or video with overlay | `image` (as in `image`: a video or up to three tiled), `imageStack`, `poster`, `overlay`, `position` (or `backgroundPosition`), `backgroundSize`, `align`, `padding` |
 | `full-split` | Background image or video with a text panel | `image` (a video or up to three tiled), `imageStack`, `poster`, `panelWidth`, `panelSide`, `panelColor`, `backgroundSize`, `backgroundPosition` |
 | `full-dark` | Dark centered slide with a large heading | `padding`, `contentMaxWidth` |
+| `bento` | Cells of different sizes in one tidy grid under the title: text, numbers, pictures, code | `areas` (the grid in words, one line a row: `big big stat`, `big big code`; each word is a cell and the name of its slot, `::big::`, a dot stays empty), `entrance` (the cells come in one after another). Without `areas` the slots share the grid evenly. A picture alone in a cell fills it. `--bento-gap`, `--bento-padding`, `--bento-radius`, `--bento-bg` |
 
 Column slots:
 
