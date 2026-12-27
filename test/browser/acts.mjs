@@ -14,6 +14,7 @@ const slides = [
   slide('Break', '<Countdown :minutes="1" />'),
   slide('EChart', '<EChart :option="{ xAxis: { data: [1, 2] }, yAxis: {}, series: [{ type: \'bar\', data: [3, 5] }] }" />'),
   { title: 'Long', markdown: `---\nfit: true\ntransition: none\n---\n\n# Long\n\n${'A line.\n\n'.repeat(16)}` },
+  slide('Late', '<img :src="`/logo.svg?late=9000`" width="100">'),
 ]
 export const acts = slides.map((s, i) => ({ ...s, no: i + 2 }))
 const no = Object.fromEntries(acts.map(s => [s.title, s.no]))
@@ -75,14 +76,9 @@ export const testActs = deck => describe('what a presenter does', SERIAL, () => 
   })
   it('an export waits for a picture that comes late', async () => {
     const own = await deck().open(acts)
-    await own.load(no.Start)
-    await own.page.route('**/demo-loop.jpg', async (route) => {
-      await new Promise(done => setTimeout(done, 9000)) // nothing else arrives meanwhile
-      await route.continue()
-    })
-    await own.page.goto(new URL(`/export?range=${no.Pictures}`, own.page.url()).href)
+    await own.page.goto(new URL(`/export?range=${no.Late}`, view.page.url()).href)
     const there = await own.page.waitForFunction(() => {
-      const picture = document.querySelector('.print-slide-container img.lightbox')
+      const picture = document.querySelector('img[src*="late"]')
       return picture && !document.querySelector('.slidev-slide-loading, [data-slidev-export-pending]') && { complete: picture.complete }
     }, null, { timeout: 20000 })
     assert.deepEqual(await there.jsonValue(), { complete: true })
@@ -90,7 +86,7 @@ export const testActs = deck => describe('what a presenter does', SERIAL, () => 
   })
   for (const [where, open] of [['', own => own.load(no.Long)], [' in an export', own => own.exported(no.Long, no.Long)]]) {
     it(`a slide is fitted again when a style comes late${where}`, async () => {
-      const own = await deck().open(acts)
+      const own = await deck().open([{ no: no.Start }, { no: no.Long }])
       await own.load(no.Start)
       await open(own)
       const zoom = () => Number(document.querySelector(`[data-slidev-no="${window.long}"] .slidev-layout p`).style.zoom)

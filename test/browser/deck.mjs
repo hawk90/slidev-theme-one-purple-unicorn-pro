@@ -33,7 +33,13 @@ export async function serve(port, deck = slides) {
   const dir = path.join(example, `.cases-${process.pid}-${port}`)
   fs.mkdirSync(dir)
   fs.symlinkSync('../public', path.join(dir, 'public'))
-  fs.writeFileSync(path.join(dir, 'vite.config.mjs'), `export default { cacheDir: ${JSON.stringify(path.join(dir, '.vite'))} }\n`)
+  // `?late=9000` is answered 9 s later (Playwright drops a request that is held for long)
+  fs.writeFileSync(path.join(dir, 'vite.config.mjs'), `export default {
+  cacheDir: ${JSON.stringify(path.join(dir, '.vite'))},
+  plugins: [{ name: 'late', configureServer: ({ middlewares }) => {
+    middlewares.use((req, _, next) => setTimeout(next, Number(/[?&]late=(\\d+)/.exec(req.url)?.[1] ?? 0)))
+  } }],
+}\n`)
   const head = '---\ntheme: ../../\ntitle: Cases\nfonts:\n  provider: none\n---\n\n# Cases\n\n'
   fs.writeFileSync(path.join(dir, 'slides.md'), head + deck.map(s => s.markdown).join('\n'))
   const remove = () => fs.rmSync(dir, { recursive: true, force: true })
