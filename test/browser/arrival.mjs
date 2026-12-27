@@ -17,6 +17,7 @@ const MOVING = {
   'TextIn decode': '<TextIn effect="decode">Words that settle</TextIn>',
   'TextIn draw': '<TextIn effect="draw">Outline</TextIn>',
   'Typewriter': '<Typewriter text="Typed out" speed="20ms" delay="0s" />',
+  'Typewriter loop': '<Typewriter :text="[\'One\', \'Two\']" speed="20ms" hold="0.1s" delay="0s" loop />',
   'Marker': '<Marker>A marked phrase</Marker>',
   'SwapText': '<SwapText :words="[\'One\', \'Another\']" every="300ms" loop />',
   'RollingNumber': '<RollingNumber value="1,234" />',
@@ -73,12 +74,29 @@ export const testArrivals = (deck, cases) => describe(`what moves is seen to, sh
     assert.ok(held)
     await view.page.waitForSelector(`[data-slidev-no="${no}"]:not(.slide-arriving, .v-enter-active)`, { timeout: 3000 })
   })
-  for (const { no, title } of cases) {
+  for (const { no, title, html } of cases) {
     it(title, async () => {
       await view.go(no)
       await view.page.waitForTimeout(1600) // longer than any of them plays
       const states = await view.page.evaluate(statesAfterClick, no)
       assert.ok(states > 5, `${states} states: it had played before it was shown`)
+    })
+    if (!/ loop /.test(html)) continue
+    it(`${title}: stops when its slide is left`, async () => {
+      await view.go(no)
+      await view.page.evaluate(no => window.__slidev__.nav.go(no, 1), no)
+      await view.page.waitForTimeout(400)
+      await view.go(no === cases[0].no ? cases[1].no : cases[0].no)
+      const changes = await view.page.evaluate(async (no) => {
+        await new Promise(r => setTimeout(r, 600)) // what was on its way ends
+        let changes = 0
+        const observer = new MutationObserver((all) => { changes += all.length })
+        observer.observe(document.querySelector(`[data-slidev-no="${no}"] .later`), { subtree: true, childList: true, characterData: true })
+        await new Promise(r => setTimeout(r, 800))
+        observer.disconnect()
+        return changes
+      }, no)
+      assert.equal(changes, 0)
     })
   }
 })

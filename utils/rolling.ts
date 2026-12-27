@@ -1,5 +1,6 @@
 // How the digits of a number written as text roll to another (<RollingNumber>).
 
+import { parseNumber } from './number.ts'
 import { letters } from './text-pieces.ts'
 
 const isDigit = (letter: string | undefined) => !!letter && /^\d$/.test(letter)
@@ -27,4 +28,10 @@ export function reel(from: string | undefined, to: string, up: boolean): string[
   const steps = up ? (end - start + 10) % 10 : (start - end + 10) % 10
   const shown = Array.from({ length: steps + 1 }, (_, i) => String((start + (up ? i : -i) + 10) % 10))
   return isDigit(from) ? shown : ['', ...shown.slice(shown.length > 1 ? 1 : 0)]
+}
+
+/** Whether the digits go up from one number to the next: below zero they do as it falls */
+export function rollsUp(before: string, now: string): boolean {
+  const [from, to] = [before, now].map(text => parseNumber(text)?.value ?? 0)
+  return from < 0 && to < 0 ? to <= from : to >= from
 }

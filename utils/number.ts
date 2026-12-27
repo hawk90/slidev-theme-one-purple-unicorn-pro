@@ -54,3 +54,6 @@ export function formatNumber(n: number, like: ParsedNumber): string {
 /** Between two lists of the same length; exactly `to` at the end */
 export const between = (from: number[], to: number[], p: number) =>
   to.map((v, i) => (p >= 1 || !Number.isFinite(from[i]) ? v : from[i] + (v - from[i]) * p))
+
+/** A large whole number that looks random, the same for the same seed every time */
+export const scatter = (seed: number): number => Math.imul(seed, 2654435761) >>> 0

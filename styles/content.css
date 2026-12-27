@@ -138,3 +138,14 @@
   padding-top: 98px;
   padding-bottom: 42px;
 }
+
+/* A text whose letters move (utils/animations.ts): its pieces lie over it, and
+   it keeps its room meanwhile */
+.text-pieces {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.text-unseen { visibility: hidden; }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { placeNames, reel } from '../utils/rolling.ts'
+import { placeNames, reel, rollsUp } from '../utils/rolling.ts'
 
 describe('rolling digits', () => {
   it('names places from the decimal point, so ones stay ones as a number grows', () => {
@@ -14,6 +14,12 @@ describe('rolling digits', () => {
     assert.deepEqual(reel('8', '1', true), ['8', '9', '0', '1'])
     assert.deepEqual(reel('1', '8', false), ['1', '0', '9', '8'])
     assert.deepEqual(reel('4', '4', true), ['4'])
+  })
+  it('goes the way the digits do, also below zero', () => {
+    assert.equal(rollsUp('98', '1,024'), true)
+    assert.equal(rollsUp('-5', '-3'), false)
+    assert.equal(rollsUp('-3', '-5'), true)
+    assert.equal(rollsUp('-3', '5'), true)
   })
   it('starts a new column empty', () => {
     assert.deepEqual(reel(undefined, '3', true), ['', '1', '2', '3'])

@@ -7,7 +7,7 @@
 
 import type { Ref } from 'vue'
 import { onMounted, onScopeDispose, ref } from 'vue'
-import { onSlideEnter } from '@slidev/client'
+import { onSlideEnter, onSlideLeave } from '@slidev/client'
 import { isPrintMode } from './print-mode'
 import { NOT_SHOWN, PAGE_CLASS } from './slidev-dom'
 
@@ -34,27 +34,42 @@ function whenShown(el: Element, then: () => void): () => void {
 /**
  * `reset()` puts the motion at its start when the slide is entered, `play()`
  * runs it when the slide has arrived and it shows. Outside a slide it plays on mount.
+ * `leave()`: the slide is left, so what goes on by itself has to stop.
+ * `fonts`: it measures letters, so it plays once their fonts are there.
  */
-export function onSlideArrival(el: Ref<HTMLElement | null | undefined>, reset: () => void, play: () => void) {
+export function onSlideArrival(el: Ref<HTMLElement | null | undefined>, reset: () => void, play: () => void, { leave = () => {}, fonts = false } = {}) {
   let giveUp = () => {}
-  onScopeDispose(() => giveUp())
-  const arrived = () => {
+  let visit = 0 // what waits for something stops waiting when the slide is left
+  const away = () => {
+    visit++
     giveUp()
-    if (el.value) giveUp = whenShown(el.value, play)
+  }
+  onScopeDispose(away)
+  const arrived = async () => {
+    const mine = visit
+    if (fonts) await document.fonts.ready
+    if (mine === visit && el.value) giveUp = whenShown(el.value, play)
   }
   const enter = () => {
-    giveUp()
+    away()
     if (isStill()) return
     reset()
+    const mine = visit
     // The transition classes come with the same navigation: look a frame later
     requestAnimationFrame(() => {
+      if (mine !== visit) return
       const page = el.value?.closest(`.${PAGE_CLASS}`)
-      if (page?.classList.contains('slide-arriving')) page.addEventListener('slide-arrived', arrived, { once: true })
-      else arrived()
+      if (!page?.classList.contains('slide-arriving')) return arrived()
+      page.addEventListener('slide-arrived', arrived, { once: true })
+      giveUp = () => page.removeEventListener('slide-arrived', arrived)
     })
   }
   try {
     onSlideEnter(enter)
+    onSlideLeave(() => {
+      away()
+      leave()
+    })
   }
   catch {
     onMounted(enter)

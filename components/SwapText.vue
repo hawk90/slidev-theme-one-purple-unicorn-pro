@@ -2,15 +2,16 @@
   <!-- One word of a sentence that changes, on each click or on a timer; the
        words after it glide to make room. Exports show the last one -->
   <span ref="root" class="swap-text">
-    <span :class="{ 'swap-text-moving': moving }">{{ words[at] }}</span>
+    <span :class="{ 'text-unseen': unseen }">{{ words[at] }}</span>
     <!-- the old word and the new one, only while they change places -->
-    <span ref="overlay" class="swap-text-pieces" aria-hidden="true" />
-    <svg v-if="effect === 'morph'" class="swap-text-pieces" width="0" height="0" aria-hidden="true"><filter :id="id"><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 12 -3" /></filter></svg>
+    <span ref="overlay" class="text-pieces" aria-hidden="true" />
+    <svg v-if="effect === 'morph'" class="text-pieces" width="0" height="0" aria-hidden="true"><filter :id="id"><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 12 -3" /></filter></svg>
   </span>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { useTextOverlay } from '../utils/animations'
 import { useClickSteps } from '../utils/click-steps'
 import { durationMs } from '../utils/number'
 import { isStill, onSlideArrival } from '../utils/slide-motion'
@@ -30,9 +31,8 @@ const props = defineProps({
 })
 
 const root = ref<HTMLElement>()
-const overlay = ref<HTMLElement>()
 const id = `swap-${useId()}`
-const moving = ref(false)
+const { overlay, unseen, play, isPlaying, rest, restWhenDone } = useTextOverlay()
 const last = Math.max(0, props.words.length - 1)
 const { taken, settled } = useClickSteps(props.every ? 0 : last)
 const timed = ref(last)
@@ -49,25 +49,14 @@ onSlideArrival(root, () => {
     else if (props.loop) timed.value = 0
     else clearInterval(timer)
   }, Math.max(300, durationMs(props.every, 2000)))
-})
-
-let running: Animation[] = []
-function rest() {
-  running.forEach(a => a.cancel())
-  running = []
-  overlay.value?.replaceChildren()
-  moving.value = false
-}
-onBeforeUnmount(() => {
-  clearInterval(timer)
-  rest()
-})
+}, { leave: () => clearInterval(timer) })
+onBeforeUnmount(() => clearInterval(timer))
 
 watch(at, (now, before) => {
   const el = root.value
   const over = overlay.value
   if (!el || !over) return
-  const from = running.length ? el.offsetWidth : 0
+  const from = isPlaying() ? el.offsetWidth : 0
   rest()
   if (!settled.value || isStill() || !el.offsetWidth) return
   const s = getComputedStyle(el)
@@ -80,15 +69,14 @@ watch(at, (now, before) => {
     word.className = 'swap-text-word'
     over.append(word)
     paintBehind(word, el, { x: 0, y: 0, w: 0, h: 0 }, el, el)
-    running.push(word.animate(frames, { duration: duration * (1 - start), delay: duration * start, easing, fill: 'both' }))
+    play(word, frames, { duration: duration * (1 - start), delay: duration * start, easing, fill: 'both' })
     return word.offsetWidth
   }
   const widths = [lay(before, out), lay(now, come)]
   over.style.filter = props.effect === 'morph' ? `url(#${id})` : ''
-  moving.value = true
-  running.push(el.animate([{ width: `${from || widths[0]}px` }, { width: `${widths[1]}px` }], { duration: duration * 0.7, easing: s.getPropertyValue('--motion-ease-move').trim() || 'ease-in-out' }))
-  const mine = running
-  Promise.all(mine.map(a => a.finished)).then(() => { if (mine === running) rest() }, () => {}) // (cancelled)
+  unseen.value = true
+  play(el, [{ width: `${from || widths[0]}px` }, { width: `${widths[1]}px` }], { duration: duration * 0.7, easing: s.getPropertyValue('--motion-ease-move').trim() || 'ease-in-out' })
+  restWhenDone()
 }, { flush: 'post' })
 </script>
 
@@ -98,7 +86,5 @@ watch(at, (now, before) => {
   display: inline-block;
   white-space: nowrap;
 }
-.swap-text-moving { visibility: hidden; }
-.swap-text-pieces { position: absolute; top: 0; left: 0; pointer-events: none; user-select: none; }
-.swap-text-pieces :deep(.swap-text-word) { position: absolute; top: 0; left: 0; }
+.swap-text :deep(.swap-text-word) { position: absolute; top: 0; left: 0; }
 </style>

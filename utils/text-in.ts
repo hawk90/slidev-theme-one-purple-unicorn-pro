@@ -1,6 +1,7 @@
 // How the pieces of a text come in (<TextIn>).
 
 import { colorStops, functionArgs, takeGradientAngle } from './print-canvas.ts'
+import { scatter } from './number.ts'
 import { gradientLine } from './print-geometry.ts'
 import type { Paint, Piece } from './text-pieces.ts'
 
@@ -35,8 +36,7 @@ const GLYPHS: [RegExp, string][] = [
 export function otherGlyph(glyph: string, place: number, tick: number): string | null {
   const set = GLYPHS.find(([kind]) => kind.test(glyph))?.[1]
   if (!set) return null
-  const hash = Math.imul(place * 73 + tick * 151 + 17, 2654435761) >>> 0
-  return set[hash % set.length]
+  return set[scatter(place * 73 + tick * 151 + 17) % set.length]
 }
 
 const SVG = 'http://www.w3.org/2000/svg'

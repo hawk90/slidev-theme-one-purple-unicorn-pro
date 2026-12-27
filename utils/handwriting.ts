@@ -6,6 +6,8 @@
 // Strokes are SVG path data with absolute M, L, H, V, Q and C. A jamo fills a
 // box of 100 × 100; a Latin letter stands on y = 82 in a cell of 100.
 
+import { INITIALS, takeApart } from './hangul.ts'
+import { scatter } from './number.ts'
 import { letters } from './text-pieces.ts'
 
 type Box = [x: number, y: number, w: number, h: number]
@@ -47,7 +49,6 @@ const FLAT: Record<string, string[]> = {
   ㅠ: ['M0 18 H100', 'M34 18 V98', 'M66 18 V98'],
   ㅡ: ['M0 50 H100'],
 }
-const INITIALS = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ']
 const VOWELS = [...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗ', 'ㅗㅏ', 'ㅗㅐ', 'ㅗㅣ', 'ㅛ', 'ㅜ', 'ㅜㅓ', 'ㅜㅔ', 'ㅜㅣ', 'ㅠ', 'ㅡ', 'ㅡㅣ', 'ㅣ']
 const FINALS = ['', 'ㄱ', 'ㄲ', 'ㄱㅅ', 'ㄴ', 'ㄴㅈ', 'ㄴㅎ', 'ㄷ', 'ㄹ', 'ㄹㄱ', 'ㄹㅁ', 'ㄹㅂ', 'ㄹㅅ', 'ㄹㅌ', 'ㄹㅍ', 'ㄹㅎ', 'ㅁ', 'ㅂ', 'ㅂㅅ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ']
 const DOUBLED: Record<string, string> = { ㄲ: 'ㄱㄱ', ㄸ: 'ㄷㄷ', ㅃ: 'ㅂㅂ', ㅆ: 'ㅅㅅ', ㅉ: 'ㅈㅈ' }
@@ -84,15 +85,15 @@ function consonant(jamo: string, [x, y, w, h]: Box): string[] {
 }
 
 export function syllableStrokes(letter: string): string[] | null {
-  const code = letter.charCodeAt(0) - 0xAC00
-  if (letter.length !== 1 || !(code >= 0 && code <= 11171)) return null
-  const vowels = [...VOWELS[Math.floor(code / 28) % 21]]
-  const final = FINALS[code % 28]
+  const jamo = takeApart(letter)
+  if (!jamo) return null
+  const vowels = [...VOWELS[jamo.vowel]]
+  const final = FINALS[jamo.final]
   const flat = vowels.find(v => v in FLAT)
   const tall = vowels.find(v => v in TALL)
   const parts = PARTS[`${flat && tall ? 'both' : flat ? 'flat' : 'tall'}${final ? ' final' : ''}`]
   return [
-    ...consonant(INITIALS[Math.floor(code / 588)], parts.initial!),
+    ...consonant(INITIALS[jamo.initial], parts.initial!),
     ...(flat ? inBox(FLAT[flat], parts.flat!) : []),
     ...(tall ? inBox(TALL[tall], parts.tall!) : []),
     ...(final ? consonant(final, parts.final!) : []),
@@ -184,10 +185,7 @@ const LATIN: Record<string, [number, ...string[]]> = {
 }
 
 /** The same small number for the same place every time, −1 … 1 */
-function wobble(seed: number): number {
-  const hash = Math.imul(seed + 11, 2654435761) >>> 0
-  return hash % 2001 / 1000 - 1
-}
+const wobble = (seed: number) => scatter(seed + 11) % 2001 / 1000 - 1
 
 /** No hand draws a ruler's line: straight parts bow a little */
 function bowed(path: string, seed: number): string {

@@ -16,7 +16,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useAnimations } from '../utils/animations'
 import { writeWords } from '../utils/handwriting'
 import { durationMs } from '../utils/number'
 import { onSlideArrival } from '../utils/slide-motion'
@@ -30,12 +31,7 @@ const props = defineProps({
 
 const words = computed(() => writeWords(props.text))
 const root = ref<HTMLElement>()
-let running: Animation[] = []
-const rest = () => {
-  running.forEach(a => a.cancel())
-  running = []
-}
-onBeforeUnmount(rest)
+const { stop, play } = useAnimations()
 
 /** Unseen at first (a round cap shows on a line of no length), then drawn */
 const DRAWN = { strokeDasharray: '1 2' }
@@ -47,10 +43,10 @@ const FRAMES = [
 const LIFT = 14 // the pen in the air between two strokes, as long as this much line
 
 onSlideArrival(root, () => {
-  rest()
-  root.value?.querySelectorAll('path, text').forEach(el => running.push(el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'both' })))
+  stop()
+  root.value?.querySelectorAll('path, text').forEach(el => play(el, [{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'both' }))
 }, () => {
-  rest()
+  stop()
   const strokes = [...root.value?.querySelectorAll<SVGPathElement | SVGTextElement>('path, text') ?? []]
   const lengths = strokes.map(el => 'getTotalLength' in el ? Math.max(8, el.getTotalLength()) : 60)
   const all = lengths.reduce((sum, length) => sum + length + LIFT, 0)
@@ -61,7 +57,7 @@ onSlideArrival(root, () => {
   strokes.forEach((el, i) => {
     const duration = lengths[i] / all * total
     const frames = el.matches('path') ? FRAMES : [{ opacity: 0 }, { opacity: 1 }]
-    running.push(el.animate(frames, { delay: at, duration, easing: 'ease-in-out', fill: 'backwards' }))
+    play(el, frames, { delay: at, duration, easing: 'ease-in-out', fill: 'backwards' })
     at += duration + LIFT / all * total
   })
 })

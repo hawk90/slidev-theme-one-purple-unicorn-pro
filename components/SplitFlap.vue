@@ -8,8 +8,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useClickSteps } from '../utils/click-steps'
+import { computed, ref, watch } from 'vue'
+import { useAnimations } from '../utils/animations'
+import { useClickList } from '../utils/click-steps'
 import { durationMs } from '../utils/number'
 import { isStill, onSlideArrival } from '../utils/slide-motion'
 import { otherGlyph } from '../utils/text-in'
@@ -25,23 +26,21 @@ const props = defineProps({
 const texts = computed(() => [props.text].flat().map(t => letters(String(t).toUpperCase())))
 const count = computed(() => Math.max(props.length, ...texts.value.map(t => t.length)))
 const rows = computed(() => texts.value.map(t => [...t, ...Array<string>(count.value - t.length).fill(' ')]))
-const { taken, settled } = useClickSteps(texts.value.length - 1)
-const tiles = computed(() => rows.value[Math.max(0, Math.min(taken.value, rows.value.length - 1))] ?? [])
+const { item, settled } = useClickList(() => rows.value)
+const tiles = computed(() => item.value ?? [])
 /** Hangul, kanji: letters as wide as they are tall */
 const wide = computed(() => texts.value.flat().some(letter => /[\u1100-\u11FF\u3000-\u9FFF\uAC00-\uD7AF\uFF00-\uFF60]/.test(letter)))
 
 const root = ref<HTMLElement>()
 const hidden = ref(false)
-const running = new Set<Animation>()
+const { stop, play } = useAnimations()
 let turn = 0 // a later change overtakes the flips still going
 
 function rest() {
   turn++
-  running.forEach(a => a.cancel())
-  running.clear()
+  stop()
   root.value?.querySelectorAll('.split-flap-half').forEach(half => half.remove())
 }
-onBeforeUnmount(rest)
 
 const half = (letter: string, side: 'top' | 'bottom') => {
   const el = document.createElement('span')
@@ -54,25 +53,19 @@ const half = (letter: string, side: 'top' | 'bottom') => {
 /** One tile from letter to letter: the upper half falls, the lower half lands */
 async function flip(tile: Element, shown: string[], delay: number, ms: number) {
   const mine = turn
-  const motion = (el: Element, frames: Keyframe[], easing: string) => {
-    const a = el.animate(frames, { duration: ms / 2, easing, fill: 'both' })
-    running.add(a)
-    return a.finished.finally(() => running.delete(a))
-  }
+  const turnBy = (el: Element, frames: Keyframe[], easing: string) => play(el, frames, { duration: ms / 2, easing, fill: 'both' }).finished
   let halves = [half(shown[0], 'top'), half(shown[0], 'bottom')]
   tile.append(...halves)
-  const wait = tile.animate([], { duration: delay })
-  running.add(wait)
-  await wait.finished
+  await play(tile, [], { duration: delay }).finished
   for (let i = 1; i < shown.length && mine === turn; i++) {
     const [top, bottom] = halves
     const nextTop = half(shown[i], 'top')
     const nextBottom = half(shown[i], 'bottom')
     top.before(nextTop) // behind the one that falls
-    await motion(top, [{ transform: 'perspective(6em) rotateX(0)' }, { transform: 'perspective(6em) rotateX(-90deg)', filter: 'brightness(0.6)' }], 'ease-in')
+    await turnBy(top, [{ transform: 'perspective(6em) rotateX(0)' }, { transform: 'perspective(6em) rotateX(-90deg)', filter: 'brightness(0.6)' }], 'ease-in')
     top.remove()
     tile.append(nextBottom)
-    await motion(nextBottom, [{ transform: 'perspective(6em) rotateX(90deg)', filter: 'brightness(1.3)' }, { transform: 'perspective(6em) rotateX(0)' }], 'ease-out')
+    await turnBy(nextBottom, [{ transform: 'perspective(6em) rotateX(90deg)', filter: 'brightness(1.3)' }, { transform: 'perspective(6em) rotateX(0)' }], 'ease-out')
     bottom.remove()
     halves = [nextTop, nextBottom]
   }
@@ -87,7 +80,7 @@ function flipAll(from: string[]) {
     const to = tiles.value[i]
     if (from[i] === to) return
     const between = [0, 1, 2].map(tick => otherGlyph(to.trim() ? to : from[i], i, tick)).filter(g => g !== null)
-    flip(tile, [from[i], ...between, to], i * 45, ms).catch(() => {}) // (cancelled)
+    flip(tile, [from[i], ...between, to], i * 45, ms).catch(() => {}) // (canceled)
   })
 }
 

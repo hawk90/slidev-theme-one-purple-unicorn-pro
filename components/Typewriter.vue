@@ -63,10 +63,8 @@ function type(i: number) {
   const key = Math.max(10, durationMs(props.speed, 60))
   run(typingStates(phrases.value[i]), key, () => {
     const last = i === phrases.value.length - 1
-    if (last && !props.loop) {
-      busy.value = false
-      return
-    }
+    if (last) busy.value = false
+    if (last && !props.loop) return
     wait(durationMs(props.hold, 1600), () => run(deletingStates(phrases.value[i]), key / 2, () => type(last ? 0 : i + 1)))
   })
 }
@@ -80,7 +78,7 @@ onSlideArrival(root, () => {
   state.value = { typed: '', rest: phrases.value[0] }
 }, () => {
   if (phrases.value.length) wait(durationMs(props.delay, 300), () => type(0))
-})
+}, { leave: () => clearTimeout(timer) })
 onBeforeUnmount(() => clearTimeout(timer))
 </script>
 

@@ -61,6 +61,13 @@ export function useClickSteps(count: number | (() => number)) {
   return { taken, active, goTo, settled: useSettled() }
 }
 
+/** A list shown one item at a time, the next on each click. `item`: the one now */
+export function useClickList<T>(items: () => T[]) {
+  const { taken, settled } = useClickSteps(items().length - 1)
+  const item = computed<T | undefined>(() => items()[Math.min(taken.value, items().length - 1)])
+  return { item, settled }
+}
+
 /**
  * Parts shown one at a time, each with its own v-clicks inside: call
  * `mark(i)` as part i mounts, before its content, and the click that opens it

@@ -27,6 +27,7 @@
   drift slowly.
 - **Titles with a text effect** (`# <TextIn>Title</TextIn>`, `# <Handwriting text="Title" />`) keep their words in stages, sections and the
   chapter list.
+- **`loop` effects** (`<Typewriter>`, `<SwapText>`) stop when their slide is left, instead of going on unseen.
 
 ## 4.7.1
 
