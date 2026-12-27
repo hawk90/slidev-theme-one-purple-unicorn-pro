@@ -1,6 +1,7 @@
 <template>
   <nav
     v-if="!isHidden && stages.length > 0"
+    ref="root"
     class="stage-progress slide-chrome"
     :class="[`stage-pos-${position}`, `stage-labels-${labelMode}`]"
     aria-label="Stages"
@@ -28,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { configs, useNav } from '@slidev/client'
 import { TITLE_LAYOUTS } from '../utils/layouts'
 import { headmatterOf, isOff } from '../utils/frontmatter'
@@ -62,6 +63,16 @@ const currentIndex = computed(() => auto.value
 const position = computed(() =>
   (frontmatter.value.stagePosition as string) || (headmatter.stagePosition as string) || 'top'
 )
+
+// The container says where the indicator is, for the slides' room below. (With
+// `:has()` for that, Chrome restyled every visited slide at each navigation.)
+const root = ref<HTMLElement>()
+watch([root, position], ([el, at], _, onCleanup) => {
+  const container = el?.parentElement
+  if (!container) return
+  container.classList.add(`stage-at-${at}`)
+  onCleanup(() => container.classList.remove(`stage-at-${at}`))
+}, { flush: 'post' })
 
 // stageLabels: all | active | hover (many automatic stages: active)
 const labelMode = computed(() =>
@@ -342,19 +353,19 @@ function goToStage(index: number) {
 
 <style>
 /* The indicator is a sibling of the footer line and of the slide (one per
-   slide in an export, under .print-slide-container), so plain CSS can make
-   room for it. */
+   slide in an export, under .print-slide-container); that container has
+   .stage-at-<position> while it shows. */
 
 /* A Footnote sits where a bottom indicator is: move it up (it reads
    --footnote-bottom; the footer line's own move is in global-bottom.vue).
    Blocks that run to the bottom of the slide stop at the same height
    (--stage-reserve, part of --bottom-reserve in styles/blocks.css). */
-:is(#slide-content, .print-slide-container):has(> .stage-pos-bottom) > * {
+:is(#slide-content, .print-slide-container).stage-at-bottom > * {
   --footnote-bottom: var(--footnote-bottom-with-stage, 4.25rem);
   --stage-reserve: var(--footnote-bottom-with-stage, 4.25rem);
 }
 /* …and higher still when the indicator is lifted above the footer line */
-:is(#slide-content, .print-slide-container):has(> .slide-footer):has(> .stage-pos-bottom) > * {
+:is(#slide-content, .print-slide-container).stage-at-bottom > .slide-footer ~ * {
   --footnote-bottom: var(--footnote-bottom-with-footer-and-stage, 5.25rem);
   --stage-reserve: var(--footnote-bottom-with-footer-and-stage, 5.25rem);
 }
@@ -366,11 +377,11 @@ function goToStage(index: number) {
 
 /* left / right: the content slide's padding on that side grows by the
    indicator's column, so text and tables stay clear of it */
-:is(#slide-content, .print-slide-container):has(> .stage-pos-left) .slidev-layout:not(.slide-bare) {
+:is(#slide-content, .print-slide-container).stage-at-left .slidev-layout:not(.slide-bare) {
   padding-left: calc(var(--slide-padding-x, 30px) + var(--stage-side-space, 6.5rem));
 }
 
-:is(#slide-content, .print-slide-container):has(> .stage-pos-right) .slidev-layout:not(.slide-bare) {
+:is(#slide-content, .print-slide-container).stage-at-right .slidev-layout:not(.slide-bare) {
   padding-right: calc(var(--slide-padding-x, 30px) + var(--stage-side-space, 6.5rem));
 }
 </style>
