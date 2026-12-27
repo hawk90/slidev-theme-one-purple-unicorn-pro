@@ -67,21 +67,24 @@ function readmeRow(name) {
 
 const typeName = t => (Array.isArray(t) ? t.map(typeName).join(' | ') : t?.name ?? (t === null ? 'any' : String(t)))
 
-function describeProps(props, src) {
-  const outProps = {}
-  const list = Array.isArray(props) ? Object.fromEntries(props.map(p => [p, {}])) : props ?? {}
-  for (const [key, def] of Object.entries(list).sort(([a], [b]) => a.localeCompare(b))) {
-    const d = def && typeof def === 'object' && !Array.isArray(def) && ('type' in def || 'default' in def || 'required' in def) ? def : { type: def }
-    let value = d.default
-    if (typeof value === 'function' && typeName(d.type) !== 'Function') value = value()
-    const entry = { type: typeName(d.type ?? null) }
-    if (value !== undefined) entry.default = value
-    if (d.required) entry.required = true
-    const doc = propDoc(src, key)
-    if (doc) entry.description = doc
-    outProps[key] = entry
+const isPropOptions = def => !!def && typeof def === 'object' && !Array.isArray(def) && ['type', 'default', 'required'].some(k => k in def)
+
+function describeProp(def, description) {
+  const { type, default: given, required } = isPropOptions(def) ? def : { type: def }
+  const value = typeof given === 'function' && typeName(type) !== 'Function' ? given() : given
+  return {
+    type: typeName(type ?? null),
+    ...(value !== undefined && { default: value }),
+    ...(required && { required: true }),
+    ...(description && { description }),
   }
-  return outProps
+}
+
+function describeProps(props, src) {
+  const defs = Array.isArray(props) ? Object.fromEntries(props.map(p => [p, {}])) : props ?? {}
+  return Object.fromEntries(Object.entries(defs)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, def]) => [key, describeProp(def, propDoc(src, key))]))
 }
 
 const server = await createServer({

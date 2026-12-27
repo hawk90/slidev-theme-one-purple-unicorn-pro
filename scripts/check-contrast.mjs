@@ -79,89 +79,110 @@ function measure({ no, aa, large }) {
   }
   const hex = c => `#${[c.r, c.g, c.b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('')}`
 
+  const isOpaque = c => c.a > 0.99
+
+  // The slide's own background, the base everything blends onto
+  function baseOf(el) {
+    if (!el) return { r: 255, g: 255, b: 255, a: 1 }
+    const c = parse(getComputedStyle(el).backgroundColor)
+    return c && isOpaque(c) ? c : baseOf(el.parentElement)
+  }
+
+  // A ::before / ::after covering the box (a gradient border, a fill drawn
+  // under the text). Small ones (a window's dots, a hover underline) don't matter
+  function hasCover(el) {
+    const box = el.getBoundingClientRect()
+    return ['::before', '::after'].map(which => getComputedStyle(el, which)).some((ps) => {
+      if (ps.content === 'none' || ps.content === 'normal') return false
+      const painted = (parse(ps.backgroundColor)?.a ?? 0) > 0 || ps.backgroundImage !== 'none'
+      return painted && Number.parseFloat(ps.width) >= box.width * 0.8 && Number.parseFloat(ps.height) >= box.height * 0.8
+    })
+  }
+
+  // Whether what an element puts behind its text can't be told from styles:
+  // gradient-filled text, a picture, a covering pseudo-element, or backgrounds
+  // clipped differently (a gradient border: a fill on the padding box over a
+  // gradient on the border box)
+  const isUnreadable = (el, s) =>
+    s.backgroundClip === 'text' || s.webkitBackgroundClip === 'text'
+    || (s.backgroundImage !== 'none' && (s.backgroundClip.includes(',') || s.backgroundImage.includes('url(')))
+    || hasCover(el)
+
+  // The colors an element paints: its gradient's stops (the worst one decides)
+  // or its background color
+  function paintOf(s) {
+    const stops = (s.backgroundImage.match(/rgba?\([^)]+\)|color\(srgb [^)]+\)/g) ?? []).map(parse).filter(Boolean)
+    if (stops.length) return stops
+    const c = parse(s.backgroundColor)
+    return c && c.a > 0 ? [c] : []
+  }
+
+  // What is behind a text, front to back (each layer a list of colors), and
+  // its opacity down the tree; null when it can't be read
+  function behind(el, slide) {
+    const layers = []
+    let opacity = 1
+    let covered = false
+    for (let e = el; e && e !== slide.parentElement && !covered; e = e.parentElement) {
+      const s = getComputedStyle(e)
+      if (isUnreadable(e, s)) return null
+      opacity *= Number(s.opacity)
+      const paint = paintOf(s)
+      if (paint.length) layers.push(paint)
+      covered = paint.length > 0 && paint.every(isOpaque)
+    }
+    return { layers, opacity }
+  }
+
+  const contrast = (a, b) => {
+    const [l1, l2] = [lum(a), lum(b)].sort((x, y) => y - x)
+    return (l1 + 0.05) / (l2 + 0.05)
+  }
+
+  // The lowest contrast over every combination of the layers' colors
+  function worst(color, layers, base) {
+    const bgs = layers.reduceRight((unders, layer) => unders.flatMap(under => layer.map(c => over(c, under))), [base])
+    return bgs.map((bg) => {
+      const fg = over(color, bg)
+      return { fg, bg, ratio: contrast(fg, bg) }
+    }).reduce((low, next) => (next.ratio < low.ratio ? next : low))
+  }
+
+  const neededFor = (cs) => {
+    const size = Number.parseFloat(cs.fontSize)
+    return size >= 24 || (Number(cs.fontWeight) >= 700 && size >= 18.66) ? large : aa
+  }
+
+  // The slide's texts: the first node of each element
+  function texts(slide) {
+    const found = new Map()
+    const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) {
+      const { parentElement: el, data } = walker.currentNode
+      if (data.trim() && !found.has(el)) found.set(el, data.trim())
+    }
+    return [...found].filter(([el]) => !el.closest('svg, canvas, iframe, .katex, .slidev-code-wrapper pre, .print-only, [aria-hidden="true"]'))
+  }
+
   const slide = document.querySelector(`[data-slidev-no="${no}"]`)
   // a parallax picture shows through the slide: what's behind can't be read
   if (!slide || document.querySelector('.deck-parallax')) return []
-  // the slide's own background, the base everything blends onto
-  let base = { r: 255, g: 255, b: 255, a: 1 }
-  for (let el = slide; el; el = el.parentElement) {
-    const c = parse(getComputedStyle(el).backgroundColor)
-    if (c && c.a > 0.99) { base = c; break }
-  }
-
+  const base = baseOf(slide)
   // pictures, and diagrams drawn in SVG (a pyramid's steps): what text over them sits on can't be read
   const pictures = [...slide.querySelectorAll('img, video, canvas, iframe, svg')]
     .filter(p => !p.closest('.slide-chrome')).map(p => p.getBoundingClientRect()).filter(r => r.width > 8 && r.height > 8)
-  const bad = []
-  const seen = new Set()
-  const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT)
-  while (walker.nextNode()) {
-    const node = walker.currentNode
-    const el = node.parentElement
-    if (!el || !node.data.trim() || seen.has(el)) continue
-    seen.add(el)
-    if (el.closest('svg, canvas, iframe, .katex, .slidev-code-wrapper pre, .print-only, [aria-hidden="true"]')) continue
+  const overPicture = r => pictures.some(p => p.left < r.right && p.right > r.left && p.top < r.bottom && p.bottom > r.top)
+
+  return texts(slide).flatMap(([el, text]) => {
     const rect = el.getBoundingClientRect()
-    if (rect.width < 1 || rect.height < 1) continue
     const cs = getComputedStyle(el)
-    if (cs.visibility !== 'visible') continue
-
-    // opacity down the tree; gradient-filled text and pictures behind: skip
-    // A gradient behind the text counts as each of its color stops (the worst
-    // one decides); a picture can't be read and is skipped
-    let opacity = 1
-    let skip = false
-    const layers = [] // each: a list of colors (one, or a gradient's stops)
-    // text over a picture (a caption on a photo): unreadable from styles
-    if (pictures.some(p => p.left < rect.right && p.right > rect.left && p.top < rect.bottom && p.bottom > rect.top)) continue
-    for (let e = el; e && e !== slide.parentElement; e = e.parentElement) {
-      const s = getComputedStyle(e)
-      opacity *= Number(s.opacity)
-      if (s.backgroundClip === 'text' || s.webkitBackgroundClip === 'text') { skip = true; break }
-      // layered backgrounds clipped differently (a gradient border: a fill on
-      // the padding box over a gradient on the border box) can't be modeled
-      if (s.backgroundImage !== 'none' && s.backgroundClip.includes(',')) { skip = true; break }
-      // a ::before / ::after covering the box (a gradient border, a fill
-      // drawn under the text): what is behind the text can't be told apart.
-      // Small ones (a window's dots, a hover underline) don't matter
-      const box = e.getBoundingClientRect()
-      for (const pseudo of ['::before', '::after']) {
-        const ps = getComputedStyle(e, pseudo)
-        if (ps.content === 'none' || ps.content === 'normal') continue
-        const painted = (parse(ps.backgroundColor)?.a ?? 0) > 0 || ps.backgroundImage !== 'none'
-        if (painted && Number.parseFloat(ps.width) >= box.width * 0.8 && Number.parseFloat(ps.height) >= box.height * 0.8) skip = true
-      }
-      if (skip) break
-      const c = parse(s.backgroundColor)
-      if (s.backgroundImage !== 'none') {
-        if (/url\(/.test(s.backgroundImage)) { skip = true; break }
-        const stops = (s.backgroundImage.match(/rgba?\([^)]+\)|color\(srgb [^)]+\)/g) ?? []).map(parse).filter(Boolean)
-        if (stops.length) { layers.push(stops); if (stops.every(t => t.a > 0.99)) break; continue }
-      }
-      if (c && c.a > 0) layers.push([c])
-      if (c && c.a > 0.99) break
-    }
-    if (skip || opacity < 0.75) continue // dimmed on purpose (v-click, dim-prior, a stack's other layers)
-    const fg0 = parse(cs.color)
-    if (!fg0 || fg0.a === 0) continue
-
-    // every combination of the layers' colors, blended onto the base
-    let bgs = [base]
-    for (const layer of layers.reverse()) bgs = bgs.flatMap(under => layer.map(c => over(c, under)))
-    let ratio = Infinity
-    let bg = base
-    let fg = base
-    for (const b of bgs) {
-      const f = over({ ...fg0, a: fg0.a * opacity }, b)
-      const [l1, l2] = [lum(f), lum(b)].sort((x, y) => y - x)
-      const r = (l1 + 0.05) / (l2 + 0.05)
-      if (r < ratio) { ratio = r; bg = b; fg = f }
-    }
-    const size = Number.parseFloat(cs.fontSize)
-    const bold = Number(cs.fontWeight) >= 700
-    const need = size >= 24 || (bold && size >= 18.66) ? large : aa
-    if (ratio + 0.005 < need)
-      bad.push({ ratio: ratio.toFixed(2), need, text: node.data.trim().slice(0, 40), fg: hex(fg), bg: hex(bg) })
-  }
-  return bad
+    if (rect.width < 1 || rect.height < 1 || cs.visibility !== 'visible' || overPicture(rect)) return []
+    const under = behind(el, slide)
+    const color = parse(cs.color)
+    // dimmed on purpose (v-click, dim-prior, a stack's other layers)
+    if (!under || under.opacity < 0.75 || !color?.a) return []
+    const { ratio, fg, bg } = worst({ ...color, a: color.a * under.opacity }, under.layers, base)
+    const need = neededFor(cs)
+    return ratio + 0.005 < need ? [{ ratio: ratio.toFixed(2), need, text: text.slice(0, 40), fg: hex(fg), bg: hex(bg) }] : []
+  })
 }

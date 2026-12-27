@@ -96,52 +96,60 @@ async function capture(browser, port, scheme, range) {
   return shots
 }
 
-const browser = await chromium.launch()
-const schemes = mode === 'both' ? ['dark', 'light'] : [mode]
-let changedTotal = 0
+/** The theme the deck names, as installed next to it */
+function installedTheme(deck) {
+  const named = /^theme:\s*['"]?([^'"\s]+)/m.exec(fs.readFileSync(deck, 'utf8'))?.[1]
+  if (!named) return '(no theme)'
+  return /^[./]/.test(named) ? named : `${named} ${version(path.join(path.dirname(deck), 'node_modules', named))}`
+}
 
-for (const deckArg of decks) {
-  const deck = path.resolve(deckArg)
-  const name = path.basename(path.dirname(deck)) + '-' + path.basename(deck, '.md')
-  console.log(`\n== ${deckArg}`)
-  // the installed theme: the one the deck names, in its node_modules
-  if (!baselineTheme) {
-    const named = /^theme:\s*['"]?([^'"\s]+)/m.exec(fs.readFileSync(deck, 'utf8'))?.[1] ?? ''
-    const dir = named && !named.startsWith('.') && !named.startsWith('/') ? path.join(path.dirname(deck), 'node_modules', named) : ''
-    console.log(`  baseline: installed ${named || '(no theme)'} ${dir ? version(dir) : ''}`)
+/** The slides that differ, as text; writes both pictures and the difference */
+function compareShots(current, local, dir) {
+  return Object.keys(current).filter(n => local[n]).flatMap((n) => {
+    const { px, diff, note } = diffPng(current[n], local[n])
+    if (px <= threshold) return []
+    fs.mkdirSync(dir, { recursive: true })
+    for (const [kind, png] of Object.entries({ current: current[n], local: local[n], diff }))
+      if (png) fs.writeFileSync(path.join(dir, `${n}-${kind}.png`), png)
+    return [`${n} (${note ?? `${px}px`})`]
+  })
+}
+
+/** Compares a deck in each scheme; returns how many slides changed */
+async function checkDeck(deck) {
+  const name = `${path.basename(path.dirname(deck))}-${path.basename(deck, '.md')}`
+  const servers = []
+  const serve = async (extra) => {
+    servers.push(await startServer(deck, extra))
+    return servers.at(-1).port
   }
-  else console.log(`  baseline: ${baselineLabel}`)
-  let current, local
   try {
-    current = await startServer(deck, baselineTheme ? ['--theme', baselineTheme] : [])
-    local = await startServer(deck, ['--theme', themeRoot])
+    const current = await serve(baselineTheme ? ['--theme', baselineTheme] : [])
+    const local = await serve(['--theme', themeRoot])
+    let total = 0
     for (const scheme of schemes) {
-      const a = await capture(browser, current.port, scheme, pages)
-      const b = await capture(browser, local.port, scheme, pages)
-      const changed = []
-      for (const n of Object.keys(a)) {
-        if (!b[n]) continue
-        const { px, diff, note } = diffPng(a[n], b[n])
-        if (px > threshold) {
-          changed.push(`${n} (${note ?? `${px}px`})`)
-          const dir = path.join(outDir, name, scheme)
-          fs.mkdirSync(dir, { recursive: true })
-          fs.writeFileSync(path.join(dir, `${n}-current.png`), a[n])
-          fs.writeFileSync(path.join(dir, `${n}-local.png`), b[n])
-          if (diff) fs.writeFileSync(path.join(dir, `${n}-diff.png`), diff)
-        }
-      }
-      changedTotal += changed.length
-      console.log(`  ${scheme}: ${Object.keys(a).length} ${withClicks ? 'states' : 'slides'}, ${changed.length} changed${changed.length ? ': ' + changed.join(', ') : ''}`)
+      const shots = await capture(browser, current, scheme, pages)
+      const changed = compareShots(shots, await capture(browser, local, scheme, pages), path.join(outDir, name, scheme))
+      total += changed.length
+      console.log(`  ${scheme}: ${Object.keys(shots).length} ${withClicks ? 'states' : 'slides'}, ${changed.length} changed${changed.length ? `: ${changed.join(', ')}` : ''}`)
     }
+    return total
   }
   catch (e) {
     console.log(`  ERROR ${e.message.split('\n')[0]}`)
-    changedTotal++
+    return 1
   }
   finally {
-    current?.stop(); local?.stop()
+    servers.forEach(s => s.stop())
   }
+}
+
+const browser = await chromium.launch()
+const schemes = mode === 'both' ? ['dark', 'light'] : [mode]
+let changedTotal = 0
+for (const deck of decks) {
+  console.log(`\n== ${deck}\n  baseline: ${baselineTheme ? baselineLabel : `installed ${installedTheme(path.resolve(deck))}`}`)
+  changedTotal += await checkDeck(path.resolve(deck))
 }
 
 await browser.close()
