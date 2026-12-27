@@ -490,7 +490,7 @@
         "data": {
           "type": "Array",
           "required": true,
-          "description": "Numbers (one series), or [{ name, values, color }]"
+          "description": "Numbers (one series), or [{ name, values, color }]; null for a missing value"
         },
         "labels": {
           "type": "Array",

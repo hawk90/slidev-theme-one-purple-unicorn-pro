@@ -46,7 +46,7 @@ const props = defineProps({
 
 const R = 100
 const rings = 4
-const series = computed(() => toSeries(props.data))
+const series = computed(() => toSeries(props.data).map(s => ({ ...s, values: props.axes.map((_, i) => s.values[i] || 0) })))
 const top = computed(() => props.max ?? Math.max(1, ...series.value.flatMap(s => s.values)))
 const root = ref<HTMLElement>()
 const { values: drawn } = useTween(root, () => series.value.flatMap(s => s.values.map(v => v / top.value)))

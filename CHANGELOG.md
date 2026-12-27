@@ -15,6 +15,9 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
 - **`.hover-shine`** (#205) plays again (its easing was invalid since 4.6.0).
 - **`<Chart>`** (#206): negative values go below a zero line instead of drawing as 0; a value above
   `max` is marked as cut off, with its number.
+- **Missing values and small numbers**: `null` in the data is a gap in `<Chart>` (it emptied or broke
+  the chart); axis numbers are exact (1.25k, 0.0004; were 1.3k, 0); `<Radar>` puts each value on
+  its own axis when there are fewer values than axes.
 - **`<DrawOn>`** (#207): dashed strokes stay dashed while they are drawn; arrowheads come in with
   the end of their line.
 - **`<ImageCompare>`** (#209) follows the pointer without 1% steps.

@@ -25,12 +25,16 @@ export function niceDomain(min: number, max: number, ticks = 4): { bottom: numbe
 
 export interface Series { name: string, values: number[], color?: string }
 
-/** `data` as series: a list of numbers is one series, else [{ name, values, color }] */
+const isGap = (v: unknown) => v === null || v === undefined || v === ''
+const toValue = (v: unknown) => (isGap(v) ? Number.NaN : Number(v))
+
+/** `data` as series: a list of numbers is one series, else [{ name, values, color }].
+ *  A missing value (null) is NaN: a gap */
 export function toSeries(data: unknown): Series[] {
   if (!Array.isArray(data) || !data.length) return []
-  if (data.every(v => typeof v === 'number' || (typeof v === 'string' && v.trim() !== '' && !Number.isNaN(Number(v)))))
-    return [{ name: '', values: data.map(Number) }]
-  return data.filter(s => s && typeof s === 'object').map((s: any) => ({ name: String(s.name ?? ''), values: (s.values ?? []).map(Number), color: s.color }))
+  if (data.every(v => isGap(v) || typeof v === 'number' || (typeof v === 'string' && !Number.isNaN(Number(v)))))
+    return [{ name: '', values: data.map(toValue) }]
+  return data.filter(s => s && typeof s === 'object').map((s: any) => ({ name: String(s.name ?? ''), values: Array.from(s.values ?? [], toValue), color: s.color }))
 }
 
 /** Points of a radar polygon: one value per axis, 0..max on radius r, clockwise from the top */
@@ -45,12 +49,11 @@ export function radarPoints(values: number[], max: number, r: number): [number, 
 
 /** A compact number for an axis: 1200 → 1.2k, 2500000 → 2.5M */
 export function shortNumber(n: number): string {
-  const abs = Math.abs(n)
-  const f = (v: number, s: string) => `${Number.parseFloat(v.toFixed(1))}${s}`
-  if (abs >= 1e9) return f(n / 1e9, 'G')
-  if (abs >= 1e6) return f(n / 1e6, 'M')
-  if (abs >= 1e3) return f(n / 1e3, 'k')
-  return String(Number.parseFloat(n.toFixed(2)))
+  if (Math.abs(n) < 1) return String(Number.parseFloat(n.toPrecision(3)))
+  const round = (v: number) => Number.parseFloat(v.toFixed(2))
+  let i = 0
+  while (i < 3 && Math.abs(round(n / 1000 ** i)) >= 1000) i++
+  return `${round(n / 1000 ** i)}${['', 'k', 'M', 'G'][i]}`
 }
 
 /** Bars start one after another, 60ms apart, all within the first 30% of the
@@ -67,9 +70,12 @@ const r2 = (n: number) => Math.round(n * 100) / 100
 /**
  * An SVG path through the points (x increasing): straight segments, or with
  * `smooth` a monotone cubic (Fritsch–Carlson): it never overshoots a value,
- * so a peak stays the peak and a flat run stays flat.
+ * so a peak stays the peak and a flat run stays flat. The line breaks at a gap
+ * (y NaN).
  */
 export function linePath(pts: Point[], smooth = true): string {
+  const gap = pts.findIndex(p => Number.isNaN(p[1]))
+  if (gap >= 0) return linePath(pts.slice(0, gap), smooth) + linePath(pts.slice(gap + 1), smooth)
   if (!pts.length) return ''
   const [x0, y0] = pts[0]
   if (!smooth || pts.length < 3)
@@ -101,7 +107,7 @@ export function linePath(pts: Point[], smooth = true): string {
 /** How far along the line (0..1) each point is, by the straight distance */
 export function pointFractions(pts: Point[]): number[] {
   const acc = [0]
-  for (let k = 1; k < pts.length; k++) acc.push(acc[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]))
+  for (let k = 1; k < pts.length; k++) acc.push(acc[k - 1] + (Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]) || 0))
   const total = acc[acc.length - 1]
   return acc.map(a => (total ? a / total : 0))
 }

@@ -22,13 +22,16 @@ describe('chart helpers', () => {
     assert.deepEqual(toSeries([1, '2', 3]), [{ name: '', values: [1, 2, 3] }])
     assert.deepEqual(toSeries([{ name: 'a', values: [1], color: 'cyan' }]), [{ name: 'a', values: [1], color: 'cyan' }])
     assert.deepEqual(toSeries(undefined), [])
+    assert.deepEqual(toSeries([3, null, 5]), [{ name: '', values: [3, Number.NaN, 5] }])
+    assert.deepEqual(toSeries([{ values: [3, undefined, null] }])[0].values, [3, Number.NaN, Number.NaN])
   })
   it('radarPoints: clockwise from the top', () => {
     assert.deepEqual(radarPoints([1, 1, 1, 1], 1, 10), [[0, -10], [10, 0], [0, 10], [-10, 0]])
     assert.deepEqual(radarPoints([2, 0], 1, 10)[0], [0, -10])
   })
   it('shortNumber', () => {
-    assert.deepEqual([12, 1200, 2500000, 3e9, 0.125].map(shortNumber), ['12', '1.2k', '2.5M', '3G', '0.13'])
+    assert.deepEqual([12, 1200, 2500000, 3e9, 0.125].map(shortNumber), ['12', '1.2k', '2.5M', '3G', '0.125'])
+    assert.deepEqual([1250, -1250, 0.0004, 0.1 + 0.2, 995, 999999, 0].map(shortNumber), ['1.25k', '-1.25k', '0.0004', '0.3', '995', '1M', '0'])
   })
 })
 
@@ -37,6 +40,7 @@ describe('line helpers', () => {
     assert.equal(linePath([[0, 0], [10, 5], [20, 0]], false), 'M0,0L10,5L20,0')
     assert.equal(linePath([[0, 0], [10, 5]]), 'M0,0L10,5')
     assert.equal(linePath([]), '')
+    assert.equal(linePath([[0, 0], [10, 5], [20, Number.NaN], [30, 5]]), 'M0,0L10,5M30,5')
     const p = linePath([[0, 10], [10, 0], [20, 0], [30, 10]])
     assert.match(p, /^M0,10C/)
     // the flat run stays flat: both control points of the middle segment at y = 0
@@ -50,6 +54,7 @@ describe('line helpers', () => {
   it('pointFractions', () => {
     assert.deepEqual(pointFractions([[0, 0], [3, 4], [6, 8]]), [0, 0.5, 1])
     assert.deepEqual(pointFractions([[1, 1]]), [0])
+    assert.deepEqual(pointFractions([[0, 0], [3, 4], [6, Number.NaN], [9, 0], [12, 4]]), [0, 0.5, 0.5, 0.5, 1])
   })
   it('timeAtProgress', () => {
     assert.ok(Math.abs(timeAtProgress('linear', 0.3) - 0.3) < 1e-6)

@@ -25,6 +25,7 @@
         <g v-for="(s, si) in series" :key="si" :style="{ '--_c': color(s, si) }">
           <g v-for="(v, i) in s.values" :key="i" :clip-path="`url(#${clipId}-${shown[si][i] < 0 ? 'down' : 'up'})`">
             <rect
+              v-if="!Number.isNaN(shown[si][i])"
               class="chart-bar"
               :class="{ 'chart-bar-down': shown[si][i] < 0 }"
               :x="barX(si, i)"
@@ -44,7 +45,7 @@
           <!-- each dot comes in as the line reaches it -->
           <template v-for="(v, i) in s.values" :key="i">
             <circle
-              v-if="!isCut(v)"
+              v-if="shown[si][i] <= drawn[1]"
               class="chart-dot"
               :cx="cx(i)"
               :cy="py(shown[si][i])"
@@ -80,7 +81,7 @@ import { useTween } from '../utils/tween'
 const props = defineProps({
   /** bar (default) | line */
   type: { type: String, default: 'bar' },
-  /** Numbers (one series), or [{ name, values, color }] */
+  /** Numbers (one series), or [{ name, values, color }]; null for a missing value */
   data: { type: Array, required: true },
   labels: { type: Array as () => string[], default: () => [] },
   title: { type: String, default: '' },
@@ -102,7 +103,10 @@ const PAD_B = 26
 const series = computed(() => toSeries(props.data))
 const count = computed(() => Math.max(props.labels.length, ...series.value.map(s => s.values.length), 1))
 const all = computed(() => series.value.flatMap(s => s.values))
-const scale = computed(() => niceDomain(Math.min(0, ...all.value), props.max ?? Math.max(0, ...all.value)))
+const scale = computed(() => {
+  const known = all.value.filter(v => !Number.isNaN(v))
+  return niceDomain(Math.min(0, ...known), props.max ?? Math.max(0, ...known))
+})
 const slot = computed(() => (W - PAD_L - PAD_R) / count.value)
 const barW = computed(() => (slot.value * 0.76) / Math.max(1, series.value.length))
 const cx = (i: number) => PAD_L + slot.value * (i + 0.5)
@@ -137,9 +141,8 @@ const gridLines = computed(() => {
 })
 
 const barX = (si: number, i: number) => cx(i) - slot.value / 2 + slot.value * 0.12 + si * barW.value
-const isCut = (v: number) => v > scale.value.top
-const cuts = computed(() => series.value.flatMap((s, si) => s.values.flatMap((v, i) =>
-  isCut(v) ? [{ si, i, v, x: props.type === 'bar' ? barX(si, i) + (barW.value - 2) / 2 : cx(i) }] : [])))
+const cuts = computed(() => shown.value.flatMap((values, si) => values.flatMap((v, i) =>
+  v > drawn.value[1] ? [{ si, i, v, x: props.type === 'bar' ? barX(si, i) + (barW.value - 2) / 2 : cx(i) }] : [])))
 const color = (s: { color?: string }, i: number) => (s.color ? colorValue(s.color) : undefined) ?? SERIES_COLORS[i % SERIES_COLORS.length]
 const unitSuffix = computed(() => (props.unit ? ` ${props.unit}` : ''))
 
