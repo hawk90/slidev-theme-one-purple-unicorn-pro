@@ -711,6 +711,7 @@ html.print-mode:not(.print-clicks) :is(.grow-current .slidev-vclick-current, .sl
        and a size measured right after a change is still the old one */
     transition-duration: 0s !important;
     transition-delay: 0s !important;
+    scroll-behavior: auto !important;
   }
   /* A light band standing still looks like a smudge */
   .anim-shimmer::after, .hover-shine::after { display: none; }

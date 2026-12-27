@@ -31,7 +31,7 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 /* Variables: --team-avatar-size (4rem) */
 .team-grid {
   display: grid;
-  grid-template-columns: repeat(var(--_cols), 1fr);
+  grid-template-columns: repeat(var(--_cols), minmax(0, 1fr));
   gap: 1.5rem 1rem;
   margin: 1rem 0;
   text-align: center;
@@ -62,6 +62,8 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
   font-size: calc(var(--team-avatar-size, 4rem) * 0.34);
 }
 
+.team-name,
+.team-role { max-width: 100%; }
 .team-name { font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
 .team-role { font-size: 0.75rem; color: var(--text-secondary); }
 </style>

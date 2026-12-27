@@ -81,6 +81,9 @@ const frameBox = (b: Block) => ({ '--_x': b.x, '--_y': b.y, 'width': `${b.w}%`, 
   transition: opacity var(--motion-base, 0.4s) var(--motion-ease, ease);
 }
 
+.bd-label,
+.bd-sub { max-width: 100%; }
+
 .bd-dimmed { opacity: 0.45; }
 
 .bd-label { font-weight: 700; font-size: 0.85rem; }

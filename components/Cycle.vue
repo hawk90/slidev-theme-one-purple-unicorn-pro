@@ -98,7 +98,9 @@ const arcs = computed(() => {
   font-weight: 700;
   font-size: 0.8rem;
   text-align: center;
-  white-space: nowrap;
+  /* as wide as its words: placed by its center, it would wrap at the edge */
+  width: max-content;
+  max-width: calc(var(--_size) * 0.55);
 }
 
 .cycle-center {

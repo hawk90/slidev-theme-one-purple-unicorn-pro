@@ -5,20 +5,20 @@
   <div class="transcript" :style="{ height }">
     <div v-if="above > 0" class="tr-above">↑ {{ above }} above</div>
     <div ref="scroller" class="tr-scroll">
-      <div v-for="(t, i) in shown" :key="i" class="tr-turn" :class="`tr-${t.role}`">
-        <div class="tr-who">{{ t.name || names[t.role] || t.role }}</div>
-        <div class="tr-text" v-html="richText(t.text)" />
+      <div v-for="(t, i) in shown" :key="i" class="tr-turn" :class="`tr-${t.role ?? 'agent'}`">
+        <div class="tr-who">{{ t.name || names[t.role ?? 'agent'] || t.role }}</div>
+        <div class="tr-text" v-html="richText(t.text ?? '')" />
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useClickSteps } from '../utils/click-steps'
 import { richText } from '../utils/rich-text'
 
-interface Turn { role: 'user' | 'agent' | 'tool' | 'system', text: string, name?: string }
+interface Turn { role?: 'user' | 'agent' | 'tool' | 'system', text?: string, name?: string }
 
 const props = defineProps({
   /** [{ role: user | agent | tool | system, text, name }] */
@@ -48,7 +48,10 @@ async function follow() {
   above.value = [...el.children].filter(c => (c as HTMLElement).offsetTop + (c as HTMLElement).offsetHeight <= top + 2).length
 }
 watch(count, follow)
-onMounted(follow)
+// a slide is mounted before it is shown, without a size to measure yet
+const resized = new ResizeObserver(follow)
+onMounted(() => resized.observe(scroller.value!))
+onBeforeUnmount(() => resized.disconnect())
 </script>
 
 <style scoped>

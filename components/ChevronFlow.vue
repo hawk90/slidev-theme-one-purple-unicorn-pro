@@ -44,6 +44,7 @@ const items = computed(() => asObjects(props.steps, 'title'))
   --_chev: var(--chevron-color, var(--primary-400));
   --_tip: calc(var(--chevron-height, 3.5rem) * 0.35);
   flex: 1;
+  min-width: 0; /* a long word wraps instead of widening its step */
   min-height: var(--chevron-height, 3.5rem);
   display: flex;
   flex-direction: column;

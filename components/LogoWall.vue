@@ -40,7 +40,7 @@ const cols = computed(() => Number(props.columns) || wallColumns(items.value.len
 /* Variables: --logo-wall-height (a logo's height, 3rem), --logo-wall-gap */
 .logo-wall {
   display: grid;
-  grid-template-columns: repeat(var(--_cols), 1fr);
+  grid-template-columns: repeat(var(--_cols), minmax(0, 1fr));
   gap: var(--logo-wall-gap, 1.25rem 2rem);
   align-items: center;
   justify-items: center;
@@ -49,6 +49,7 @@ const cols = computed(() => Number(props.columns) || wallColumns(items.value.len
 
 .logo-wall-item {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   width: 100%;
   height: calc(var(--logo-wall-height, 3rem) + 1.5rem);
@@ -84,5 +85,7 @@ const cols = computed(() => Number(props.columns) || wallColumns(items.value.len
   font-size: 1.1rem;
   color: var(--text-secondary);
   letter-spacing: -0.01em;
+  max-width: 100%;
+  text-align: center;
 }
 </style>
