@@ -2,7 +2,7 @@
   <!-- A meter: a labelled bar filled to value / max. With `animate` it fills
        once the slide has arrived (exports show it full). Thresholds can
        recolor it: `warn` / `danger` (as values) turn it yellow / red. -->
-  <div ref="root" class="meter" :class="[`meter-${size}`, { 'meter-filling': filling }]" :style="style" role="meter" :aria-valuenow="num" :aria-valuemin="0" :aria-valuemax="maxNum" :aria-label="label || undefined">
+  <div ref="root" class="meter" :class="[`meter-${size}`, { 'meter-filling': filling }]" :style="style" role="meter" :aria-valuenow="ratio * maxNum" :aria-valuetext="String(shown)" :aria-valuemin="0" :aria-valuemax="maxNum" :aria-label="label || undefined">
     <div v-if="label || showValue" class="meter-head">
       <span v-if="label" class="meter-label">{{ label }}</span>
       <span v-if="showValue" class="meter-value num">{{ shown }}</span>
@@ -16,6 +16,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { colorValue } from '../utils/colors'
+import { toNumber } from '../utils/number'
 import { useGrowing } from '../utils/slide-motion'
 
 const props = defineProps({
@@ -35,8 +36,8 @@ const props = defineProps({
   animate: { type: Boolean, default: false },
 })
 
-const num = computed(() => Number.parseFloat(String(props.value)) || 0)
-const maxNum = computed(() => Number.parseFloat(String(props.max)) || 100)
+const num = computed(() => toNumber(props.value) || 0)
+const maxNum = computed(() => toNumber(props.max) || 100)
 const ratio = computed(() => Math.min(1, Math.max(0, num.value / maxNum.value)))
 const shown = computed(() => {
   if (typeof props.showValue === 'string') return props.showValue
@@ -44,7 +45,7 @@ const shown = computed(() => {
   return `${Math.round(ratio.value * 100)}%`
 })
 const color = computed(() => {
-  const at = (v: unknown) => v !== undefined && v !== '' && num.value >= Number(v)
+  const at = (v: unknown) => num.value >= toNumber(v)
   if (at(props.danger)) return colorValue('red')
   if (at(props.warn)) return colorValue('yellow')
   return colorValue(props.color)

@@ -30,6 +30,11 @@
 - **`loop` effects** (`<Typewriter>`, `<SwapText>`) stop when their slide is left, instead of going on unseen.
 - **Decks of several files** (`src:`): the handout and `llms.txt` hold every slide, not the last file's only, with the numbers the slides have; sections are numbered through; a `#` comment in code is no longer taken for a title.
 - **A picture name with a `%`** (`/100%.png`) no longer stops the build.
+- **`<LiveDemo>`** starts its timeout when its slide is shown, not when Slidev preloads it: it no longer goes offline unseen.
+- **`<Countdown>`** goes by the clock: a busy or hidden tab no longer slows it.
+- **`"1,024"` and `"5 GB"`** are numbers for `<Meter>`, `<Benchmark>` and `<Chart>`; `10^-6` is a superscript.
+- **Lightbox and `<Interactive dialog>`** open and close from the keyboard, keep their keys from the slides, and close when the slide changes.
+- **`<EChart>`** draws in the overview; a `poster` title fits again when its word changes.
 
 ## 4.7.1
 

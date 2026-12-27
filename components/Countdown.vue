@@ -27,9 +27,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { onSlideEnter } from '@slidev/client'
+import { ref, computed, onUnmounted, watch } from 'vue'
 import { sizeAttrs } from '../utils/size'
+import { onSlideShown } from '../utils/slide-motion'
 
 const props = defineProps({
   minutes: { type: Number, default: 5 },
@@ -44,6 +44,8 @@ const props = defineProps({
 // Whole seconds, never negative (0.5 → 30 s; -1 → 0)
 const total = () => Math.max(0, Math.round(Number(props.minutes) * 60) || 0)
 const remaining = ref(total())
+let left = total() * 1000 // ms, as of the last start or pause
+let startedAt = 0
 const sized = computed(() => sizeAttrs('countdown', props.size, '--countdown-size'))
 let timer: ReturnType<typeof setInterval> | null = null
 
@@ -68,15 +70,20 @@ function start() {
   started.value = true
   if (remaining.value <= 0) { state.value = 'done'; return }
   state.value = 'running'
-  timer = setInterval(() => {
-    if (remaining.value > 0) remaining.value--
-    if (remaining.value <= 0) { stop(); state.value = 'done' }
-  }, 1000)
+  startedAt = Date.now()
+  timer = setInterval(tick, 200)
+}
+
+// By the clock: a browser holds the timers of a window in the background
+function tick() {
+  remaining.value = Math.max(0, Math.ceil((left - (Date.now() - startedAt)) / 1000))
+  if (!remaining.value) { stop(); state.value = 'done' }
 }
 
 function pause() {
   if (state.value !== 'running') return
   stop()
+  left = Math.max(0, left - (Date.now() - startedAt))
   state.value = 'paused'
 }
 
@@ -91,6 +98,7 @@ function toggle() {
 function reset() {
   stop()
   remaining.value = total()
+  left = remaining.value * 1000
   state.value = 'idle'
 }
 
@@ -100,16 +108,9 @@ function reset() {
 const started = ref(false)
 // Before its slide is first shown, an auto-starting timer shows no button
 const waitingToAutoStart = computed(() => props.autoStart && !started.value)
-const autoStart = () => {
+onSlideShown(() => {
   if (!started.value && props.autoStart) start()
-}
-try {
-  onSlideEnter(autoStart)
-}
-catch {
-  // Outside a slide (a deck's global layer, nav controls): no slide to enter
-  onMounted(autoStart)
-}
+})
 
 watch(() => props.minutes, reset)
 

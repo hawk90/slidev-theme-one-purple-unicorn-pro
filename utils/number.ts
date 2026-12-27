@@ -33,6 +33,13 @@ export function parseNumber(text: string | number): ParsedNumber | null {
   }
 }
 
+/** A number given as one or as text ("1,024", "5 GB"); NaN when there is none */
+export function toNumber(v: unknown): number {
+  if (typeof v !== 'string') return v == null ? Number.NaN : Number(v)
+  const n = v.trim() ? Number(v) : Number.NaN
+  return Number.isNaN(n) ? parseNumber(v)?.value ?? Number.NaN : n
+}
+
 /** A CSS time (`1.2s`, `800ms`) in ms; `fallback` when unset or not a
  *  time; 0 is no motion */
 export function durationMs(raw: string, fallback: number) {

@@ -1,6 +1,14 @@
 import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue'
 import type { Ref } from 'vue'
 
+/** Runs `run` when one of the elements changes size, and as it is first shown:
+ *  a slide is mounted before that, without sizes to measure */
+export function onResize(els: () => Iterable<Element | null | undefined>, run: () => void) {
+  const observer = new ResizeObserver(run)
+  onMounted(() => { for (const el of els()) if (el) observer.observe(el) })
+  onBeforeUnmount(() => observer.disconnect())
+}
+
 /** An element's own size in CSS pixels, followed as it changes; 0 × 0 until it
  *  is shown. What a column's width can't tell CSS: how many columns fit, how
  *  large a drawing's text has to be */

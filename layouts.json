@@ -990,7 +990,7 @@
       }
     },
     "Interactive": {
-      "description": "Something live (its slot: an explorer, a diagram editor, a widget) that has a still for exports. In the room it shows the slot, or with `dialog`, the still, and a click opens the slot in a dialog over the slide (Esc or a click outside closes it). Exports show the still.",
+      "description": "Something live (its slot: an explorer, a diagram editor, a widget) that has a still for exports. In the room it shows the slot, or with `dialog`, the still, and a click opens the slot in a dialog over the slide (Esc, a click outside or another slide closes it). Exports show the still.",
       "props": {
         "alt": {
           "type": "String",
@@ -1087,7 +1087,7 @@
         "timeout": {
           "type": "Number",
           "default": 8000,
-          "description": "ms to wait for the page before switching to the video"
+          "description": "ms to wait for the page, once its slide is shown, before switching to the video"
         },
         "video": {
           "type": "String",

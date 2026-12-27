@@ -12,6 +12,8 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { resolveAssetUrl } from '@slidev/client'
 import SlideBackground from '../components/internal/SlideBackground.vue'
+import { isMoving } from '../utils/animations'
+import { onResize } from '../utils/element-size'
 import { fillWithImage } from '../utils/image-text'
 
 const props = defineProps({
@@ -24,7 +26,6 @@ const props = defineProps({
 const root = ref<HTMLElement>()
 const LEAST = 48 // px, under however long a caption
 let picture: HTMLImageElement | undefined
-let observer: ResizeObserver | undefined
 let clean = () => {}
 
 /** As large as the width takes, and the height leaves room for */
@@ -45,21 +46,24 @@ function fit() {
   if (picture?.naturalWidth) clean = fillWithImage(title, picture)
 }
 
+/** Again when a word or number of the title has changed, once that is over */
+async function refit() {
+  const moving = root.value?.querySelector('h1')?.getAnimations({ subtree: true }).filter(isMoving) ?? []
+  await Promise.allSettled(moving.map(a => a.finished))
+  fit()
+}
+onResize(() => [root.value, root.value?.querySelector('h1')], refit)
+
 onMounted(async () => {
   if (props.image) {
     picture = new Image()
     picture.onload = fit
     picture.src = resolveAssetUrl(props.image)
   }
-  observer = new ResizeObserver(fit) // also when its slide is first shown
-  if (root.value) observer.observe(root.value)
   await document.fonts.ready
   fit()
 })
-onBeforeUnmount(() => {
-  observer?.disconnect()
-  clean()
-})
+onBeforeUnmount(() => clean())
 </script>
 
 <style scoped>

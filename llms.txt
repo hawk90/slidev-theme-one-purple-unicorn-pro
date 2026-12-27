@@ -571,7 +571,7 @@ A walk through a screenshot (an Nsight timeline, a dashboard): one spot per clic
 
 ### `<Interactive>`
 
-Something live (its slot: an explorer, a diagram editor, a widget) that has a still for exports. In the room it shows the slot, or with `dialog`, the still, and a click opens the slot in a dialog over the slide (Esc or a click outside closes it). Exports show the still.
+Something live (its slot: an explorer, a diagram editor, a widget) that has a still for exports. In the room it shows the slot, or with `dialog`, the still, and a click opens the slot in a dialog over the slide (Esc, a click outside or another slide closes it). Exports show the still.
 
 | Prop | Type | Default | |
 |---|---|---|---|
@@ -619,7 +619,7 @@ A live site in a browser bar, with a way out when the network fails: a status do
 | `poster` | String | `""` | The still for exports (and the video's first frame) |
 | `scale` | Number | `1` | The page's zoom: 0.5 shows a 2× wider page |
 | `src` (required) | String |  |  |
-| `timeout` | Number | `8000` | ms to wait for the page before switching to the video |
+| `timeout` | Number | `8000` | ms to wait for the page, once its slide is shown, before switching to the video |
 | `video` | String | `""` | A recording to fall back on |
 | `width` | String | `"100%"` |  |
 

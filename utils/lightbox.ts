@@ -1,10 +1,12 @@
 // A lightbox: a click on an image opens it full screen; on a link marked
 // `.preview` (or data-preview), the linked page opens in a frame instead of a
-// new tab. A click, Esc or the ✕ closes it; while it's open, the keys don't
+// new tab. A click, Esc or the ✕ closes it, and so does going to another slide; while it's open, the keys don't
 // reach the slides. Which images: those with class `lightbox`, or every image
 // on the slides with `lightbox: true` in the headmatter (not the logo or a
 // QR code).
 
+import type { Ref } from 'vue'
+import { watch } from 'vue'
 import { SLIDESHOW_ID } from './slidev-dom'
 
 const SKIP = '.slide-footer-logo, .qr-code img, .person-avatar, .team-avatar, .speech-avatar, .no-lightbox'
@@ -42,15 +44,16 @@ function showOverlay({ content, label }: Preview): () => void {
   // capture: Esc closes, and no key moves the slides behind it
   document.addEventListener('keydown', (e) => {
     e.stopPropagation()
+    if (e.metaKey || e.ctrlKey || e.altKey || /^F\d/.test(e.key)) return // the browser's own
     e.preventDefault()
-    if (e.key === 'Escape') close()
+    if (['Escape', 'Enter', ' '].includes(e.key)) close() // (the ✕ has the focus)
   }, { capture: true, signal: over.signal })
   document.body.append(overlay)
   button.focus()
   return close
 }
 
-export function watchLightbox(all: boolean): () => void {
+export function watchLightbox(all: boolean, currentPage: Ref<number>): () => void {
   let close = () => {}
   const onClick = (e: MouseEvent) => {
     const target = e.target as HTMLElement
@@ -62,10 +65,12 @@ export function watchLightbox(all: boolean): () => void {
     close = showOverlay(preview)
   }
   document.addEventListener('click', onClick, true)
+  const stopPage = watch(currentPage, () => close())
   // a hint for the images that open
   document.documentElement.classList.toggle('lightbox-all', all)
   return () => {
     close()
+    stopPage()
     document.removeEventListener('click', onClick, true)
     document.documentElement.classList.remove('lightbox-all')
   }

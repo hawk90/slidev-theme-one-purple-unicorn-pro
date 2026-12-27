@@ -14,8 +14,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useClickSteps } from '../utils/click-steps'
+import { onResize } from '../utils/element-size'
 import { richText } from '../utils/rich-text'
 
 interface Turn { role?: 'user' | 'agent' | 'tool' | 'system', text?: string, name?: string }
@@ -48,10 +49,7 @@ async function follow() {
   above.value = [...el.children].filter(c => (c as HTMLElement).offsetTop + (c as HTMLElement).offsetHeight <= top + 2).length
 }
 watch(count, follow)
-// a slide is mounted before it is shown, without a size to measure yet
-const resized = new ResizeObserver(follow)
-onMounted(() => resized.observe(scroller.value!))
-onBeforeUnmount(() => resized.disconnect())
+onResize(() => [scroller.value], follow)
 </script>
 
 <style scoped>

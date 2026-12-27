@@ -45,6 +45,7 @@ describe('encodeQr', () => {
 describe('richText', () => {
   it('escapes HTML', () => assert.equal(richText('<b>&"'), '&lt;b&gt;&amp;&quot;'))
   it('x^2 → superscript', () => assert.equal(richText('O(n^2)'), 'O(n<sup>2</sup>)'))
+  it('10^-6 too', () => assert.equal(richText('10^-6 s'), '10<sup>-6</sup> s'))
   it('$…$ → plain until KaTeX has loaded, then KaTeX', async () => {
     assert.equal(richText('cost $O(n^2)$'), 'cost O(n<sup>2</sup>)')
     await loadKatex()

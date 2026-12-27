@@ -42,8 +42,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import { resolveAssetUrl, useNav } from '@slidev/client'
+import { onSlideShown } from '../utils/slide-motion'
 
 const props = defineProps({
   src: { type: String, required: true },
@@ -58,7 +59,7 @@ const props = defineProps({
   scale: { type: Number, default: 1 },
   /** Pixels hidden at the page's top */
   crop: { type: Number, default: 0 },
-  /** ms to wait for the page before switching to the video */
+  /** ms to wait for the page, once its slide is shown, before switching to the video */
   timeout: { type: Number, default: 8000 },
 })
 
@@ -68,18 +69,21 @@ const state = ref<'connecting' | 'live' | 'offline'>('connecting')
 const showVideo = ref(false)
 
 let timer = 0
-onMounted(() => {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return offline()
+const giveUp = () => clearTimeout(timer)
+// (a lazy iframe loads only then)
+onSlideShown(() => {
+  if (state.value !== 'connecting') return
+  if (!navigator.onLine) return offline()
   timer = window.setTimeout(() => { if (state.value === 'connecting') offline() }, props.timeout)
-})
-onUnmounted(() => clearTimeout(timer))
+}, giveUp)
+onUnmounted(giveUp)
 
 function offline() {
   state.value = 'offline'
   if (props.video) showVideo.value = true
 }
 function loaded() {
-  clearTimeout(timer)
+  giveUp()
   state.value = 'live'
 }
 

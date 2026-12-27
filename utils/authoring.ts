@@ -34,6 +34,13 @@ function markMissing(img: HTMLImageElement) {
   console.warn(`[theme] missing asset: ${src}`)
 }
 
+/** The picture is there after all (its path was corrected) */
+function unmarkMissing(img: HTMLImageElement) {
+  if (!img.classList.contains('asset-missing')) return
+  img.classList.remove('asset-missing')
+  if (img.previousElementSibling?.classList.contains('asset-missing-note')) img.previousElementSibling.remove()
+}
+
 const failed = (img: HTMLImageElement) => img.complete && img.naturalWidth === 0 && !!img.getAttribute('src')
 
 /**
@@ -42,8 +49,10 @@ const failed = (img: HTMLImageElement) => img.complete && img.naturalWidth === 0
  */
 export function watchMissingAssets(currentPage: Ref<number>): () => void {
   const onError = (e: Event) => { if (e.target instanceof HTMLImageElement) markMissing(e.target) }
+  const onLoad = (e: Event) => { if (e.target instanceof HTMLImageElement) unmarkMissing(e.target) }
   const sweep = () => document.querySelectorAll<HTMLImageElement>('.slidev-page img:not(.asset-missing)').forEach(img => failed(img) && markMissing(img))
   document.addEventListener('error', onError, true)
+  document.addEventListener('load', onLoad, true)
   sweep()
   let timer: ReturnType<typeof setTimeout> | undefined
   const stopPage = watch(currentPage, () => { clearTimeout(timer); timer = setTimeout(sweep, 600) })
@@ -51,5 +60,6 @@ export function watchMissingAssets(currentPage: Ref<number>): () => void {
     stopPage()
     clearTimeout(timer)
     document.removeEventListener('error', onError, true)
+    document.removeEventListener('load', onLoad, true)
   }
 }

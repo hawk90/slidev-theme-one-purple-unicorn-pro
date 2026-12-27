@@ -1,6 +1,8 @@
 // <Benchmark> rows: bar lengths, the winner, and each result against the
 // baseline (the first).
 
+import { toNumber } from './number.ts'
+
 export interface BenchmarkRow { label: string, share: number, winner: boolean, text: string, ratio: string }
 
 /** Three digits, without trailing zeros */
@@ -13,7 +15,7 @@ function fmt(n: number) {
 const isValid = (v: number) => Number.isFinite(v) && v > 0
 
 export function benchmarkRows(results: { label: string, value: number }[], lowerIsBetter = true, unit = ''): BenchmarkRow[] {
-  const values = results.map(r => Number(r.value))
+  const values = results.map(r => toNumber(r.value))
   const valid = values.filter(isValid)
   if (!valid.length) return results.map(({ label }) => ({ label, share: 0, winner: false, text: '', ratio: '' }))
   const max = Math.max(...valid)

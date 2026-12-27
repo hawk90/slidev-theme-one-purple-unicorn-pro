@@ -32,7 +32,7 @@ export function startDeckFeatures(nav: ReturnType<typeof useNav>, headmatter: In
     [!presenting && !isOff(headmatter.printUrls), watchPrintLinks],
     [presenting, watchSlideArrival],
     [presenting, () => watchStaggerClicks(currentPage, clicks)],
-    [presenting, () => watchLightbox(isOn(headmatter.lightbox))],
+    [presenting, () => watchLightbox(isOn(headmatter.lightbox), currentPage)],
     [presenting && morphs, () => watchCodeMorph(Number(configs.magicMoveDuration) || 800)],
     [presenting && uses('glossary'), () => watchGlossary(no => glossaryEntries(headmatter.glossary, own(no).glossary))],
     [audience && uses('playground'), () => watchPlaygrounds(no => playgroundLangs(own(no).playground ?? headmatter.playground))],

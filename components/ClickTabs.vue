@@ -39,8 +39,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useClickParts } from '../utils/click-steps'
+import { onResize } from '../utils/element-size'
 import { releaseMouseFocus } from '../utils/pointer'
 
 const props = defineProps({
@@ -75,15 +76,7 @@ function place(glide: boolean) {
   }
 }
 watch(active, () => place(settled.value), { flush: 'post' })
-let sizes: ResizeObserver | undefined
-onMounted(async () => {
-  await nextTick() // the tab of the click the slide opens at
-  if (!bar.value) return
-  place(false)
-  sizes = new ResizeObserver(() => place(false))
-  bar.value.querySelectorAll('.click-tab').forEach(t => sizes!.observe(t))
-})
-onBeforeUnmount(() => sizes?.disconnect())
+onResize(() => bar.value?.querySelectorAll('.click-tab') ?? [], () => place(false))
 
 // A click on a tab goes to its step (the slide's click count follows), or
 // just shows it without steps

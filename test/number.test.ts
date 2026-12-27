@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { durationMs, formatNumber, parseNumber } from '../utils/number.ts'
+import { durationMs, formatNumber, parseNumber, toNumber } from '../utils/number.ts'
 
 describe('parseNumber', () => {
   it('prefix, value, suffix, decimals, grouping', () => {
@@ -24,6 +24,15 @@ describe('parseNumber', () => {
     assert.deepEqual(parseNumber('v2.0.1'), { prefix: 'v', value: 2, suffix: '.1', decimals: 1, grouping: false })
     assert.equal(parseNumber('12,34')?.value, 12)
     assert.equal(parseNumber('1,0245')?.value, 1)
+  })
+})
+
+describe('toNumber', () => {
+  it('a number, or text with one in it', () => {
+    for (const [v, n] of [[3, 3], ['1,024', 1024], ['5 GB', 5], ['1e5', 1e5], ['-2.5', -2.5], ['$4.2M', 4.2]] as const) assert.equal(toNumber(v), n)
+  })
+  it('NaN where there is none', () => {
+    for (const v of [null, undefined, '', ' ', 'n/a', Number.NaN]) assert.ok(Number.isNaN(toNumber(v)), String(v))
   })
 })
 

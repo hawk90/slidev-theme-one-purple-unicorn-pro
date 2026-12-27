@@ -2,14 +2,14 @@
   <!-- Something live (its slot: an explorer, a diagram editor, a widget) that
        has a still for exports. In the room it shows the slot, or with
        `dialog`, the still, and a click opens the slot in a dialog over the
-       slide (Esc or a click outside closes it). Exports show the still. -->
+       slide (Esc, a click outside or another slide closes it). Exports show the still. -->
   <div class="interactive" :style="{ width }">
-    <img v-if="print || dialog" :src="resolveAssetUrl(image)" :alt="alt" class="ia-still" :class="{ 'ia-open': dialog && !print }" @click="open">
+    <img v-if="print || dialog" :src="resolveAssetUrl(image)" :alt="alt" class="ia-still" :class="{ 'ia-open': opens }" v-bind="opens ? { role: 'button', tabindex: 0 } : {}" @click="open" @keydown.enter="open">
     <slot v-else />
-    <span v-if="dialog && !print" class="ia-hint">click to explore</span>
+    <span v-if="opens" class="ia-hint">click to explore</span>
     <Teleport to="body">
-      <div v-if="shown" class="ia-dialog" role="dialog" :aria-label="alt" @click.self="shown = false">
-        <div class="ia-panel">
+      <div v-if="shown" class="ia-dialog" role="dialog" aria-modal="true" :aria-label="alt" @click.self="shown = false" @keydown.stop>
+        <div ref="panel" class="ia-panel" tabindex="-1">
           <button type="button" class="ia-close" aria-label="Close" @click="shown = false">×</button>
           <slot />
         </div>
@@ -21,6 +21,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { resolveAssetUrl, useNav } from '@slidev/client'
+import { onSlideShown } from '../utils/slide-motion'
 
 const props = defineProps({
   /** The still, for exports (and the dialog's preview) */
@@ -33,18 +34,23 @@ const props = defineProps({
 
 const { isPrintMode } = useNav()
 const print = computed(() => isPrintMode.value)
+const opens = computed(() => props.dialog && !print.value)
 const shown = ref(false)
+const panel = ref<HTMLElement>()
 
-function open() { if (props.dialog && !print.value) shown.value = true }
+function open() { if (opens.value) shown.value = true }
 
 // Esc closes the dialog (and doesn't reach the slides)
 function key(e: KeyboardEvent) {
   if (e.key === 'Escape') { e.stopPropagation(); shown.value = false }
 }
 watch(shown, (v) => {
+  // the keys pressed in it are its own
+  panel.value?.focus()
   if (v) window.addEventListener('keydown', key, true)
   else window.removeEventListener('keydown', key, true)
-})
+}, { flush: 'post' })
+onSlideShown(() => {}, () => { shown.value = false })
 onUnmounted(() => window.removeEventListener('keydown', key, true))
 </script>
 
@@ -92,6 +98,7 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
   background: var(--bg-primary, #fff);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   overflow: auto;
+  outline: none;
 }
 .ia-panel > :deep(iframe) { width: 100%; height: 100%; border: 0; }
 

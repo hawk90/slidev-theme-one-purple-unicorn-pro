@@ -7,12 +7,31 @@
 
 import type { Ref } from 'vue'
 import { onMounted, onScopeDispose, ref } from 'vue'
-import { onSlideEnter, onSlideLeave } from '@slidev/client'
+import { onSlideEnter, onSlideLeave, useSlideContext } from '@slidev/client'
 import { isPrintMode } from './print-mode'
 import { NOT_SHOWN, PAGE_CLASS } from './slidev-dom'
 
 /** Nothing moves: an export, or reduced motion */
 export const isStill = () => isPrintMode() || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Whether this is a copy in an overview, or the presenter's next slide: it never arrives */
+export function isPreview(): boolean {
+  try { return ['overview', 'previewNext'].includes(useSlideContext().$renderContext.value) }
+  catch { return false } // outside a slide
+}
+
+/** Each time the slide around this component is shown, and left; outside a
+ *  slide (a global layer) it is shown as it mounts. Slidev mounts slides ahead,
+ *  so what starts on mount starts unseen */
+export function onSlideShown(enter: () => void, leave = () => {}) {
+  try {
+    onSlideEnter(enter)
+    onSlideLeave(leave)
+  }
+  catch {
+    onMounted(enter)
+  }
+}
 
 /** Runs `then` once nothing around `el` hides it; returns how to give up */
 function whenShown(el: Element, then: () => void): () => void {
@@ -64,16 +83,10 @@ export function onSlideArrival(el: Ref<HTMLElement | null | undefined>, reset: (
       giveUp = () => page.removeEventListener('slide-arrived', arrived)
     })
   }
-  try {
-    onSlideEnter(enter)
-    onSlideLeave(() => {
-      away()
-      leave()
-    })
-  }
-  catch {
-    onMounted(enter)
-  }
+  onSlideShown(enter, () => {
+    away()
+    leave()
+  })
 }
 
 /**

@@ -28,7 +28,7 @@ const plain = (s: string) => s
   .split(/(`[^`]+`)/)
   .map(part => part.length > 2 && part.startsWith('`') && part.endsWith('`')
     ? `<code>${escapeHtml(part.slice(1, -1))}</code>`
-    : escapeHtml(part).replace(/\^(\w+)/g, '<sup>$1</sup>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'))
+    : escapeHtml(part).replace(/\^(-?\w+)/g, '<sup>$1</sup>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'))
   .join('')
 
 // Render component prop text: $...$ as KaTeX math, the rest as escaped text

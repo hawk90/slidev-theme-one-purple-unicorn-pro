@@ -3,6 +3,9 @@
 
 import { onBeforeUnmount, ref } from 'vue'
 
+/** Under way, and not for ever (a cursor that blinks) */
+export const isMoving = (a: Animation) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity
+
 export function useAnimations() {
   let running: Animation[] = []
   const stop = () => {

@@ -12,12 +12,13 @@
 
 <script setup lang="ts">
 import { useDarkMode } from '@slidev/client'
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import { easingOf, SERIES_COLORS } from '../utils/chart'
+import { onResize } from '../utils/element-size'
 import type { EChartTheme } from '../utils/echart-option'
 import { themedOption } from '../utils/echart-option'
 import { durationMs } from '../utils/number'
-import { isStill, onSlideArrival } from '../utils/slide-motion'
+import { isPreview, isStill, onSlideArrival } from '../utils/slide-motion'
 
 const props = defineProps({
   /** An ECharts option object */
@@ -77,16 +78,16 @@ async function draw(replay = false) {
 // Animated: empty while the slide comes in, drawn once it has arrived, again
 // on each visit (the entrance is seen). Still: drawn when it has a size (its
 // slide shows).
-let sizes: ResizeObserver | undefined
-onMounted(() => {
-  sizes = new ResizeObserver(() => { if (isStill()) draw(); else if (root.value?.offsetWidth) chart?.resize() })
-  if (root.value) sizes.observe(root.value)
+const preview = isPreview()
+onResize(() => [root.value], () => {
+  if (isStill() || preview) draw()
+  else if (root.value?.offsetWidth) chart?.resize()
 })
 onSlideArrival(root, () => chart?.clear(), () => draw(true))
 watch(() => props.option, () => draw(), { deep: true })
 const { isDark } = useDarkMode()
 watch(isDark, () => draw(), { flush: 'post' }) // its colors are read, not CSS
-onBeforeUnmount(() => { sizes?.disconnect(); chart?.dispose() })
+onBeforeUnmount(() => chart?.dispose())
 </script>
 
 <style scoped>

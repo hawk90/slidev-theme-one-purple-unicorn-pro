@@ -1,6 +1,7 @@
 // Scales and shapes for the dependency-free charts (Chart.vue, Radar.vue).
 
 import { colorValue } from './colors.ts'
+import { toNumber } from './number.ts'
 
 /** A "nice" upper bound and tick step for values up to `max` (1, 2, 2.5, 5 × 10ⁿ) */
 export function niceScale(max: number, ticks = 4): { top: number, step: number } {
@@ -26,22 +27,19 @@ export function niceDomain(min: number, max: number, ticks = 4): { bottom: numbe
 
 export interface Series { name: string, values: number[], color?: string }
 
-const isGap = (v: unknown) => v == null || v === ''
-const toValue = (v: unknown) => (isGap(v) ? Number.NaN : Number(v))
-
-/** `data` as series: a list of numbers is one series, else [{ name, values, color }].
- *  A missing value (null) is NaN: a gap */
 /** A flat list of every series' values, split by series again */
 export function valuesBySeries(series: Series[], flat: number[]): number[][] {
   let taken = 0
   return series.map(({ values }) => flat.slice(taken, taken += values.length))
 }
 
+/** `data` as series: a list of numbers is one series, else [{ name, values, color }].
+ *  A missing value (null, '') is NaN: a gap */
 export function toSeries(data: unknown): Series[] {
   if (!Array.isArray(data) || !data.length) return []
-  if (data.every(v => isGap(v) || typeof v === 'number' || (typeof v === 'string' && !Number.isNaN(Number(v)))))
-    return [{ name: '', values: data.map(toValue) }]
-  return data.filter(s => s && typeof s === 'object').map((s: any) => ({ name: String(s.name ?? ''), values: Array.from(s.values ?? [], toValue), color: s.color }))
+  if (data.every(v => typeof v !== 'object' || v === null))
+    return [{ name: '', values: data.map(toNumber) }]
+  return data.filter(s => s && typeof s === 'object').map((s: any) => ({ name: String(s.name ?? ''), values: Array.from(s.values ?? [], toNumber), color: s.color }))
 }
 
 /** Points of a radar polygon: one value per axis, 0..max on radius r, clockwise from the top */
