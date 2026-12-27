@@ -11,7 +11,8 @@ import { canRedraw, noPseudoClass } from './print-canvas'
 import { isPrintMode, onPrintModeChange } from './print-mode'
 import { addHold, hold, isHolding, release, removePageHold, slidesLoaded } from './export-hold'
 import { CHROME_CLASS } from './layouts'
-import { LAYOUT_CLASS, LOADING_CLASS, SLIDE_NO_ATTR } from './slidev-dom'
+import { record, undoAll } from './dom-journal'
+import { HIDDEN_SLIDE, LAYOUT_CLASS, LOADING_CLASS, SLIDE_NO_ATTR } from './slidev-dom'
 import { nextTick } from 'vue'
 import { katexSettled } from './rich-text'
 
@@ -19,10 +20,14 @@ const OWN = 'canvas.print-gradient-text, canvas.print-ring, canvas.print-shadows
 // Slide content and the theme's slide chrome (global-top / global-bottom)
 const SLIDE = `.${LAYOUT_CLASS}, .${CHROME_CLASS}`
 
-// Slide elements in `root` (the root itself included)
-function slideElements(root: Element | Document) {
-  const all = root instanceof Element ? [root, ...root.querySelectorAll('*')] : [...root.querySelectorAll('*')]
-  return all.filter(el => el.closest(SLIDE) && !el.matches(OWN)) as HTMLElement[]
+// The elements of the slides in `root` (itself included) that are shown
+function slideElements(root: Element | Document): HTMLElement[] {
+  const inSlide = root instanceof Element && root.closest(SLIDE)
+  const slides = inSlide ? [root] : [...root.querySelectorAll(SLIDE)].filter(s => !s.parentElement?.closest(SLIDE))
+  return slides
+    .filter(s => !s.closest(HIDDEN_SLIDE))
+    .flatMap(s => [s, ...s.querySelectorAll('*')])
+    .filter(el => !el.matches(OWN)) as HTMLElement[]
 }
 
 // Every redraw step only replaces an effect once its image is complete, so a
@@ -40,56 +45,20 @@ function report(e: unknown) {
   if (failures++ < 3) console.warn('[theme] PDF export: an effect is left as CSS:', e)
 }
 
-// What the redraws changed, so a pass can be undone (see watchColorScheme):
-// each attribute's value before the first change, and the nodes added
-const journal = new Map<Element, Map<string, string | null>>()
-const addedNodes: Node[] = []
-
-function redraw(root: Element | Document) {
-  const recorder = new MutationObserver(() => {})
-  recorder.observe(document.body, { subtree: true, childList: true, attributes: true, attributeOldValue: true })
-  try {
-    redrawEffects(root)
+// Pseudo-elements: gradient ones become real elements, masked rings images
+function redrawPseudos(el: HTMLElement) {
+  if (el.hasAttribute(PSEUDO) || el.closest(`[${GRADIENT_DONE}]`)) return
+  for (const which of ['::before', '::after'] as const) {
+    if (el.classList.contains(noPseudoClass(which))) continue
+    const ps = getComputedStyle(el, which)
+    if (ps.content === 'none') continue
+    attempt(() => materializePseudo(el, which, ps))
+    if (!el.hasAttribute(RING_DONE)) attempt(() => redrawRing(el, which, ps))
   }
-  finally {
-    for (const r of recorder.takeRecords()) {
-      if (r.type === 'childList') {
-        addedNodes.push(...r.addedNodes)
-        continue
-      }
-      const el = r.target as Element
-      const attrs = journal.get(el) ?? journal.set(el, new Map()).get(el)!
-      if (!attrs.has(r.attributeName!)) attrs.set(r.attributeName!, r.oldValue)
-    }
-    recorder.disconnect()
-  }
-}
-
-// Put the slides back as they were before any redraw
-function undoRedraws() {
-  for (const n of addedNodes.reverse()) n.parentNode?.removeChild(n)
-  addedNodes.length = 0
-  for (const [el, attrs] of journal) {
-    for (const [name, value] of attrs) {
-      if (value === null) el.removeAttribute(name)
-      else el.setAttribute(name, value)
-    }
-  }
-  journal.clear()
 }
 
 function redrawEffects(root: Element | Document) {
-  // Pseudo-elements: gradient ones become real elements, masked rings images
-  for (const el of slideElements(root)) {
-    if (el.hasAttribute(PSEUDO) || el.closest(`[${GRADIENT_DONE}]`)) continue
-    for (const which of ['::before', '::after'] as const) {
-      if (el.classList.contains(noPseudoClass(which))) continue
-      const ps = getComputedStyle(el, which)
-      if (ps.content === 'none') continue
-      attempt(() => materializePseudo(el, which, ps))
-      if (!el.hasAttribute(RING_DONE)) attempt(() => redrawRing(el, which, ps))
-    }
-  }
+  slideElements(root).forEach(redrawPseudos)
   // Then each element once: its box shadow, its gradient text, and its text
   // shadow, which is drawn after all are read (see redrawTextShadows)
   const textShadows: TextShadowJob[] = []
@@ -103,6 +72,11 @@ function redrawEffects(root: Element | Document) {
     if (isGradientText(s) && !editable && !el.closest(`[${GRADIENT_DONE}]`)) attempt(() => redrawGradientText(el, s))
   }
   redrawTextShadows(textShadows, report)
+}
+
+function redraw(roots: (Element | Document)[]) {
+  fitMarked(document) // `fit: true` slides shrink first (utils/autofit.ts)
+  record(() => roots.forEach(redrawEffects))
 }
 
 let editable = false
@@ -139,74 +113,72 @@ function watchColorScheme(onChange: () => void) {
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 }
 
+// Calls back with the elements the page gets (not the theme's own), and with a
+// slide that is shown now: in hash router mode `--per-slide` stays on one page
+function watchContent(onNew: (els: Element[]) => void) {
+  const isContent = (n: Node): n is Element =>
+    n instanceof Element && !n.matches(`${OWN}, [${PSEUDO}], .${LOADING_CLASS}`)
+  const shown = ({ target, oldValue }: MutationRecord) => {
+    const slide = target as Element
+    return slide.matches(`[${SLIDE_NO_ATTR}]`) && !slide.matches(HIDDEN_SLIDE) && /display: none/.test(oldValue ?? '')
+  }
+  new MutationObserver((mutations) => {
+    const els = mutations.flatMap(m => (m.type === 'childList' ? [...m.addedNodes].filter(isContent) : shown(m) ? [m.target as Element] : []))
+    if (els.length) onNew(els)
+  }).observe(document.body, { childList: true, subtree: true, attributeFilter: ['style'], attributeOldValue: true })
+}
+
+const SETTLE_MS = 300
+
 // Redraws: a full pass once the slides have settled, then only what is added
-// later (e.g. another range on the browser export page). `pending` is null
-// until the full pass, then the roots added since the last pass.
+// or shown later (e.g. another range on the browser export page).
 function start() {
   watchEditableExport()
   hold()
 
-  let pending: Set<Element> | null = null
+  let added: Set<Element> | null = null // null until the full pass
   let timer: number | undefined
-  let waiting = false // for the slides: keep holding
   const schedule = () => {
     clearTimeout(timer)
-    timer = window.setTimeout(async () => {
-      waiting = false
-      try {
-        await document.fonts.ready
-        if (!isPrintMode() || !canRedraw()) return
-        if (pending === null && !slidesLoaded()) {
-          waiting = true
-          schedule() // still compiling (Slidev shows nothing, then its own loading)
-          return
-        }
-        if (pending === null) {
-          // KaTeX loads on demand (rich-text.ts): let the props' math render
-          await katexSettled()
-          await nextTick()
-          pending = new Set()
-          fitMarked(document) // `fit: true` slides shrink first (utils/autofit.ts)
-          redraw(document)
-          return
-        }
-        const roots = [...pending].filter(r => r.isConnected)
-        pending.clear()
-        for (const r of roots) {
-          if (!roots.some(o => o !== r && o.contains(r))) { fitMarked(document); redraw(r) }
-        }
-      }
-      catch (e) {
-        report(e)
-      }
-      finally {
-        if (!waiting) release()
-      }
-    }, 300)
+    timer = window.setTimeout(() => run().catch(report).then(waiting => waiting || release()), SETTLE_MS)
   }
 
-  new MutationObserver((mutations) => {
-    let added = false
-    for (const m of mutations) {
-      m.addedNodes.forEach((n) => {
-        if (!(n instanceof Element) || n.matches(OWN) || n.hasAttribute(PSEUDO) || n.matches(`.${LOADING_CLASS}`)) return
-        if (isHolding()) {
-          if (n.matches(`[${SLIDE_NO_ATTR}]`)) addHold(n)
-          n.querySelectorAll(`[${SLIDE_NO_ATTR}]`).forEach(addHold)
-        }
-        pending?.add(n)
-        added = true
-      })
+  /** True: still waiting for the slides, keep holding */
+  async function run() {
+    await document.fonts.ready
+    if (!isPrintMode() || !canRedraw()) return false
+    if (added) {
+      const roots = [...added].filter((r, _, all) => r.isConnected && !all.some(o => o !== r && o.contains(r)))
+      added.clear()
+      redraw(roots)
+      return false
     }
-    if (added) schedule()
-  }).observe(document.body, { childList: true, subtree: true })
+    if (!slidesLoaded()) {
+      schedule() // still compiling (Slidev shows nothing, then its own loading)
+      return true
+    }
+    // KaTeX loads on demand (rich-text.ts): let the props' math render
+    await katexSettled()
+    await nextTick()
+    added = new Set()
+    redraw([document])
+    return false
+  }
+
+  watchContent((els) => {
+    for (const el of els) {
+      added?.add(el)
+      if (isHolding()) [el, ...el.querySelectorAll('*')].filter(e => e.hasAttribute(SLIDE_NO_ATTR)).forEach(addHold)
+    }
+    schedule()
+  })
   schedule()
 
   watchColorScheme(() => {
-    if (pending === null) return // no pass yet: the first one sees the new scheme
+    if (!added) return // no pass yet: the first one sees the new scheme
     hold()
-    undoRedraws()
-    pending = null
+    undoAll()
+    added = null
     schedule()
   })
 }

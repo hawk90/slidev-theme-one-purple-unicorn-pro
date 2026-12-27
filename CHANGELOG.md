@@ -45,6 +45,9 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
   too, and `.anim-shimmer` shows no band standing still.
 - **Switching light and dark while presenting**: `<EChart>` takes the new colors, `fit: true` measures
   again. `<EChart>` waits for its slide to show with reduced motion (it drew at size 0).
+- **BibTeX**: a lone `)` in a title no longer ends its entry; quotes inside braces, `#` and entries in
+  parentheses are read (a parser instead of patterns).
+- **Glossary**: a term's first use is marked, also after another term in the same paragraph.
 - **Slide titles as text**: automatic stages, the IDE tabs, screen readers and the handout no longer
   show a title's Markdown or HTML (`` `cuBLAS` ``, `<br>`).
 - **`<ClickTabs>`** (#210): one underline glides to the active tab.
@@ -58,6 +61,8 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
 - **Long decks** (#287, #288): glossary, playground buttons and code morphing look only at the slide
   that changed, and the stage indicator no longer makes the browser restyle every visited slide.
   Per navigation in the 180-slide example: style work 25 → 8 ms.
+- **PDF or PNG with `--per-slide`**: only the slide being captured is waited for and redrawn, not the whole
+  deck again for each page.
 
 ### Development
 

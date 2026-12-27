@@ -7,7 +7,7 @@
 // the theme's index.html puts the first hold in the page for that, with a
 // 20 s timer of its own in case this code never runs (keep HOLD_MS under it).
 
-import { LOADING_CLASS, SLIDE_NO_ATTR } from './slidev-dom'
+import { HIDDEN_SLIDE, LOADING_CLASS, SLIDE_NO_ATTR } from './slidev-dom'
 
 const HOLD_MS = 15000
 const PAGE_HOLD_ID = 'theme-export-hold'
@@ -45,11 +45,14 @@ export function release() {
   holds.clear()
 }
 
-/** The slides are on the page with their content: Slidev shows nothing for a
- *  slide still compiling, then its own loading placeholder (not our holds) */
+const shown = (selector: string) =>
+  [...document.querySelectorAll<HTMLElement>(selector)].filter(el => !el.closest(HIDDEN_SLIDE))
+
+/** The shown slides have their content: Slidev shows nothing for a slide still
+ *  compiling, then its own loading placeholder (not our holds) */
 export function slidesLoaded() {
-  const slides = [...document.querySelectorAll(`[${SLIDE_NO_ATTR}]`)]
+  const slides = shown(`[${SLIDE_NO_ATTR}]`)
   return slides.length > 0
     && slides.every(slide => [...slide.children].some(c => !holds.has(c as HTMLElement)))
-    && [...document.querySelectorAll<HTMLElement>(`.${LOADING_CLASS}`)].every(el => holds.has(el))
+    && shown(`.${LOADING_CLASS}`).every(el => holds.has(el))
 }
