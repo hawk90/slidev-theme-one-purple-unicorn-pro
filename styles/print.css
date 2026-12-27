@@ -16,6 +16,11 @@
 }
 .print-mode #slide-container { overflow: visible; }
 
+/* All slides on one page of HTML: each is one piece. Otherwise Chromium splits
+   what would cross the paper's edge before its transform (a rail at top: 50 %
+   moved up by half its height), and moves the rest down */
+.print-slide-container:has(> .slidev-page) { contain: size; }
+
 /* Links print as "text (url)" (utils/print-links.ts marks them) */
 .print-mode .print-url {
   font-size: 0.8em;

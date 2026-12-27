@@ -47,6 +47,8 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
   again. `<EChart>` waits for its slide to show with reduced motion (it drew at size 0).
 - **PDF with `--per-slide`**: slides are drawn at full size (they were at 99.8 %, with a hairline of black
   on every side).
+- **PDF in one piece**: a tall section rail (`stagePosition: left` / `right`) is no longer cut in two and moved
+  down.
 - **BibTeX**: a lone `)` in a title no longer ends its entry; quotes inside braces, `#` and entries in
   parentheses are read (a parser instead of patterns).
 - **Glossary**: a term's first use is marked, also after another term in the same paragraph.
