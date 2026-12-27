@@ -2,7 +2,6 @@
    .box-shell, .tint-pill / .tint-chip, .alert-*. Loaded right after main.css
    (styles.css); hover and animation utilities, later, override them. */
 
-/* Cards */
 .card {
   background: var(--bg-secondary);
   border: 1px solid var(--border-default);
@@ -13,7 +12,6 @@
   position: relative;
   overflow: hidden;
 }
-
 
 .card:hover {
   transform: translateY(calc(-1 * var(--card-hover-lift, 2px)));
@@ -59,7 +57,6 @@
   text-align: right;
 }
 
-/* Alert Boxes */
 .alert {
   padding: var(--alert-padding, 1rem 1.5rem);
   margin: var(--alert-margin, 1.5rem 0);
@@ -90,7 +87,6 @@
   border-color: var(--error);
   color: var(--text-primary);
 }
-
 
 /* v-mark (Slidev's hand-drawn marks): the accent by default, and its color
    modifiers (v-mark.red …) in the theme's palette. Marks are strokes, not

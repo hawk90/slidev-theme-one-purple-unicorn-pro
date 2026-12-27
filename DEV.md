@@ -31,32 +31,6 @@ npm run dev          # http://localhost:3031 (slides.md, theme: ../)
 - 테마 파일(CSS, Vue)을 수정하면 HMR로 바로 반영돼요. 새 파일이나 의존성을 추가했을 때는 서버를 재시작하세요.
 - `example/slides.md`가 모든 레이아웃·컴포넌트·효과의 데모예요. 기능을 추가하면 여기에도 슬라이드를 추가하세요.
 
-## 파일 구조
-
-```
-slidev-theme-one-purple-unicorn-pro/
-├── package.json         # 테마 설정(slidev 필드: 폰트, colorSchema), 배포 파일 목록
-├── styles.css           # CSS 엔트리 (import 순서가 우선순위에 영향)
-├── styles/
-│   ├── colors.css       # 색 토큰 (다크 기본값)
-│   ├── light-theme.css  # 라이트 모드 팔레트 재정의, 루트 복사본(--_root-*), 어두운 레이아웃 복원
-│   ├── content.css      # 본문 슬라이드 공통 스타일 (slide-bare 제외)
-│   ├── main.css         # 타이포그래피, 링크, 목록, 이미지, 표, 인용, 구분선
-│   ├── blocks.css       # .card, .box-shell, .tint-chip/.tint-pill, .alert-*
-│   ├── animations.css   # anim-* / hover-* (컴포넌트 스타일보다 뒤에 로드), 효과의 내보내기 정지 화면
-│   ├── layout-fix.css   # 넘침 방지, grid/flex/absolute 가드(변수로 조절)
-│   ├── print.css        # 내보내기 보조(다시 그린 가상 요소 숨김, PWA 알림), 맨 뒤에 로드
-│   └── ...
-├── layouts/             # 레이아웃 (옛 이름은 프리셋 별칭)
-├── components/          # 공개 컴포넌트 (Badge, StoryBox, ...)
-│   └── internal/        # 레이아웃 빌딩 블록 (CenteredSlide, GridColumns, ...)
-├── utils/               # 공용 로직 (레이아웃 목록, $...$ 렌더링, 테두리 빛)
-├── setup/               # Slidev 셋업 (shiki 테마, 앱 셋업)
-├── global-top.vue       # 스테이지 표시
-├── global-bottom.vue    # 진행바, 페이지 번호
-└── example/             # 데모 덱 (배포에는 포함 안 됨)
-```
-
 ## 규칙
 
 - **Slidev 내부에 기대는 곳**: 공개 API가 아니라서 Slidev를 올리면 `npm run check:slidev`(scripts/check-slidev-internals.mjs)로 아직 있는지 확인해요. JS 쪽 이름은 `utils/slidev-dom.ts` 한 곳에 있어요.

@@ -1,8 +1,3 @@
-/* Dark Unicorn Theme - Main Styles */
-
-/* ============================================
-   Base Layout
-   ============================================ */
 .slidev-layout {
   background: var(--slide-bg, var(--dark-bg)); /* light mode: light-theme.css */
   color: var(--text-primary);
@@ -12,10 +7,6 @@
   overflow-wrap: break-word;
 }
 
-
-/* ============================================
-   Typography
-   ============================================ */
 /* Headings break into lines of even length (a two-line title doesn't leave
    one word alone, which Korean titles under keep-all often did); the
    opening full-width punctuation of CJK text starts flush */
@@ -62,11 +53,9 @@
   margin: 1.2rem 0 0.5rem;
 }
 
-/* First h2 right after h1 needs no top margin */
 :where(.slidev-layout, .slidev-page) h1 + h2 {
   margin-top: 0;
 }
-
 
 :where(.slidev-layout, .slidev-page) h3 {
   font-size: 1.1rem;
@@ -75,7 +64,6 @@
   margin: 0.8rem 0 0.3rem;  /* top: subsection separation */
 }
 
-/* First h3 right after h2 needs less top margin */
 :where(.slidev-layout, .slidev-page) h2 + h3 {
   margin-top: 0.3rem;
 }
@@ -111,9 +99,6 @@
   border-radius: 0.25rem;
 }
 
-/* ============================================
-   Links
-   ============================================ */
 :where(.slidev-layout, .slidev-page) a {
   color: var(--primary-400);
   text-decoration: none;
@@ -143,9 +128,6 @@
   scale: 1;
 }
 
-/* ============================================
-   Lists
-   ============================================ */
 :where(.slidev-layout, .slidev-page) ul, :where(.slidev-layout, .slidev-page) ol {
   margin: 0.5rem 0;
   padding-left: 1.5rem;
@@ -193,9 +175,6 @@
   margin-right: 0.5rem;
 }
 
-/* ============================================
-   Images
-   ============================================ */
 /* :where(): a utility class on the image (w-40, mx-0, ...) still wins */
 :where(.slidev-layout, .slidev-page) img {
   display: block;
@@ -207,9 +186,6 @@
   object-fit: contain;
 }
 
-/* ============================================
-   Tables
-   ============================================ */
 :where(.slidev-layout, .slidev-page) table {
   width: 100%;
   border-collapse: separate;
@@ -276,9 +252,6 @@ table.table-dense { margin: 0.25rem 0; }
 .table-auto table,
 table.table-auto { width: auto; }
 
-/* ============================================
-   Blockquotes
-   ============================================ */
 :where(.slidev-layout, .slidev-page) blockquote {
   border-left: 3px solid var(--primary-500);
   background: var(--bg-secondary);
@@ -297,9 +270,6 @@ table.table-auto { width: auto; }
   margin-bottom: 0;
 }
 
-/* ============================================
-   Separator
-   ============================================ */
 :where(.slidev-layout, .slidev-page) hr {
   border: none;
   height: 2px;

@@ -52,7 +52,6 @@ const git = (...a) => execFileSync('git', a, { cwd: repo, encoding: 'utf8' }).tr
 const t0 = Date.now()
 const log = (...m) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...m)
 
-// ---- 1. sources -----------------------------------------------------------
 function prepare(label, fill, cacheName) {
   const dir = path.join(work, label)
   fs.rmSync(dir, { recursive: true, force: true })
@@ -109,7 +108,6 @@ const fromWorktree = dir => {
   }
 }
 
-// ---- 2. capture -----------------------------------------------------------
 const listPngs = d => fs.existsSync(d) ? fs.readdirSync(d).filter(f => /^\d+(\.\d+)?\.png$/.test(f)) : []
 // "4.png" < "4.2.png" < "4.10.png" < "5.png"
 const byState = (x, y) => { const [a, b] = [x, y].map(f => f.replace(/\.png$/, '').split('.').map(Number)); return a[0] - b[0] || (a[1] ?? 0) - (b[1] ?? 0) }
@@ -179,7 +177,6 @@ async function captureDev(deckDir, scheme, dest) {
 
 const capture = engine === 'dev' ? captureDev : captureExport
 
-// ---- 3. compare + report ---------------------------------------------------
 function compare(a, b, scheme) {
   const rows = []
   const names = [...new Set([...listPngs(a), ...listPngs(b)])].sort(byState)
@@ -209,7 +206,6 @@ img{width:100%;border:1px solid #ccc}figure{margin:0}figcaption{text-align:cente
 <h1>${baseRef} (${baseSha.slice(0, 7)}) → working tree</h1>${sec}`
 }
 
-// ---- main ------------------------------------------------------------------
 const baseSha = git('rev-parse', baseRef)
 log(`base ${baseRef} = ${baseSha.slice(0, 7)}, engine ${engine}, modes ${schemes.join('+')}`)
 let baseDeck = null

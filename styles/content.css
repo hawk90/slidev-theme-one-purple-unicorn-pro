@@ -1,4 +1,3 @@
-/* ========== Content Slide Layout ========== */
 /* Styles for content slides — layouts that show regular text/code content.
    Layouts with their own typography/positioning opt out by adding
    `slide-bare` to their root element (see layouts/*.vue). */
@@ -12,7 +11,6 @@
   text-align: left;
 }
 
-/* ========== H1 Absolute Positioning (Content Slides Only) ========== */
 .slidev-layout:not(.slide-bare) h1 {
   position: absolute;
   top: var(--slide-title-top, 15px);
@@ -33,7 +31,6 @@
   margin-top: 0;
 }
 
-/* ========== Content Heading Sizes ========== */
 /* Margins: main.css's (the h2 after the title gets 0 from `h1 + *` above) */
 .slidev-layout:not(.slide-bare) h2 {
   font-size: 1.3em;
@@ -50,12 +47,11 @@
   color: var(--content-h4);
 }
 
-/* ========== Content List Marker Color ========== */
 .slidev-layout:not(.slide-bare) li::marker {
   color: var(--content-marker);
 }
 
-/* ========== Title layouts (cover, intro, section, end: root has `slide-title`) ========== */
+/* Title layouts (cover, intro, section, end: root has `slide-title`) */
 /* Background, centering and text alignment come from CenteredSlide (intro: `align` prop) */
 .slidev-layout.slide-title {
   color: var(--cover-text);
@@ -87,11 +83,6 @@
   font-size: 1.125rem;
 }
 
-/* Title layouts: tables, lists, quotes, links, emphasis */
-/* ============================================
-   Tables
-   ============================================ */
-
 .slidev-layout.slide-title table th {
   background: var(--one-dark-bg-light);
   color: var(--one-dark-blue);
@@ -106,10 +97,6 @@
   background: color-mix(in srgb, var(--border-default) 33%, transparent);
 }
 
-/* ============================================
-   Lists
-   ============================================ */
-
 .slidev-layout.slide-title ul li::marker {
   color: var(--one-dark-cyan);
 }
@@ -118,17 +105,11 @@
   color: var(--one-dark-yellow);
 }
 
-/* ============================================
-   Blockquotes
-   ============================================ */
 .slidev-layout.slide-title blockquote {
   border-left-color: var(--one-dark-magenta);
   color: var(--text-primary);
 }
 
-/* ============================================
-   Links
-   ============================================ */
 .slidev-layout.slide-title a {
   color: var(--one-dark-cyan);
 }
@@ -137,16 +118,10 @@
   color: var(--one-dark-yellow);
 }
 
-/* ============================================
-   Emphasis
-   ============================================ */
-/* strong color: same as main.css default (--one-dark-yellow), no override needed */
-
 .slidev-layout.slide-title em {
   color: var(--one-dark-cyan);
 }
 
-/* ========== Global Heading Line Height ========== */
 :is(.slidev-layout, .slidev-page) h1,
 :is(.slidev-layout, .slidev-page) h2,
 :is(.slidev-layout, .slidev-page) h3,

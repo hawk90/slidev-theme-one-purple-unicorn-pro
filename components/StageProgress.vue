@@ -39,7 +39,6 @@ const { currentLayout, currentFrontmatter, currentPage, go, slides } = useNav()
 const isHidden = computed(() => TITLE_LAYOUTS.includes(currentLayout.value))
 
 const headmatter = headmatterOf(configs)
-// useNav's currentFrontmatter (Slidev 52.18)
 const frontmatter = computed(() => currentFrontmatter.value || {})
 
 // A slide's own `stages` list wins; `stages: auto` (on the slide, or in the
@@ -189,7 +188,6 @@ function goToStage(index: number) {
   height: calc(var(--stage-dot-size, 5px) * 1.2);
 }
 
-/* Base item */
 .stage-item {
   display: flex;
   align-items: center;
@@ -200,7 +198,6 @@ function goToStage(index: number) {
 .stage-clickable {
   cursor: pointer;
   pointer-events: auto;
-  /* Reset button chrome */
   background: none;
   border: 0;
   padding: 0;
@@ -228,7 +225,6 @@ function goToStage(index: number) {
   opacity: 1;
 }
 
-/* Dot */
 .stage-dot {
   display: block;
   width: var(--stage-dot-size, 6px);
@@ -297,7 +293,6 @@ function goToStage(index: number) {
   transition: background var(--transition-base);
 }
 
-/* States */
 .stage-done .stage-dot {
   background: var(--stage-done-color, var(--one-dark-green));
 }

@@ -1,5 +1,3 @@
-/* macOS Style Buttons */
-
 :root {
   /* macOS system colors, deepened so white labels pass WCAG AA (4.5:1):
      Apple's #007AFF / #FF3B30 / #34C759 give 4.02 / 3.55 / 2.22. Now
@@ -19,7 +17,6 @@
   --macos-minimize: #febc2e;
   --macos-maximize: #28c840;
 
-  /* macOS Button Backgrounds */
   --macos-button-bg: rgba(0, 0, 0, 0.05);
   --macos-button-bg-hover: rgba(0, 0, 0, 0.08);
   --macos-button-border: rgba(0, 0, 0, 0.12);
@@ -27,7 +24,6 @@
   --macos-button-bg-active: rgba(0, 0, 0, 0.1);
   --macos-button-text: var(--light-text-primary);
 
-  /* Dark mode variants */
   --macos-dark-button-bg: rgba(255, 255, 255, 0.1);
   --macos-dark-button-bg-hover: rgba(255, 255, 255, 0.15);
   --macos-dark-button-border: rgba(255, 255, 255, 0.2);
@@ -38,8 +34,8 @@
   --_secondary-bg-active: linear-gradient(180deg, #E0E0E2 0%, #D5D5D7 100%);
   --_secondary-border: #C6C6C8;
   --_secondary-fg: #000000;
-  /* Toolbar: a faint fill and border at rest, as current macOS toolbars
-     (it read as plain text on a slide or in a PDF); label 5.5:1 */
+  /* Toolbar: a faint fill and border at rest, as current macOS toolbars,
+     or it reads as plain text on a slide or in a PDF; label 5.5:1 */
   --_toolbar-bg: rgba(0, 0, 0, 0.04);
   --_toolbar-bg-hover: rgba(0, 0, 0, 0.08);
   --_toolbar-bg-active: rgba(0, 0, 0, 0.12);
@@ -71,17 +67,12 @@ html.dark,
   --_toolbar-fg-hover: #FFFFFF;
 }
 
-/* ============================================
-   Base macOS Button Style
-   ============================================ */
 .btn-macos {
-  /* Typography */
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
   font-size: var(--macos-font-size, 13px);
   font-weight: 400;
   letter-spacing: -0.01em;
 
-  /* Layout */
   padding: var(--macos-padding, 5px 12px);
   min-width: 60px;
   height: var(--macos-height, 28px);
@@ -90,13 +81,11 @@ html.dark,
   justify-content: center;
   gap: 6px;
 
-  /* Appearance */
   background: var(--macos-button-bg);
   border: 1px solid var(--macos-button-border);
   border-radius: var(--macos-radius, 6px);
   color: var(--btn-fg, var(--macos-button-text));
 
-  /* Behavior */
   cursor: default;
   user-select: none;
   transition: all var(--transition-fast);
@@ -104,27 +93,21 @@ html.dark,
   overflow: hidden;
 }
 
-/* Hover state */
 .btn-macos:hover {
   background: var(--macos-button-bg-hover);
   transform: scale(0.99);
 }
 
-/* Active state */
 .btn-macos:active {
   background: var(--macos-button-bg-active);
   transform: scale(0.97);
 }
 
-/* Focus state - macOS style focus ring */
 .btn-macos:focus {
   outline: none;
   box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.3);
 }
 
-/* ============================================
-   Primary Button (Blue)
-   ============================================ */
 .btn-macos-primary {
   --btn-fg: white;
   background: var(--macos-blue);
@@ -142,9 +125,6 @@ html.dark,
   border-color: #0040A0;
 }
 
-/* ============================================
-   Secondary Button (Gray)
-   ============================================ */
 /* Colors from variables (light / dark above), so :hover and :active also
    apply in dark mode: a dark-mode selector used to outrank them */
 .btn-macos-secondary {
@@ -161,9 +141,6 @@ html.dark,
   background: var(--_secondary-bg-active);
 }
 
-/* ============================================
-   Destructive Button (Red)
-   ============================================ */
 .btn-macos-destructive {
   --btn-fg: white;
   background: var(--macos-red);
@@ -175,9 +152,6 @@ html.dark,
   border-color: var(--macos-red-hover);
 }
 
-/* ============================================
-   Success Button (Green)
-   ============================================ */
 .btn-macos-success {
   --btn-fg: white;
   background: var(--macos-green);
@@ -189,9 +163,6 @@ html.dark,
   border-color: var(--macos-green-hover);
 }
 
-/* ============================================
-   macOS Toolbar Button
-   ============================================ */
 .btn-macos-toolbar {
   --btn-fg: var(--_toolbar-fg);
   background: var(--_toolbar-bg);
@@ -210,35 +181,24 @@ html.dark,
   background: var(--_toolbar-bg-active);
 }
 
-/* ============================================
-   macOS Rounded Rectangle Button
-   ============================================ */
 .btn-macos-rounded {
   border-radius: 14px;
   padding: 6px 16px;
   height: 30px;
 }
 
-/* ============================================
-   macOS Capsule Button
-   ============================================ */
 .btn-macos-capsule {
   border-radius: 100px;
   padding: 6px 20px;
   height: 32px;
 }
 
-/* ============================================
-   macOS Button Sizes
-   ============================================ */
 .btn-macos-small {
   font-size: 11px;
   padding: 3px 10px;
   height: 22px;
   min-width: 50px;
 }
-
-/* .btn-macos-regular is the default size: nothing to set */
 
 .btn-macos-large {
   font-size: 15px;
@@ -247,9 +207,6 @@ html.dark,
   min-width: 80px;
 }
 
-/* ============================================
-   macOS Button Group
-   ============================================ */
 .btn-macos-group {
   display: inline-flex;
   gap: 0;
@@ -268,9 +225,6 @@ html.dark,
   border-right: none;
 }
 
-/* ============================================
-   Disabled State
-   ============================================ */
 .btn-macos:disabled,
 .btn-macos.disabled {
   opacity: 0.5;
@@ -278,9 +232,6 @@ html.dark,
   pointer-events: none;
 }
 
-/* ============================================
-   Loading State
-   ============================================ */
 /* The label hides; the spinner draws in the variant's label color */
 .btn-macos-loading {
   color: transparent;
@@ -306,9 +257,6 @@ html.dark,
   to { transform: rotate(360deg); }
 }
 
-/* ============================================
-   Icon Buttons
-   ============================================ */
 .btn-macos-icon {
   padding: 6px;
   min-width: 28px;
@@ -320,9 +268,6 @@ html.dark,
   height: 16px;
 }
 
-/* ============================================
-   macOS Traffic Light Buttons
-   ============================================ */
 .macos-traffic-lights {
   display: inline-flex;
   gap: 8px;
@@ -350,7 +295,6 @@ html.dark,
   background: var(--macos-maximize);
 }
 
-/* Symbols on hover */
 .macos-traffic-light::after {
   content: '';
   display: block;

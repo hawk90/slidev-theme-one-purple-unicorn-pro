@@ -48,7 +48,6 @@ const R = 100
 const rings = 4
 const series = computed(() => toSeries(props.data))
 const top = computed(() => props.max ?? Math.max(1, ...series.value.flatMap(s => s.values)))
-// Shares of the outer ring, gliding to new ones when the data changes
 const root = ref<HTMLElement>()
 const { values: drawn } = useTween(root, () => series.value.flatMap(s => s.values.map(v => v / top.value)))
 const shown = computed(() => {
@@ -60,7 +59,6 @@ const attr = (values: number[]) => pts(values).map(p => p.join(',')).join(' ')
 const label = (i: number) => radarPoints(props.axes.map((_, j) => (j === i ? 1 : 0)), 1, R + 14)[i]
 const color = (s: { color?: string }, i: number) => (s.color ? colorValue(s.color) : undefined) ?? SERIES_COLORS[i % SERIES_COLORS.length]
 
-// Like <Chart>: the series grow out from the centre once the slide has arrived
 const growing = ref(false)
 onSlideArrival(root, () => { growing.value = true }, () => requestAnimationFrame(() => { growing.value = false }))
 </script>

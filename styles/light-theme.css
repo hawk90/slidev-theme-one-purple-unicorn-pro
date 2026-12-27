@@ -1,7 +1,4 @@
-/* Light Theme Variant - For regular content slides */
-
 :root {
-  /* Light mode colors - clean and readable */
   --light-bg: #ffffff;
   --light-bg-secondary: #f8f9fa;
   --light-bg-tertiary: #f3f4f6;
@@ -20,9 +17,6 @@
    component's scoped style or a utility class on the element still beats it,
    as in dark mode. Inline code is the exception (see there). */
 
-/* ============================================
-   Light Layout Base - content slides default to white
-   ============================================ */
 /* Through --slide-bg (main.css) and --text-primary, so a slide's own
    background or text color class still wins, as in dark mode */
 
@@ -171,7 +165,6 @@ html:not(.dark) :is(
   --_progress-track-default: initial;
 }
 
-
 /* Slidev gives inline code a light background in light mode; inside dark
    layouts keep the dark-mode chip so it is not pastel-on-white */
 html:not(.dark) .slidev-layout.slide-dark :not(pre) > code {
@@ -179,9 +172,6 @@ html:not(.dark) .slidev-layout.slide-dark :not(pre) > code {
   background: var(--bg-code);
 }
 
-/* ============================================
-   Typography for Light Theme
-   ============================================ */
 /* Content slides get heading/marker colors from styles/content.css;
    bare layouts (center, image, full-text, ...) get them here */
 /* The content-slide title's gradient ends in #60a5fa, 2.54:1 on white (under
@@ -231,9 +221,6 @@ html:not(.dark) .slidev-layout:not(.slide-dark) {
   color: var(--one-dark-yellow-dark);
 }
 
-/* ============================================
-   Inline Code
-   ============================================ */
 /* The one element rule kept at full weight: it has to beat the dark chip
    (code-theme.css, two classes over Slidev's own) */
 html:not(.dark) .slidev-layout:not(.slide-dark) :not(pre) > code {
@@ -242,9 +229,6 @@ html:not(.dark) .slidev-layout:not(.slide-dark) :not(pre) > code {
   border: 1px solid var(--light-border);
 }
 
-/* ============================================
-   Links for Light Theme
-   ============================================ */
 :where(html:not(.dark) .slidev-layout:not(.slide-dark)) a {
   color: var(--one-dark-blue);
 }
@@ -253,16 +237,10 @@ html:not(.dark) .slidev-layout:not(.slide-dark) :not(pre) > code {
   color: var(--one-dark-cyan);
 }
 
-/* ============================================
-   Lists for Light Theme
-   ============================================ */
 :where(html:not(.dark) .slidev-layout:not(.slide-dark)) li {
   color: var(--light-text-secondary);
 }
 
-/* ============================================
-   Tables for Light Theme
-   ============================================ */
 :where(html:not(.dark) .slidev-layout:not(.slide-dark)) table {
   background: var(--light-bg-secondary);
   border: 1px solid var(--light-border);
@@ -285,26 +263,17 @@ html:not(.dark) .slidev-layout:not(.slide-dark) :not(pre) > code {
   background: var(--light-bg-tertiary);
 }
 
-/* ============================================
-   Blockquotes for Light Theme
-   ============================================ */
 :where(html:not(.dark) .slidev-layout:not(.slide-dark)) blockquote {
   border-left: 3px solid var(--one-dark-blue);
   background: var(--light-bg-secondary);
   color: var(--light-text-muted);
 }
 
-/* ============================================
-   Containers for Light Theme
-   ============================================ */
 :where(html:not(.dark) .slidev-layout:not(.slide-dark)) .glass-gradient {
   background: rgba(255, 255, 255, 0.7);
   border: 1px solid var(--light-border);
 }
 
-/* ============================================
-   Alerts for Light Theme
-   ============================================ */
 /* A deck's or the palette's --alert-*-bg wins in light mode too; without it,
    an 8% tint of the One Dark accent */
 :where(html:not(.dark) .slidev-layout:not(.slide-dark)) .alert-info {
@@ -323,9 +292,6 @@ html:not(.dark) .slidev-layout:not(.slide-dark) :not(pre) > code {
   background: var(--alert-error-bg, color-mix(in srgb, var(--_root-one-dark-red) 8%, transparent));
 }
 
-/* ============================================
-   Buttons for Light Theme
-   ============================================ */
 :where(html:not(.dark) .slidev-layout:not(.slide-dark)) button:not([class]) {
   background: var(--light-bg-tertiary);
   color: var(--light-text-primary);

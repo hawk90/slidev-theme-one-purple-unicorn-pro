@@ -110,7 +110,6 @@ const frameBox = (b: Block) => ({ '--_x': b.x, '--_y': b.y, 'width': `${b.w}%`, 
 .bd-label { font-weight: 700; font-size: 0.85rem; }
 .bd-sub { font-size: 0.65rem; color: color-mix(in srgb, var(--text-primary) 70%, var(--text-secondary)); } /* AA on the tinted blocks */
 
-/* The frame glides from block to block */
 .bd-frame {
   position: absolute;
   /* the padding and the border outside the block: the same 6px gap all round */
@@ -128,7 +127,6 @@ const frameBox = (b: Block) => ({ '--_x': b.x, '--_y': b.y, 'width': `${b.w}%`, 
     width var(--motion-base, 0.4s) var(--motion-ease-move), height var(--motion-base, 0.4s) var(--motion-ease-move),
     opacity var(--motion-base, 0.4s) var(--motion-ease);
 }
-/* in on the first block, out when stepping back before it */
 .bd-frame-enter-from,
 .bd-frame-leave-to { opacity: 0; }
 

@@ -38,7 +38,6 @@
           </g>
         </g>
       </template>
-      <!-- lines -->
       <template v-else>
         <g v-for="(s, si) in series" :key="si" :style="{ '--_c': color(s, si) }">
           <path class="chart-line" :d="linePath(points[si], smooth)" pathLength="1" />
@@ -222,7 +221,6 @@ onSlideArrival(root, () => {
 }
 .chart-growing .chart-dot { opacity: 0; scale: 0; transition: none; }
 
-/* in once its bar or line is there */
 .chart-cut { transition: opacity calc(var(--motion-base, 0.4s) * 0.5) var(--motion-ease, ease) calc(var(--motion-slow, 1.2s) * 0.6); }
 .chart-growing .chart-cut { opacity: 0; transition: none; }
 .chart-cut text { fill: var(--text-primary); font-size: 10px; font-weight: 600; }

@@ -1,8 +1,3 @@
-/* Slidev Layout Fixes - Prevent Content Overflow */
-
-/* ============================================
-   Viewport Overflow Guard
-   ============================================ */
 /* Prevent content from leaking outside the slide viewport.
    Uses overflow:clip instead of hidden so box-shadows/glows
    are not clipped (clip only clips content, not visual effects). */
@@ -11,10 +6,6 @@
   overflow: clip;
 }
 
-/* ============================================
-   Core Slidev Container Fix
-   ============================================ */
-/* Slidev slide content container */
 .slidev-layout {
   width: 100%;
   height: 100%;
@@ -23,20 +14,15 @@
   box-sizing: border-box;
 }
 
-/* Prevent content from escaping */
 .slidev-layout > * {
   max-width: 100%;
   overflow-wrap: break-word;
 }
 
-
-
-/* ============================================
-   Utility guards (kept for existing decks)
+/* Utility guards (kept for existing decks)
    These change UnoCSS's grid / flex / absolute inside slides, and decks
    rely on them. Each is a variable: e.g. --grid-padding-x: 0 turns the
-   grid padding off, --flex-wrap: nowrap keeps flex rows on one line.
-   ============================================ */
+   grid padding off, --flex-wrap: nowrap keeps flex rows on one line. */
 .slidev-layout .grid {
   max-width: 100%;
 }
@@ -63,9 +49,6 @@
   overflow-x: auto;
 }
 
-/* ============================================
-   Text Content
-   ============================================ */
 :where(.slidev-layout, .slidev-page) :is(h1, h2, h3, h4, h5, h6, p, li) {
   max-width: 100%;
   overflow-wrap: break-word;

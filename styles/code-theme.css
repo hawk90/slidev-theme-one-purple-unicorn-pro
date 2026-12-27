@@ -77,11 +77,9 @@
   font-family: var(--font-mono) !important;
 }
 
-/* ============================================
-   Code Blocks
+/* Code Blocks
    Scoped to slides: Slidev's own UI (the web editor overlays a textarea on a
-   highlighted <pre>) must not get slide code styles, or the caret drifts.
-   ============================================ */
+   highlighted <pre>) must not get slide code styles, or the caret drifts. */
 /* Slidev sets the code radius with !important from this variable (4px); the
    block's font size from --slidev-code-font-size (a deck may set its own) */
 :is(.slidev-layout, .slidev-page) {
@@ -101,21 +99,17 @@
 
 /* Spacing around Markdown code blocks (Slidev wraps each in
    .slidev-code-wrapper; a bare <pre> only comes from HTML) */
-/* Adjacent code blocks need more separation */
 :is(.slidev-layout, .slidev-page) :is(.slidev-code-wrapper, pre) + :is(.slidev-code-wrapper, pre) {
   margin-top: 0.8rem;
 }
 
-/* Code block after heading needs breathing room */
 :is(.slidev-layout, .slidev-page) :is(h2, h3) + :is(.slidev-code-wrapper, pre) {
   margin-top: 0.4rem;
 }
 
-/* Heading after code block: new section feel */
 :is(.slidev-layout, .slidev-page) :is(.slidev-code-wrapper, pre) + :is(h2, h3) {
   margin-top: 1.2rem;
 }
-
 
 :where(.slidev-layout, .slidev-page) code {
   font-family: var(--font-mono);
@@ -124,10 +118,9 @@
 }
 
 /* Inline code chip. One class more than Slidev's own .slidev-layout
-   :not(pre) > code (0,1,2), so it wins whatever order the CSS loads in (it
-   used to lose: the chip was Slidev's). The heading chips (code-theme.css)
+   :not(pre) > code (0,1,2), so it wins whatever order the CSS loads in. The heading chips (code-theme.css)
    and light mode (light-theme.css) stay above it. The size, corners
-   (--slidev-code-radius) and padding stay Slidev's, as before; the dark fill
+   (--slidev-code-radius) and padding stay Slidev's; the dark fill
    is the code background, like the heading chips. */
 :is(.slidev-layout.slidev-layout, .slidev-page.slidev-page) :not(pre) > code {
   /* When a chip wraps, give each line its own padding and corners */
@@ -154,9 +147,6 @@
   font-size: 0.8em;
 }
 
-/* ============================================
-   Code Block Size
-   ============================================ */
 :is(.slidev-layout, .slidev-page) pre {
   max-width: 100%;
   /* No cap by default (--code-max-height sets one; highlighted code is then
@@ -167,7 +157,6 @@
   overflow: auto; /* other <pre> (not Slidev code blocks) */
 }
 
-/* Force dark background on code blocks in slides (not Slidev's editor) */
 :where(.slidev-layout, .slidev-page) pre,
 :where(.slidev-layout, .slidev-page) .shiki,
 :where(.slidev-layout, .slidev-page) .slidev-code {
@@ -252,8 +241,7 @@
   flex: none;
   /* One real circle and two shadow copies, not gradients: Chromium prints
      a gradient as a low-resolution bitmap, so the dots came out jagged in
-     a PDF; a border-radius circle stays vector. Centers at 0.3/1.25/2.2rem,
-     3rem across with the margin, as before. */
+     a PDF; a border-radius circle stays vector. */
   width: 0.6rem;
   height: 0.6rem;
   margin-right: 2.4rem;

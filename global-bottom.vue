@@ -8,7 +8,6 @@
     aria-hidden="true"
   />
 
-  <!-- Progress Bar: always or content-only based on frontmatter -->
   <div v-if="showBar && !ide" class="progress-bar slide-chrome">
     <div class="progress-fill" :style="{ scale: `${progress / 100} 1` }" />
     <div
@@ -64,7 +63,6 @@
   <!-- ide: true: file tabs and a status bar (it shows the page) -->
   <IdeChrome v-if="ide" :options="ide" />
 
-  <!-- Page Indicator -->
   <div v-if="showPageNumber && !ide" class="slide-indicator slide-chrome">
     {{ pageText }}
   </div>
@@ -162,7 +160,6 @@ onBeforeUnmount(() => { stopDarkChrome(); stopArrival(); stopStagger(); stopMorp
 // Deck-wide options come from the headmatter (with Slidev's title fallback);
 // a slide's own frontmatter overrides progressBar for that slide
 const headmatter = headmatterOf(configs)
-// The current slide's own frontmatter (useNav's currentFrontmatter, Slidev 52.18)
 const frontmatter = computed(() => currentFrontmatter.value ?? {})
 
 // progressBar: always (default) | content | false (utils/progress.ts)

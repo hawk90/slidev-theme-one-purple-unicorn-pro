@@ -15,8 +15,6 @@ export const RING_DONE = 'data-print-ring'
 const BOX_SHADOW_DONE = 'data-print-box-shadow'
 const TEXT_SHADOW_DONE = 'data-print-text-shadow'
 
-// --- Rings ----------------------------------------------------------------
-
 // A pseudo-element ring: padding = ring width, a conic gradient background and
 // a mask that keeps only the padding area
 function isMaskedRing(ps: CSSStyleDeclaration) {
@@ -65,8 +63,6 @@ export function redrawRing(el: HTMLElement, which: '::before' | '::after', ps: C
   el.classList.add(noPseudoClass(which))
   el.prepend(canvas)
 }
-
-// --- Shadows --------------------------------------------------------------
 
 // Parsing and extent: print-geometry.ts (parseShadows, shadowReach, shadowBounds)
 

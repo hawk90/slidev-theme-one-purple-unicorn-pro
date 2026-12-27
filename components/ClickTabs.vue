@@ -18,7 +18,6 @@
       >
         <span>{{ tab }}</span>
       </button>
-      <!-- one underline that glides to the active tab -->
       <span v-if="line" class="click-tabs-line" :class="{ 'click-tabs-glide': gliding }" :style="line" aria-hidden="true" />
     </div>
     <!-- every pane in the same cell, so the window is as tall as the tallest

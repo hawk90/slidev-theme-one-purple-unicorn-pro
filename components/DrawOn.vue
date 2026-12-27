@@ -28,7 +28,6 @@ let strokes: Stroke[] = []
 let own = new Map<SVGGeometryElement, string[]>()
 let stop = () => {}
 
-/** Draws every stroke up to `p` (0..1) of its length */
 function draw(p: number) {
   for (const { el, total, dashes, offset } of strokes) {
     const s = el.style
@@ -45,7 +44,6 @@ function draw(p: number) {
   }
 }
 
-/** The SVG as it was written */
 function restore() {
   stop()
   for (const [el, values] of own) USED.forEach((k, i) => el.style.setProperty(k, values[i]))
