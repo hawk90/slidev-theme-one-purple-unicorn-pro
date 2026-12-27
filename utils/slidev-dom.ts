@@ -20,6 +20,8 @@ export const LAYOUT_CLASS = 'slidev-layout'
 export const NOT_SHOWN = '.slidev-vclick-hidden, .click-tabs-pane:not(.click-tabs-pane-active)'
 /** `slidev export` waits until none is left before it captures */
 export const LOADING_CLASS = 'slidev-slide-loading'
+/** …and then until nothing has this */
+export const PENDING_ATTR = 'data-slidev-export-pending'
 /** Vue's transition classes on an entering slide page */
 export const ENTERING_CLASS = /-enter-(?:from|active|to)$/
 

@@ -24,6 +24,8 @@ const src = source(client)
 for (const name of ['slidev-slide-loading', 'print-slide-container', 'slidev-code-tab', 'tab-active-text-color', '--slidev-code-radius', '--slidev-code-font-size', '--slidev-transition-duration'])
   check(`source: ${name}`, src.includes(name))
 
+check('export: data-slidev-export-pending', fs.readFileSync(path.join(example, 'node_modules/@slidev/export/dist/index.mjs'), 'utf8').includes('[data-slidev-export-pending]'))
+
 const server = await startDevServer({ cwd: example, port: 3690 })
 const browser = await chromium.launch()
 try {
