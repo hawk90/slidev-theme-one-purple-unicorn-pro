@@ -65,47 +65,60 @@ export function componentTags(content) {
   return tags
 }
 
-/**
- * The problems in a deck: [{ no, level: 'error' | 'warning', message }].
- * `own`: the deck's own component names (components/ next to it).
- */
-export function lintSlides(slides, manifest, own = new Set()) {
-  const out = []
-  const layouts = manifest.layouts ?? {}
-  const components = manifest.components ?? {}
-  for (const { no, frontmatter: fm = {}, content = '' } of slides) {
-    if (fm.layout !== undefined) {
-      const name = String(fm.layout)
-      if (!layouts[name] && !SLIDEV_LAYOUTS.has(name)) {
-        const hint = nearMiss(name, [...Object.keys(layouts), ...SLIDEV_LAYOUTS])
-        out.push({ no, level: 'error', message: `layout "${name}" doesn't exist${hint ? ` (did you mean "${hint}"?)` : ''}` })
-      }
-      const props = Object.keys(layouts[name]?.props ?? {})
-      for (const key of Object.keys(fm)) {
-        if (props.includes(key)) continue
-        const hint = nearMiss(key, props)
-        if (hint) out.push({ no, level: 'warning', message: `\`${key}:\` isn't a prop of layout ${name} (did you mean \`${hint}\`?)` })
-      }
-    }
-    for (const tag of componentTags(content)) {
-      const spec = components[tag.name]
-      if (!spec) {
-        if (SLIDEV_COMPONENTS.has(tag.name) || THEME_SYNTAX.has(tag.name) || own.has(tag.name)) continue
-        const hint = nearMiss(tag.name, Object.keys(components))
-        out.push({ no, level: 'warning', message: `<${tag.name}> is no component of the theme or Slidev${hint ? ` (did you mean <${hint}>?)` : ''}` })
-        continue
-      }
-      const props = Object.keys(spec.props ?? {})
-      const given = new Set(tag.attrs.map(camel))
-      for (const [prop, p] of Object.entries(spec.props ?? {}))
-        if (p.required && !given.has(prop)) out.push({ no, level: 'error', message: `<${tag.name}> needs \`${prop}\`` })
-      for (const attr of tag.attrs) {
-        const key = camel(attr)
-        if (props.includes(key) || ANY_ATTR.test(attr)) continue
-        const hint = nearMiss(key, props)
-        if (hint) out.push({ no, level: 'warning', message: `<${tag.name} ${attr}>: no such prop (did you mean \`${hint}\`?)` })
-      }
-    }
+const error = message => ({ level: 'error', message })
+const warning = message => ({ level: 'warning', message })
+/** " (did you mean …?)", or nothing without a near miss */
+const didYouMean = (hint, show = h => h) => (hint ? ` (did you mean ${show(hint)}?)` : '')
+const code = s => `\`${s}\``
+
+/** A slide's `layout:` exists */
+function* layoutExists({ frontmatter: { layout } }, { layouts }) {
+  if (layout === undefined || layouts[layout] || SLIDEV_LAYOUTS.has(String(layout))) return
+  const hint = nearMiss(String(layout), [...Object.keys(layouts), ...SLIDEV_LAYOUTS])
+  yield error(`layout "${layout}" doesn't exist${didYouMean(hint, h => `"${h}"`)}`)
+}
+
+/** No frontmatter key is a slip of a prop of the slide's layout */
+function* layoutProps({ frontmatter }, { layouts }) {
+  const props = Object.keys(layouts[frontmatter.layout]?.props ?? {})
+  for (const key of Object.keys(frontmatter)) {
+    const hint = nearMiss(key, props)
+    if (hint) yield warning(`\`${key}:\` isn't a prop of layout ${frontmatter.layout}${didYouMean(hint, code)}`)
   }
-  return out
+}
+
+/** A <PascalCase> tag is a component of the theme, Slidev or the deck */
+function* componentExists({ name }, { components, own }) {
+  if ([SLIDEV_COMPONENTS, THEME_SYNTAX, own].some(known => known.has(name)) || components[name]) return
+  const hint = nearMiss(name, Object.keys(components))
+  yield warning(`<${name}> is no component of the theme or Slidev${didYouMean(hint, h => `<${h}>`)}`)
+}
+
+/** A theme component has its required props, and no attribute is a slip of one */
+function* componentProps({ name, attrs }, { components }) {
+  const props = components[name]?.props ?? {}
+  const given = new Set(attrs.map(camel))
+  for (const [prop, { required }] of Object.entries(props))
+    if (required && !given.has(prop)) yield error(`<${name}> needs \`${prop}\``)
+  for (const attr of attrs) {
+    const hint = !ANY_ATTR.test(attr) && nearMiss(camel(attr), Object.keys(props))
+    if (hint) yield warning(`<${name} ${attr}>: no such prop${didYouMean(hint, code)}`)
+  }
+}
+
+const SLIDE_RULES = [layoutExists, layoutProps]
+const TAG_RULES = [componentExists, componentProps]
+
+/**
+ * The problems in a deck, in its order. `own`: the deck's own component names
+ * (components/ next to it).
+ * @returns {{ no: number, level: string, message: string }[]}
+ */
+export function lintSlides(slides, { layouts = {}, components = {} }, own = new Set()) {
+  const known = { layouts, components, own }
+  const check = (rules, subject) => rules.flatMap(rule => [...rule(subject, known)])
+  return slides.flatMap(({ no, frontmatter = {}, content = '' }) => [
+    ...check(SLIDE_RULES, { frontmatter }),
+    ...componentTags(content).flatMap(tag => check(TAG_RULES, tag)),
+  ].map(problem => ({ no, ...problem })))
 }
