@@ -16,6 +16,7 @@
   z-index: 400;
   pointer-events: none;
   --_guide: rgba(0, 200, 255, 0.55);
+  --_guide-column: rgba(0, 200, 255, 0.07);
 }
 .layout-guide-safe {
   position: absolute;
@@ -29,7 +30,7 @@
   grid-template-columns: repeat(12, 1fr);
   gap: 16px;
 }
-.layout-guide-cols span { background: rgba(0, 200, 255, 0.07); }
+.layout-guide-cols span { background: var(--_guide-column); }
 .layout-guide-center-x,
 .layout-guide-center-y {
   position: absolute;

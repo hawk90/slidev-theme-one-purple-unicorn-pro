@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Everything that is checked before a commit (.githooks/pre-commit), at the
-// same time: ESLint, Stylelint, types, unit tests, and that layouts.json and
-// llms.txt are up to date. Prints only what failed.
+// same time: ESLint, Stylelint, types, unit tests, that layouts.json and
+// llms.txt are up to date, and the example deck's components and props. Prints only what failed.
 //
 //   npm run lint [-- --fix]     # --fix: what ESLint and Stylelint can repair
 
@@ -14,6 +14,7 @@ const CHECKS = {
   typecheck: ['node', ['scripts/typecheck.mjs']],
   test: ['node', ['--test', '--test-reporter=dot', 'test/*.test.ts']],
   manifest: ['node', ['scripts/gen-manifest.mjs', '--check']],
+  example: ['node', ['bin/lint.mjs', 'example/slides.md', '--strict']],
 }
 
 const run = (name, [cmd, args]) => new Promise((resolve) => {

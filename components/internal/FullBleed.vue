@@ -104,7 +104,7 @@ const panelStyle = computed(() => ({
 
 .full-bleed-panel-content :deep(h1) {
   font-size: 2rem;
-  color: white;
+  color: #fff;
 }
 
 /* Text follows the panel color (or a color set on its parent, e.g. a light

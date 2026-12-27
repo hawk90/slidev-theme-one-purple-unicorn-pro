@@ -67,7 +67,8 @@ const FREEZE = '*,*::before,*::after{animation:none!important;transition:none!im
  * Open slide `n` in `scheme` and wait until it is ready to capture: compiled
  * (Slidev shows nothing, then "Loading slide…" for a slide compiled on first
  * visit), with content, images loaded, fonts ready; code blocks with
- * {maxHeight} shown from the top (Slidev scrolls them at a varying moment).
+ * {maxHeight} shown from the top (Slidev scrolls them at a varying moment);
+ * videos stopped at their first frame.
  * `clicks` opens it at that click (Slidev's ?clicks=).
  */
 export async function prepareSlide(page, port, n, { scheme, embedded = false, clicks = 0, settleMs = 300, onSlow } = {}) {
@@ -85,6 +86,11 @@ export async function prepareSlide(page, port, n, { scheme, embedded = false, cl
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(settleMs)
   await page.evaluate(() => document.querySelectorAll('pre, .slidev-code-wrapper').forEach((e) => { e.scrollTop = 0 }))
+  await page.evaluate(() => Promise.all([...document.querySelectorAll('video')].map((v) => {
+    v.pause()
+    if (!v.currentTime) return
+    return new Promise((done) => { v.addEventListener('seeked', done, { once: true }); setTimeout(done, 2000); v.currentTime = 0 })
+  })))
   await page.waitForTimeout(100)
 }
 

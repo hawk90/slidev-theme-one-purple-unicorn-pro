@@ -43,7 +43,7 @@ defineProps({
 .full-image :deep(h1) {
   font-size: 3rem;
   font-weight: 900;
-  color: white;
+  color: #fff;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
 }
 

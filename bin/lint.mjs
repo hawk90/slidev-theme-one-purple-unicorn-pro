@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Lint a deck against the theme's contract (layouts.json):
 //
-//   npx one-purple-unicorn-lint [slides.md] [--json]
+//   npx one-purple-unicorn-lint [slides.md] [--json] [--strict]
 //
 // Unknown layouts and missing required props are errors (exit code 1);
 // near-miss frontmatter keys, component attributes and component names are
-// warnings. Run it in the deck's folder: it reads the deck with the deck's
+// warnings (--strict: errors too). Run it in the deck's folder: it reads the deck with the deck's
 // own @slidev/parser, and its components/ folder for the deck's own
 // components.
 
@@ -47,4 +47,4 @@ else {
   const errors = problems.filter(p => p.level === 'error').length
   console.log(`[lint] ${errors} errors, ${problems.length - errors} warnings in ${slides.length} slides`)
 }
-process.exit(problems.some(p => p.level === 'error') ? 1 : 0)
+process.exit(problems.some(p => p.level === 'error' || args.includes('--strict')) ? 1 : 0)

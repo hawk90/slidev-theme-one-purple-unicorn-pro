@@ -1,11 +1,20 @@
 #!/usr/bin/env bash
 # Stops a commit with lint, type or test errors (scripts/lint.mjs, a few
-# seconds). It looks at the working tree, not only at what is staged.
-cd "$(git rev-parse --show-toplevel)" || exit 1
+# seconds). It checks a copy of what is being committed, so a new file that was
+# not added is missing there too.
+set -e
+cd "$(git rev-parse --show-toplevel)"
 # a branch from before the linters
 [ -f scripts/lint.mjs ] || exit 0
 if [ ! -x node_modules/.bin/eslint ]; then
   echo "pre-commit: the linters aren't installed; run scripts/bootstrap.sh" >&2
   exit 1
 fi
-exec node scripts/lint.mjs
+repo=$PWD
+copy=$(mktemp -d)
+trap 'rm -rf "$copy"' EXIT
+git checkout-index -a --prefix="$copy/"
+ln -s "$repo/node_modules" "$copy/node_modules"
+ln -s "$repo/example/node_modules" "$copy/example/node_modules"
+cd "$copy"
+node scripts/lint.mjs

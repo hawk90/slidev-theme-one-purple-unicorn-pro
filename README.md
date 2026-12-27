@@ -351,7 +351,7 @@ or with the skills CLI: `npx skills add hawk90/slidev-theme-one-purple-unicorn-p
 `layouts.json` (in the package) lists every layout and component with its props: type, default, whether it's required, and what it does. It's generated from the components (`npm run manifest`; `npm run check:manifest` fails when it's stale). Tools and agents that write decks can read it, and the lint checks a deck against it:
 
 ```bash
-npx one-purple-unicorn-lint slides.md    # --json for tools
+npx one-purple-unicorn-lint slides.md    # --json for tools, --strict to fail on warnings too
 ```
 
 Errors (exit code 1): a `layout:` that neither the theme nor Slidev has, a component without a required prop. Warnings: a frontmatter key or component attribute one or two letters off a real prop (`leftWith:` → `leftWidth`), and a `<Tag>` that is no component of the theme, Slidev or the deck's own `components/`. Run it in the deck's folder (it uses the deck's own Slidev parser).

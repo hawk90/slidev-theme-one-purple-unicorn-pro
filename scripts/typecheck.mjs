@@ -16,7 +16,7 @@ const { stdout, stderr, status, error } = spawnSync('npx', ['--no-install', 'vue
 if (error) throw error
 // an error and its indented detail lines
 const reports = stdout.split(/\n(?=\S)/).filter(r => r.trim())
-const own = reports.filter(r => !/^(example\/)?node_modules\//.test(r))
+const own = reports.filter(r => !/^[^(]*\bnode_modules\//.test(r))
 if (own.length || (status && !reports.length)) {
   console.error([...own, stderr.trim()].filter(Boolean).join('\n'))
   console.error(`\ntypecheck: ${own.length} error${own.length === 1 ? '' : 's'}`)

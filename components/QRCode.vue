@@ -144,7 +144,7 @@ const path = computed(() => (matrix.value ? qrPath(matrix.value, BORDER) : ''))
   width: var(--qrcode-size, 120px);
   height: var(--qrcode-size, 120px);
   border-radius: 0.5rem;
-  background: white;
+  background: #fff;
   padding: 0.5rem;
   box-shadow: var(--shadow-md);
   /* Hard module edges: blurred seams make a code hard to scan */

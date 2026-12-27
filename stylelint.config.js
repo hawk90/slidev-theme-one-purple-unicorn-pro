@@ -5,8 +5,8 @@
 // dropped only once the variable is filled in (#205)
 const GLUED_VAR = '/var\\([^()]*(?:\\([^()]*\\)[^()]*)*\\)[\\w-]/'
 
-// a hex colour (not #fff / #000), or a one-shot time, that isn't a var() fallback
-const LITERAL_COLOR = '/(?<!var\\(--[\\w-]+,.*)#(?!(?:fff|000)(?:fff|000)?\\b)[0-9a-f]{3,8}\\b/i'
+// a colour (not black or white, also see-through), or a one-shot time, that isn't a var() fallback
+const LITERAL_COLOR = '/(?<!var\\(--[\\w-]+,.*)(?:#(?!(?:fff|000)(?:fff|000)?\\b)[0-9a-f]{3,8}\\b|\\b(?:rgb|hsl)a?\\((?!\\s*(?:0[, ]+0[, ]+0|255[, ]+255[, ]+255)\\b)[\\d.])/i'
 const LITERAL_TIME = '/^(?!.*\\binfinite\\b).*(?<!var\\([^()]*(?:\\([^()]*\\)[^()]*)*)(?<![\\w.-])(?!0m?s|0\\.01ms)[0-9.]+m?s\\b/'
 
 /** @type {import('stylelint').Config} */
@@ -29,6 +29,7 @@ export default {
     // or a fixed colour. Anything else says why in a disable comment.
     files: ['components/**/*.vue', 'layouts/**/*.vue', '*.vue', 'styles/animations.css', 'styles/blocks.css', 'styles/content.css', 'styles/main.css'],
     rules: {
+      'color-named': 'never',
       'declaration-property-value-disallowed-list': {
         '/.*/': [GLUED_VAR],
         '/^(?!--)/': [LITERAL_COLOR], // (a --variable is where a colour gets its name)

@@ -139,7 +139,7 @@ const zoomStyle = computed(() => (props.mode === 'zoom' && spot.value ? tourZoom
   max-width: 16rem;
   padding: 0.35rem 0.6rem;
   border-radius: 6px;
-  background: rgba(20, 22, 30, 0.88);
+  background: color-mix(in srgb, var(--note-bg) 88%, transparent);
   color: #fff;
   font-size: 0.75rem;
   line-height: 1.35;

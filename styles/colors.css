@@ -88,6 +88,9 @@
 
   /* Glow around an active dot (Timeline, StageProgress), before its color */
   --dot-glow: 0 0 6px;
+
+  /* Small notes over a picture or the slide (glossary, <ImageTour>), light text on it */
+  --note-bg: #14161e;
 }
 
 /* The light-mode palette, the root copies (--_root-*) and the dark-layout

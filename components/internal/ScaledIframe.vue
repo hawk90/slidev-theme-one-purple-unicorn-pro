@@ -82,7 +82,7 @@ const scaleStyle = computed(() => {
   max-width: calc(100% - 1rem);
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
-  background: rgba(20, 22, 30, 0.85);
+  background: color-mix(in srgb, var(--note-bg) 85%, transparent);
   color: #fff;
   font-family: var(--font-mono);
   font-size: 0.7rem;

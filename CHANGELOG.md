@@ -57,6 +57,10 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
   `.githooks/pre-commit`; also the theme's own rules (no literal colors or times in components).
 - **Shared code**: one `useClickSteps` (#272) and one tween helper (#273) instead of a copy in each
   component.
+- **The checks catch more**: misspelt CSS variables and `@keyframes`, `rgb()` and named colors, and
+  mistakes in the example deck. The commit hook checks what is being committed, not the folder.
+- **`npm run regress`**: videos are compared at their first frame, a slide that didn't load is
+  reported, and an interrupted run no longer leaves half a baseline.
 - **`global-bottom.vue`** split by responsibility (696 → 369 lines): the progress bar, ribbon and
   layout guide are components; fit, pace, parallax and the deck features have a file each.
 - **Node 26** for development, stated once per tool and held together by a test (#286).

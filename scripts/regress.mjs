@@ -3,10 +3,10 @@
 //
 //   npm run regress -- [--base main] [--mode dark|light|both] [--engine export|dev]
 //                      [--range 1-20] [--threshold 200] [--out regress-out] [--fresh]
-// Runs side by side need an --out and a REGRESS_TMP each.
 //                      [--clicks]  (dev engine: every click state too, "4.2" = slide 4 at click 2)
 //
-// Exits 1 when a slide changed; the report is regress-out/index.html.
+// Runs side by side need an --out and a REGRESS_TMP each.
+// Exits 1 when a slide changed or didn't load; the report is regress-out/index.html.
 //
 // Both sides are copied to a temp dir (git archive for the ref, `git ls-files`
 // for the working tree) so they run through the same code path; the user's
@@ -167,6 +167,7 @@ function run(cmd, a, cwd, logFile) {
 }
 
 let nextPort = 3650
+const notLoaded = new Set() // both sides would show the same empty slide
 async function captureDev(deckDir, scheme, dest) {
   const { chromium } = require('playwright')
   const server = await startDevServer({ cwd: deckDir, port: nextPort++ })
@@ -179,7 +180,7 @@ async function captureDev(deckDir, scheme, dest) {
     fs.rmSync(dest, { recursive: true, force: true }); fs.mkdirSync(dest, { recursive: true })
     for (let n = from; n <= Math.min(to || from, total); n++) {
       const states = await slideStates(page, n, withClicks, async (clicks) => {
-        await prepareSlide(page, server.port, n, { scheme, embedded: true, clicks, onSlow: no => log(`  slide ${no}: still loading`) })
+        await prepareSlide(page, server.port, n, { scheme, embedded: true, clicks, onSlow: no => notLoaded.add(`${scheme} ${no}`) })
         return page.locator('#slide-content').screenshot()
       })
       for (const [key, png] of states) fs.writeFileSync(path.join(dest, `${key}.png`), png)
@@ -236,7 +237,10 @@ for (const scheme of schemes) {
       baseDeck = prepare(`base-${baseSha.slice(0, 7)}`, fromRef(baseSha), 'base')
       await pinRemoteImages(baseDeck)
     }
-    log(`${scheme}: base ${await capture(baseDeck, scheme, cache)} slides`)
+    // named when complete: an interrupted run leaves nothing to compare with
+    log(`${scheme}: base ${await capture(baseDeck, scheme, `${cache}.part`)} slides`)
+    fs.rmSync(cache, { recursive: true, force: true })
+    fs.renameSync(`${cache}.part`, cache)
   }
   else log(`${scheme}: base from cache (${listPngs(cache).length} slides)`)
   const headShots = path.join(work, `head-${engine}-${scheme}${withClicks ? '-clicks' : ''}`)
@@ -247,4 +251,5 @@ for (const scheme of schemes) {
 }
 fs.writeFileSync(path.join(outDir, 'index.html'), html(results))
 log(`report: ${path.join(outDir, 'index.html')}`)
-process.exit(results.some(r => r.changed.length) ? 1 : 0)
+if (notLoaded.size) log(`not loaded in 30 s, so not compared: ${[...notLoaded].join(', ')}`)
+process.exit(notLoaded.size || results.some(r => r.changed.length) ? 1 : 0)
