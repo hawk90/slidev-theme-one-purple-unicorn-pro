@@ -16,6 +16,7 @@ const MOVING = {
   'TextIn': '<TextIn>Words that rise</TextIn>',
   'TextIn decode': '<TextIn effect="decode">Words that settle</TextIn>',
   'TextIn draw': '<TextIn effect="draw">Outline</TextIn>',
+  'Typewriter': '<Typewriter text="Typed out" speed="20ms" delay="0s" />',
   'an entrance class': '<div class="anim-fade-up">Text</div>',
   'a stagger': `<div class="stagger">\n\n${LIST}\n\n</div>`,
 }

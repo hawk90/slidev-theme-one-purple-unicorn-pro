@@ -814,3 +814,16 @@ A chat or agent session, one turn per click (user, agent, tool), in a window of 
 | `height` | String | `"20rem"` |  |
 | `start` | Number | `1` | Turns shown before the first click (1) |
 | `turns` (required) | Array |  | [{ role: user \| agent \| tool \| system, text, name }] |
+
+### `<Typewriter>`
+
+Text typed out with a cursor once the slide has arrived. Every phrase takes its room from the start, so nothing around it moves; exports and reduced motion show the last one
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `cursor` | Boolean | `true` |  |
+| `delay` | String | `"0.3s"` | Before the first key |
+| `hold` | String | `"1.6s"` | How long a phrase stays before the next |
+| `loop` | Boolean |  | Start over after the last phrase |
+| `speed` | String | `"60ms"` | Between two keys ("60ms"); a Hangul syllable takes two to five |
+| `text` (required) | String \| Array |  | What is typed, or several phrases in turn: each is taken back for the next |

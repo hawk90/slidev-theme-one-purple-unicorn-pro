@@ -3433,6 +3433,22 @@ layout: section
 `<TextIn effect="draw">`: the outlines are drawn, then filled
 
 ---
+
+# <Typewriter text="Typewriter 타자기" />
+
+<div class="text-2xl mt-8">
+
+우리는 추론을 <Typewriter :text="['더 빠르게', '더 싸게', '훨씬 더 간단하게']" delay="1.4s" /> 만듭니다.
+
+</div>
+
+<div class="mt-8">
+
+`<Typewriter :text="['더 빠르게', …]" speed hold loop>`: one phrase, or several in turn. Hangul is composed as it is on a keyboard (ㅎ, 하, 한), and the widest phrase keeps its room, so the sentence never moves.
+
+</div>
+
+---
 layout: section
 ---
 

@@ -1532,6 +1532,39 @@
           "description": "[{ role: user | agent | tool | system, text, name }]"
         }
       }
+    },
+    "Typewriter": {
+      "description": "Text typed out with a cursor once the slide has arrived. Every phrase takes its room from the start, so nothing around it moves; exports and reduced motion show the last one",
+      "props": {
+        "cursor": {
+          "type": "Boolean",
+          "default": true
+        },
+        "delay": {
+          "type": "String",
+          "default": "0.3s",
+          "description": "Before the first key"
+        },
+        "hold": {
+          "type": "String",
+          "default": "1.6s",
+          "description": "How long a phrase stays before the next"
+        },
+        "loop": {
+          "type": "Boolean",
+          "description": "Start over after the last phrase"
+        },
+        "speed": {
+          "type": "String",
+          "default": "60ms",
+          "description": "Between two keys (\"60ms\"); a Hangul syllable takes two to five"
+        },
+        "text": {
+          "type": "String | Array",
+          "required": true,
+          "description": "What is typed, or several phrases in turn: each is taken back for the next"
+        }
+      }
     }
   }
 }

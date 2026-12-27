@@ -12,6 +12,7 @@
 - **`<TextIn>`** (#213, #215, #219): a heading or a line comes in by letter, word or line: rising, from a blur, from behind
   its line, out of other letters, or outline first. Hangul moves by syllable; the text itself stays one string.
 - **A slide reached in the very moment Slidev mounts it** no longer keeps its entrances hidden.
+- **`<Typewriter>`** (#214): text typed out with a cursor, or several phrases in turn; Hangul is composed as on a keyboard.
 
 ## 4.7.1
 
