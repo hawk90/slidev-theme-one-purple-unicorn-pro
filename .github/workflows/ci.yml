@@ -28,8 +28,17 @@ jobs:
           - name: browser tests
             run: npm run test:browser
             browser: true
-          - name: contrast
-            run: npm run check:contrast
+          - name: contrast, dark, slides 1-90
+            run: npm run check:contrast -- --mode dark --pages 1-90
+            browser: true
+          - name: contrast, dark, slides 91 on
+            run: npm run check:contrast -- --mode dark --pages 91-999
+            browser: true
+          - name: contrast, light, slides 1-90
+            run: npm run check:contrast -- --mode light --pages 1-90
+            browser: true
+          - name: contrast, light, slides 91 on
+            run: npm run check:contrast -- --mode light --pages 91-999
             browser: true
           - name: Slidev internals and the package
             run: npm run check:slidev && npm run check:pack

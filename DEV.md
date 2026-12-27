@@ -32,7 +32,7 @@ npm run dev          # http://localhost:3031 (slides.md, theme: ../)
 - `example/slides.md`가 모든 레이아웃·컴포넌트·효과의 데모예요. 기능을 추가하면 여기에도 슬라이드를 추가하세요.
 
 ### CI
-- `.github/workflows/ci.yml`이 `main` push와 PR마다 네 작업을 나란히 돌려요: 린트·타입·단위 테스트(`npm run lint`), 브라우저 테스트(`npm run test:browser`), 글자 대비(`check:contrast`), Slidev 내부와 패키지(`check:slidev`, `check:pack`).
+- `.github/workflows/ci.yml`이 `main` push와 PR마다 이 작업들을 나란히 돌려요: 린트·타입·단위 테스트(`npm run lint`), 브라우저 테스트(`npm run test:browser`), 글자 대비(`check:contrast`, 오래 걸려서 넷으로 나눔), Slidev 내부와 패키지(`check:slidev`, `check:pack`).
 - 브라우저 테스트가 실패하면 그때의 화면을 `browser-failures`로 내려받을 수 있어요(내 컴퓨터에서는 `test/browser/failures/`).
 
 ## 규칙
