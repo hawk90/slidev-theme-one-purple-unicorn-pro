@@ -9,7 +9,7 @@ import type { TextShadowJob } from './print-effects'
 import { redrawBoxShadow, redrawRing, redrawTextShadows, RING_DONE, textShadowJob } from './print-effects'
 import { canRedraw, noPseudoClass } from './print-canvas'
 import { isPrintMode, onPrintModeChange } from './print-mode'
-import { addHold, hold, isHolding, release, picturesLoaded, removePageHold, slidesLoaded } from './export-hold'
+import { addHold, extendHold, hold, isHolding, release, picturesLoaded, removePageHold, slidesLoaded } from './export-hold'
 import { CHROME_CLASS } from './layouts'
 import { record, undoAll } from './dom-journal'
 import { HIDDEN_SLIDE, LAYOUT_CLASS, LOADING_CLASS, SLIDE_NO_ATTR } from './slidev-dom'
@@ -158,6 +158,7 @@ function start() {
       schedule() // still compiling (Slidev shows nothing, then its own loading)
       return true
     }
+    extendHold()
     // KaTeX loads on demand (rich-text.ts): let the props' math render
     await katexSettled()
     await nextTick()
@@ -168,6 +169,7 @@ function start() {
   }
 
   watchContent((els) => {
+    if (!added && !isHolding()) hold() // later than the hold lasted
     for (const el of els) {
       added?.add(el)
       if (isHolding()) [el, ...el.querySelectorAll('*')].filter(e => e.hasAttribute(SLIDE_NO_ATTR)).forEach(addHold)

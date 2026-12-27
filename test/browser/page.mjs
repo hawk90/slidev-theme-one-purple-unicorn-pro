@@ -46,6 +46,7 @@ export function leaks(no) {
  *  what only tells that something moves, or that an export redrew it */
 export function look(no) {
   const PASSING = /\s*\b(slidev-vclick-\S+|step-caption-\S+|click-tabs-glide|print-\S+|anim-\S+|\S+-growing)/g
+  const blinks = el => el.getAnimations().some(a => a.effect.getTiming().iterations === Infinity) // a cursor
   const slide = document.querySelector(`[data-slidev-no="${no}"] .slidev-layout`)
   const box = slide.getBoundingClientRect()
   const scale = box.width / slide.offsetWidth
@@ -56,7 +57,7 @@ export function look(no) {
     return {
       name: `${el.tagName.toLowerCase()}.${String(el.className?.baseVal ?? el.className).replace(PASSING, '')}`,
       place: s.display === 'none' || (!r.width && !r.height) ? [] : [r.x - box.x, r.y - box.y, r.width, r.height].map(v => Math.round(v / scale)),
-      opacity: Number(s.opacity),
+      opacity: blinks(el) ? 1 : Number(s.opacity),
       visibility: s.visibility,
       text: [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.data.trim()).join(''),
     }
