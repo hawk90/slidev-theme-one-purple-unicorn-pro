@@ -2,7 +2,7 @@
   <!-- One word or number as wide as the slide: the `# ` title, a line of it at
        a time. `image` shows a picture inside the letters. Text under the title
        is a caption -->
-  <div ref="root" class="slidev-layout poster slide-bare slide-bg-host" :class="{ 'slide-dark': dark, 'poster-filled': !!image }">
+  <div ref="root" class="slidev-layout poster slide-bare slide-bg-host" :class="{ 'slide-dark': dark }">
     <SlideBackground />
     <slot />
   </div>
@@ -22,6 +22,7 @@ const props = defineProps({
 })
 
 const root = ref<HTMLElement>()
+const LEAST = 48 // px, under however long a caption
 let picture: HTMLImageElement | undefined
 let observer: ResizeObserver | undefined
 let clean = () => {}
@@ -39,7 +40,7 @@ function fit() {
   const others = [...el.children].filter((c): c is HTMLElement => c instanceof HTMLElement && c !== title && getComputedStyle(c).position !== 'absolute')
     .reduce((sum, c) => sum + c.offsetHeight + px(getComputedStyle(c).marginTop) + px(getComputedStyle(c).marginBottom), 0)
   title.style.setProperty('--_size', '100px')
-  const scale = Math.min(width / title.offsetWidth, (height - others) / title.offsetHeight)
+  const scale = Math.min(width / title.offsetWidth, Math.max(LEAST / 100, (height - others) / title.offsetHeight))
   title.style.setProperty('--_size', `${Math.floor(1000 * scale) / 10}px`)
   if (picture?.naturalWidth) clean = fillWithImage(title, picture)
 }

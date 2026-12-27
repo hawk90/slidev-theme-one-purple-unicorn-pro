@@ -11,7 +11,7 @@
     <SlideBackground />
     <slot />
     <div class="bento-grid" :class="{ stagger: entrance }" :style="{ gridTemplateAreas: grid.areas, gridTemplateColumns: `repeat(${grid.columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))` }">
-      <div v-for="name in cells" :key="name" class="bento-cell" :style="{ gridArea: name }">
+      <div v-for="name in cells" :key="name" class="bento-cell" :style="{ gridArea: areaOf(name) }">
         <slot :name="name" />
       </div>
     </div>
@@ -21,7 +21,7 @@
 <script setup lang="ts">
 import { computed, useSlots, watchEffect } from 'vue'
 import SlideBackground from '../components/internal/SlideBackground.vue'
-import { bentoOf } from '../utils/bento'
+import { areaOf, bentoOf } from '../utils/bento'
 
 const props = defineProps({
   /** The grid in words: a list of rows, or a block of text */

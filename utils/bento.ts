@@ -19,6 +19,11 @@ function evenly(slots: string[]): string[][] {
   return rows.map(row => Array.from({ length: wide }, (_, i) => row[Math.floor(i * row.length / wide)]))
 }
 
+/** A cell's name in the grid: any word can be one (`1st`, `auto`) */
+export const areaOf = (name: string) => `cell-${name.replace(/[^\p{L}\p{N}_-]/gu, '_')}`
+
+const isGap = (name: string) => /^\.+$/.test(name)
+
 export function bentoOf(areas: unknown, slots: string[]): Bento {
   const lines = (Array.isArray(areas) ? areas : typeof areas === 'string' ? areas.trim().split('\n') : [])
     .map(line => String(line).trim().split(/\s+/).filter(Boolean)).filter(line => line.length)
@@ -27,7 +32,7 @@ export function bentoOf(areas: unknown, slots: string[]): Bento {
   const places = new Map<string, [number, number][]>()
   rows.forEach((row, r) => row.forEach((name, c) => places.set(name, [...places.get(name) ?? [], [r, c]])))
   const uneven = rows.some(row => row.length !== rows[0].length)
-  const broken = [...places].filter(([name, cells]) => !/^\.+$/.test(name) && !isWhole(cells)).map(([name]) => name)
+  const broken = [...places].filter(([name, cells]) => !isGap(name) && !isWhole(cells)).map(([name]) => name)
   if (uneven) warning = 'areas: every row needs as many words as the first'
   else if (broken.length) warning = `areas: ${broken.join(', ')} must be a rectangle, in one piece`
   if (warning) rows = evenly(slots)
@@ -42,5 +47,5 @@ export function bentoOf(areas: unknown, slots: string[]): Bento {
       warning = `areas: ${empty.join(', ')} has no ::slot::`
     }
   }
-  return { areas: rows.map(row => `"${row.join(' ')}"`).join(' '), columns: rows[0]?.length ?? 1, rows: rows.length, warning }
+  return { areas: rows.map(row => `"${row.map(name => isGap(name) ? name : areaOf(name)).join(' ')}"`).join(' '), columns: rows[0]?.length ?? 1, rows: rows.length, warning }
 }

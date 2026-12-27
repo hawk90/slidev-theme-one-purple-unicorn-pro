@@ -18,6 +18,10 @@ describe('plainTitle', () => {
     ['Note <Handwriting text="손글씨" />', 'Note 손글씨'],
     [`더 <SwapText :words="['빠르게', '싸게']" /> 만들기`, '더 싸게 만들기'],
     ['<RollingNumber :value="1024" />개', '1024개'],
+    ['<RollingNumber :value="[10, 20.5]" />%', '20.5%'],
+    [`<SwapText :words='["One", "Two"]' /> steps`, 'Two steps'],
+    ['<Handwriting text="a > b" />', 'a > b'],
+    ['<TextIn step="1>0">Hi</TextIn> <b title="x > y">there</b>', 'Hi there'],
     [undefined, ''],
   ]
   for (const [title, text] of cases)
