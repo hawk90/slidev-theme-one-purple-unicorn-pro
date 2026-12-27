@@ -164,6 +164,19 @@ html:not(.dark) :is(
   --_progress-track-default: initial;
 }
 
+/* A dark area on a light slide (`class="slide-dark"`: <ClickTabs>' window):
+   the element rules below read the --light-* values, dark ones here */
+html:not(.dark) .slidev-layout .slide-dark {
+  --light-text-primary: var(--_root-text-primary);
+  --light-text-secondary: var(--_root-text-primary);
+  --light-bg-secondary: var(--_root-bg-secondary);
+  --light-bg-tertiary: var(--_root-bg-tertiary);
+  --light-border: var(--_root-border-default);
+  --light-border-light: var(--_root-border-default);
+}
+html:not(.dark) .slidev-layout .slide-dark strong { color: var(--one-dark-yellow); }
+html:not(.dark) .slidev-layout .slide-dark em { color: var(--primary-300); }
+
 /* Slidev gives inline code a light background in light mode; inside dark
    layouts keep the dark-mode chip so it is not pastel-on-white */
 html:not(.dark) .slidev-layout.slide-dark :not(pre) > code {

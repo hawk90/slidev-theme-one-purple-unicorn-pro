@@ -1,0 +1,58 @@
+// What moves when it arrives is seen to move: also where it shows later than
+// its slide, in a v-click or a tab.
+
+import assert from 'node:assert/strict'
+import { after, before, describe, it } from 'node:test'
+import { named, SERIAL } from './deck.mjs'
+
+const LIST = '- One\n- Two\n- Three'
+const MOVING = {
+  'DrawOn': '<DrawOn><svg viewBox="0 0 100 40" width="200"><path d="M5 20 H95" stroke="red" fill="none" /></svg></DrawOn>',
+  'Stat count': '<Stat :value="1234" count label="Users" />',
+  'Benchmark': '<Benchmark :results="[{ label: \'A\', value: 3 }, { label: \'B\', value: 5 }]" />',
+  'Chart': '<Chart :data="[3, 5, 4]" :labels="[\'a\', \'b\', \'c\']" />',
+  'Meter': '<Meter :value="70" animate label="Done" />',
+  'Radar': '<Radar :axes="[\'a\', \'b\', \'c\']" :data="[1, 2, 3]" />',
+  'an entrance class': '<div class="anim-fade-up">Text</div>',
+  'a stagger': `<div class="stagger">\n\n${LIST}\n\n</div>`,
+}
+const PLACES = {
+  'a v-click': html => `<div v-click><div class="later">\n\n${html}\n\n</div></div>`,
+  'a later tab': html => `<ClickTabs :tabs="['A', 'B']">\n<template #tab1>\n\nFirst\n\n</template>\n<template #tab2>\n<div class="later">\n\n${html}\n\n</div>\n</template>\n</ClickTabs>`,
+}
+
+export const arrivals = Object.entries(PLACES).flatMap(([place, put]) => Object.entries(MOVING).map(([what, html]) => ({ what, place, html: put(html) })))
+  .map((s, i) => ({ ...s, no: i + 2, title: `${s.what} in ${s.place}`, markdown: `---\ntransition: none\n---\n\n# ${s.what}\n\n${s.html}\n` }))
+
+/** (in the page) The states what is in `.later` goes through in 400 ms from click 1 */
+async function statesAfterClick(no) {
+  const later = document.querySelector(`[data-slidev-no="${no}"] .later`)
+  const state = () => later.innerHTML + [...later.querySelectorAll('*')].map((el) => {
+    const r = el.getBoundingClientRect()
+    return [r.x, r.y, r.width, r.height, getComputedStyle(el).opacity].map(v => Math.round(v * 10)).join()
+  }).join(';')
+  const seen = new Set()
+  window.__slidev__.nav.go(no, 1)
+  for (const end = performance.now() + 400; performance.now() < end;) {
+    await new Promise(requestAnimationFrame)
+    seen.add(state())
+  }
+  return seen.size
+}
+
+export const testArrivals = (deck, cases) => describe(`what moves is seen to, shown late, ${named(cases)}`, SERIAL, () => {
+  let view
+  before(async () => {
+    view = await deck().open(cases, { reduced: false })
+    await view.load(1)
+  })
+  after(() => view?.close())
+  for (const { no, title } of cases) {
+    it(title, async () => {
+      await view.go(no)
+      await view.page.waitForTimeout(1600) // longer than any of them plays
+      const states = await view.page.evaluate(statesAfterClick, no)
+      assert.ok(states > 5, `${states} states: it had played before it was shown`)
+    })
+  }
+})

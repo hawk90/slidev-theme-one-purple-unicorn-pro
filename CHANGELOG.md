@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Entrances in a `v-click` or a later tab** play when that shows: `<DrawOn>`, `<Stat count>`, the charts, `anim-*` and
+  `stagger` had finished before anyone saw them (#289).
+- **`<ClickTabs>`**: lists, tables and components in a tab are readable in light mode (its window is dark), and no longer
+  run out of it on the right. `class="slide-dark"` makes any part of a light slide a dark area.
 - **`<Radar>` and `<Chart>`**: long names stay inside on Linux too, where letters are rounded to whole pixels.
 - **No reload on the first formula or chart**: in a deck run for the first time, Vite found KaTeX and ECharts only when a
   slide needed them, and reloaded the page there. The theme names them up front.

@@ -15,6 +15,9 @@ export const HIDDEN_SLIDE = `[${SLIDE_NO_ATTR}][style*="display: none"]`
 export const PAGE_CLASS = 'slidev-page'
 /** Each slide's layout root */
 export const LAYOUT_CLASS = 'slidev-layout'
+/** What is on the slide but not to be seen yet: before its click, or in
+ *  another tab (<ClickTabs>, ours). animations.css has the same list. */
+export const NOT_SHOWN = '.slidev-vclick-hidden, .click-tabs-pane:not(.click-tabs-pane-active)'
 /** `slidev export` waits until none is left before it captures */
 export const LOADING_CLASS = 'slidev-slide-loading'
 /** Vue's transition classes on an entering slide page */

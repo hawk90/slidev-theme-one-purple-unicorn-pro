@@ -252,18 +252,19 @@
 .anim-fade-left  { animation: fade-left  var(--anim-duration, var(--motion-base)) var(--motion-ease) var(--anim-delay, 0s) both; }
 .anim-fade-right { animation: fade-right var(--anim-duration, var(--motion-base)) var(--motion-ease) var(--anim-delay, 0s) both; }
 
-/* While the slide is still sliding in, entrances wait at their start
-   (utils/slide-arrival.ts); they start over once it has arrived, so they
-   play on screen each time the slide is reached. Entrances: anim-fade-*
+/* While the slide is still sliding in (utils/slide-arrival.ts), or before the
+   click or tab that shows them (NOT_SHOWN in utils/slidev-dom.ts), entrances
+   wait at their start; they start over then, so they play on screen each time. Entrances: anim-fade-*
    and anim-pop (the print rule below matches the same way) */
-.slide-arriving :is([class*="anim-fade-"], .anim-pop) {
+:is(.slide-arriving, .slidev-vclick-hidden, .click-tabs-pane:not(.click-tabs-pane-active)) :is([class*="anim-fade-"], .anim-pop),
+.slidev-vclick-hidden:is([class*="anim-fade-"], .anim-pop) {
   animation: none;
   opacity: 0;
 }
 
 /* .stagger: its children fade up one after another once the slide has
    arrived, --stagger-step (0.08s) apart; a list directly inside staggers its
-   items. The first click on the slide shows the rest at once (.stagger-done,
+   items. The next click shows the rest at once (.stagger-done,
    utils/stagger.ts); exports show them all. Past the 20th, items come in
    with the 20th */
 :is(.stagger > :not(ul, ol), .stagger > :is(ul, ol) > li) {
@@ -291,12 +292,12 @@
 :is(.stagger, .stagger > ul, .stagger > ol) > :nth-child(19) { --_stagger-i: 18; }
 :is(.stagger, .stagger > ul, .stagger > ol) > :nth-child(20) { --_stagger-i: 19; }
 
-.slide-arriving :is(.stagger > :not(ul, ol), .stagger > :is(ul, ol) > li) {
+:is(.slide-arriving, .slidev-vclick-hidden, .click-tabs-pane:not(.click-tabs-pane-active)) :is(.stagger > :not(ul, ol), .stagger > :is(ul, ol) > li) {
   animation: none;
   opacity: 0;
 }
 
-.stagger-done :is(.stagger > :not(ul, ol), .stagger > :is(ul, ol) > li) {
+:is(.stagger-done > :not(ul, ol), .stagger-done > :is(ul, ol) > li) {
   animation: none;
 }
 

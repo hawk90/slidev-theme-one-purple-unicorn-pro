@@ -26,7 +26,7 @@
       <template v-for="(tab, i) in tabs" :key="`cp-${i}`">
         <span v-if="stepping" hidden @vue:mounted="mark(i)" />
         <div
-          class="click-tabs-pane"
+          class="click-tabs-pane slide-dark"
           :class="{ 'click-tabs-pane-active': i === active }"
           role="tabpanel"
           :aria-hidden="i !== active"
@@ -169,7 +169,10 @@ function pick(event: MouseEvent, i: number) {
 }
 
 .click-tabs-pane {
+  --_pad: var(--click-tabs-pane-padding, 0.75rem);
   grid-area: 1 / 1;
+  min-width: 0;
+  padding-inline: var(--_pad);
   visibility: hidden;
   opacity: 0;
   transition: opacity var(--motion-base, 0.4s) var(--motion-ease, ease);
@@ -180,20 +183,16 @@ function pick(event: MouseEvent, i: number) {
   opacity: 1;
 }
 
-/* A code block inside is the window's body, not a window of its own */
+/* A code block inside is the window's body, not a window of its own: it
+   reaches the window's sides */
 .click-tabs-pane > :deep(.slidev-code-wrapper) {
-  margin: 0 !important;
+  margin: 0 calc(-1 * var(--_pad)) !important;
   border: 0;
   border-radius: 0;
   box-shadow: none;
 }
 
-.click-tabs-pane > :deep(:not(.slidev-code-wrapper)) {
-  margin-inline: var(--click-tabs-pane-padding, 0.75rem);
-}
-
-/* Text in a pane, without a code block */
-.click-tabs-pane:not(:has(> .slidev-code-wrapper)) { padding-block: 0.6rem; }
-.click-tabs-pane:not(:has(> *)) { padding-inline: var(--click-tabs-pane-padding, 0.75rem); }
+/* A pane that isn't all code */
+.click-tabs-pane:is(:has(> :not(.slidev-code-wrapper)), :not(:has(> *))) { padding-block: 0.6rem; }
 .click-tabs-pane > :deep(:is(p, ul, ol)) { color: inherit; }
 </style>
