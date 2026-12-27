@@ -22,12 +22,18 @@ const failures = path.join(themeRoot, 'test/browser/failures')
 
 /** Serve the cases; `open({ scheme, reduced })` gives a page on them */
 export async function serve(port, deck = slides) {
-  const file = `.cases-${process.pid}-${port}.md`
-  const head = '---\ntheme: ../\ntitle: Cases\nfonts:\n  provider: none\n---\n\n# Cases\n\n'
-  fs.writeFileSync(path.join(example, file), head + deck.map(s => s.markdown).join('\n'))
-  const remove = () => fs.rmSync(path.join(example, file), { force: true })
+  // A folder of its own, for a Vite cache of its own: servers that start
+  // together on a clean machine replace each other's shared one, and a page
+  // that asks for a file at that moment (504) never opens
+  const dir = path.join(example, `.cases-${process.pid}-${port}`)
+  fs.mkdirSync(dir)
+  fs.symlinkSync('../public', path.join(dir, 'public'))
+  fs.writeFileSync(path.join(dir, 'vite.config.mjs'), `export default { cacheDir: ${JSON.stringify(path.join(dir, '.vite'))} }\n`)
+  const head = '---\ntheme: ../../\ntitle: Cases\nfonts:\n  provider: none\n---\n\n# Cases\n\n'
+  fs.writeFileSync(path.join(dir, 'slides.md'), head + deck.map(s => s.markdown).join('\n'))
+  const remove = () => fs.rmSync(dir, { recursive: true, force: true })
   process.once('exit', remove)
-  const server = await startDevServer({ cwd: example, file, port })
+  const server = await startDevServer({ cwd: dir, port })
   const browser = await chromium.launch()
   const url = `http://localhost:${server.port}`
 

@@ -39,4 +39,4 @@ example/package-lock.json
 deck-check/
 regress-out/
 test/browser/failures/
-example/.cases-*.md
+example/.cases-*
