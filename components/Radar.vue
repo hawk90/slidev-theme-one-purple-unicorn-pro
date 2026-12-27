@@ -81,7 +81,7 @@ const growing = useGrowing(root)
 .radar-svg { display: block; width: 100%; height: auto; max-height: var(--radar-height, 17rem); overflow: visible; }
 .radar-grid polygon,
 .radar-grid line { fill: none; stroke: color-mix(in srgb, var(--text-muted) 28%, transparent); stroke-width: 1; }
-.radar-axis { fill: var(--text-secondary); font-size: var(--_font); }
+.radar-axis { text-rendering: geometricPrecision; fill: var(--text-secondary); font-size: var(--_font); }
 .radar-area { fill: color-mix(in srgb, var(--_c) 22%, transparent); stroke: var(--_c); stroke-width: 2; stroke-linejoin: round; }
 .radar-dot { fill: var(--_c); }
 /* scaled about the centre, the SVG origin (0, 0) */

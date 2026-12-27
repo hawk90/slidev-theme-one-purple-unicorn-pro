@@ -207,7 +207,7 @@ const growing = useGrowing(root, () => {
 .chart-grid line { stroke: color-mix(in srgb, var(--text-muted) 25%, transparent); stroke-width: 1; }
 .chart-grid .chart-zero { stroke: color-mix(in srgb, var(--text-muted) 80%, transparent); }
 .chart-grid text,
-.chart-labels text { fill: var(--text-secondary); font-size: var(--_font); }
+.chart-labels text { text-rendering: geometricPrecision; fill: var(--text-secondary); font-size: var(--_font); }
 
 .chart-bar {
   fill: var(--_c);

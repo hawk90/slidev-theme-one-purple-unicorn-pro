@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **`<Radar>` and `<Chart>`**: long names stay inside on Linux too, where letters are rounded to whole pixels.
 - **No reload on the first formula or chart**: in a deck run for the first time, Vite found KaTeX and ECharts only when a
   slide needed them, and reloaded the page there. The theme names them up front.
 
