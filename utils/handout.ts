@@ -20,6 +20,7 @@ export function cleanSlide(content: string): string {
     .replace(/\{\{[^}]*\}\}/g, '') // Vue interpolations
     .replace(/[ \t]+$/gm, '')
     .replace(/\n{3,}/g, '\n\n')
+  // eslint-disable-next-line no-control-regex -- the placeholder put in above
   return text.replace(/\u0000(\d+)\u0000/g, (_, i) => fences[Number(i)]).trim()
 }
 
@@ -30,6 +31,7 @@ function body(content: string) {
     .replace(/^#\s+.*\n*/, '')
     .replace(/^(`{3,}|~{3,})[^]*?^\1/gm, (m) => { fences.push(m); return `\u0000${fences.length - 1}\u0000` })
     .replace(/^(#{1,5})(?=\s)/gm, '#$1') // a slide's own headings sit under its section
+    // eslint-disable-next-line no-control-regex -- the placeholder put in above
     .replace(/\u0000(\d+)\u0000/g, (_, i) => fences[Number(i)])
     .trim()
 }
@@ -52,7 +54,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 /** A standalone page; `render` turns Markdown into HTML (the deck's markdown-it) */
 export function handoutHtml(slides: DeckSlide[], info: { title: string, author?: string, event?: string, date?: string }, render: (md: string) => string, base = '/'): string {
-  const meta = [info.author, info.event, info.date].filter(Boolean).map(esc).join(' · ')
+  const meta = [info.author, info.event, info.date].flatMap(v => v ? [esc(v)] : []).join(' · ')
   const sections = slides.filter(s => !s.hidden).map((s) => {
     const text = body(s.content)
     const note = s.note.trim() ? `<aside class="note">${render(cleanSlide(s.note))}</aside>` : ''

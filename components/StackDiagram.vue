@@ -65,6 +65,7 @@ const activeIndex = computed(() => {
 .sd-active { background: var(--_c); color: #fff; }
 .sd-active .sd-note { color: inherit; }
 /* AA on the vivid dark-mode fills (white on purple is 2.9:1): dark text */
+/* stylelint-disable-next-line declaration-property-value-disallowed-list -- near-black text for AA on the bright dark-mode accents */
 :global(:is(.dark, .slide-dark) .sd-active) { color: #14151c; }
 .sd-dimmed { opacity: 0.5; }
 

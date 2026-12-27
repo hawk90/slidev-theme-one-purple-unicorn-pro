@@ -125,7 +125,7 @@ export default definePreparserSetup(({ filepath, headmatter }) => {
     // `altLint: false` turns it off
     name: 'one-purple-unicorn:alt-lint',
     transformRawLines() { altSlide = 0 },
-    transformSlide(content, frontmatter) {
+    async transformSlide(content, frontmatter) {
       altSlide++
       if (headmatter.altLint === false || headmatter.altLint === 'false') return undefined
       for (const src of picturesWithoutAlt(content)) console.warn(`[theme] slide ${altSlide}: ${src} has no alt text (alt="" if it is decoration)`)
@@ -137,10 +137,10 @@ export default definePreparserSetup(({ filepath, headmatter }) => {
     // `structure: true` (or `structure: { transitions: false }`)
     name: 'one-purple-unicorn:structure',
     transformRawLines() { structure = newStructure() }, // runs before the slides are cut: one parse, one walk
-    transformSlide(content, frontmatter) {
+    async transformSlide(content, frontmatter) {
       const opt = headmatter.structure
       if (!opt || opt === 'false') return undefined
-      return structureSlide(structure, content, frontmatter, !(typeof opt === 'object' && opt.transitions === false))
+      return structureSlide(structure, content, frontmatter, !(typeof opt === 'object' && 'transitions' in opt && opt.transitions === false))
     },
   }, {
     // Last: the slides as they end up, for the handout and llms.txt that
@@ -150,12 +150,12 @@ export default definePreparserSetup(({ filepath, headmatter }) => {
       deck.slides = []
       deck.headmatter = headmatter
     },
-    transformSlide(content, frontmatter) {
+    async transformSlide(content, frontmatter) {
       const title = typeof frontmatter.title === 'string' ? frontmatter.title : /^#\s+(.+)$/m.exec(content)?.[1] ?? ''
       deck.slides.push({ no: deck.slides.length + 1, title, content, note: '', hidden: !!(frontmatter.hide || frontmatter.disabled) })
       return undefined
     },
-    transformNote(note) {
+    async transformNote(note) {
       const last = deck.slides.at(-1)
       if (last && note) last.note = note
       return undefined

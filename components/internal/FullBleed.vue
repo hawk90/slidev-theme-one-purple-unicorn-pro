@@ -23,6 +23,7 @@
 </template>
 
 <script setup lang="ts">
+import type { CSSProperties, PropType } from 'vue'
 import { computed } from 'vue'
 import MediaFill from './MediaFill.vue'
 
@@ -40,7 +41,7 @@ const props = defineProps({
   panelWidth: { type: String, default: '45%' },
   panelSide: { type: String, default: 'left' },
   panelColor: { type: String, default: 'rgba(26, 27, 46, 0.92)' },
-  align: { type: String, default: 'left' },
+  align: { type: String as PropType<CSSProperties['textAlign']>, default: 'left' },
   contentPadding: { type: String, default: '3rem' },
 })
 

@@ -18,6 +18,7 @@
 </template>
 
 <script setup lang="ts">
+/* eslint-disable vue/no-unused-properties -- read by the section's key */
 import { computed, useSlots } from 'vue'
 import { richText } from '../utils/rich-text'
 import { colorValue } from '../utils/colors'
@@ -56,6 +57,8 @@ const shown = computed(() => list.value.filter(s => textOf(s) || slots[s.key]))
 
 <style scoped>
 .pattern-section {
+  /* custom sections; the built-in ones override it below */
+  --pattern-color: var(--primary-400);
   padding: 0.6rem 1rem;
   display: flex;
   align-items: flex-start;
@@ -68,8 +71,6 @@ const shown = computed(() => list.value.filter(s => textOf(s) || slots[s.key]))
   border-bottom: none;
 }
 
-/* Default accent for custom sections; the built-in ones override it */
-.pattern-section { --pattern-color: var(--primary-400); }
 .pattern-signal { --pattern-color: var(--one-dark-red); }
 .pattern-template { --pattern-color: var(--one-dark-blue); }
 .pattern-alternatives { --pattern-color: var(--one-dark-yellow); }

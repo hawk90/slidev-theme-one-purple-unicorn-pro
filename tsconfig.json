@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "types": ["node", "vite/client"],
+    "paths": {
+      "vue": ["./example/node_modules/vue"],
+      "vue-router": ["./example/node_modules/vue-router"],
+      "@slidev/types": ["./example/node_modules/@slidev/types"],
+      "@slidev/client": ["./example/node_modules/@slidev/client"],
+      "@slidev/client/*": ["./example/node_modules/@slidev/client/*"]
+    }
+  },
+  "files": [
+    "example/node_modules/@slidev/client/shim-vue.d.ts",
+    "example/node_modules/@slidev/client/shim.d.ts"
+  ],
+  "include": ["components", "layouts", "setup", "utils", "*.vue", "*.ts", "test"],
+  "exclude": ["node_modules", "example"]
+}

@@ -17,6 +17,7 @@
 </template>
 
 <script setup lang="ts">
+import type { CSSProperties, PropType } from 'vue'
 import FullBleed from '../components/internal/FullBleed.vue'
 
 defineProps({
@@ -33,7 +34,7 @@ defineProps({
   position: { type: String, default: 'center' },
   // Same name as in full-split; `position` is kept for existing decks
   backgroundPosition: { type: String, default: undefined },
-  align: { type: String, default: 'center' },
+  align: { type: String as PropType<CSSProperties['textAlign']>, default: 'center' },
   padding: { type: String, default: '3rem' },
 })
 </script>

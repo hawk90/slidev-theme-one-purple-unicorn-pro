@@ -28,7 +28,7 @@ import GridColumns from './GridColumns.vue'
 defineProps({
   layoutClass: { type: String, required: true },
   count: { type: Number, required: true },
-  widths: { type: Array as () => string[], default: () => [] },
+  widths: { type: Array as () => (string | number)[], default: () => [] },
   divider: { type: Boolean, default: false },
   labels: { type: Array as () => string[], default: () => [] },
   labelColors: { type: Array as () => string[], default: () => [] },

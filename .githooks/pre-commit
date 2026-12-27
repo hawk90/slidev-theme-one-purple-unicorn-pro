@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Stops a commit with lint, type or test errors (scripts/lint.mjs, a few
+# seconds). It looks at the working tree, not only at what is staged.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+# a branch from before the linters
+[ -f scripts/lint.mjs ] || exit 0
+if [ ! -x node_modules/.bin/eslint ]; then
+  echo "pre-commit: the linters aren't installed; run scripts/bootstrap.sh" >&2
+  exit 1
+fi
+exec node scripts/lint.mjs

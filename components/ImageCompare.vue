@@ -96,7 +96,7 @@ function start(e: PointerEvent) {
   height: 2rem;
   border-radius: 50%;
   background: #fff;
-  color: #222;
+  color: #000;
   font-size: 0.9rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }

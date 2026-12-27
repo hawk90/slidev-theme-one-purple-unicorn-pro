@@ -174,7 +174,7 @@ onSlideArrival(root, () => {
   stroke-width: 1.5;
   transform-box: fill-box;
   transform-origin: center;
-  transition: opacity 0.2s var(--motion-ease, ease), scale var(--motion-base, 0.4s) var(--motion-ease, ease);
+  transition: opacity calc(var(--motion-base, 0.4s) * 0.5) var(--motion-ease, ease), scale var(--motion-base, 0.4s) var(--motion-ease, ease);
 }
 .chart-growing .chart-dot { opacity: 0; scale: 0; transition: none; }
 

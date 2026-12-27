@@ -9,7 +9,7 @@
 
 import { boundsOf, colorStops, cornerRadii, fillRun, functionArgs, isTransparent, noPseudoClass, overlayCanvas, paddingBox, roundRect, textRuns } from './print-canvas'
 import type { Shadow } from './print-geometry'
-import { parseShadows, shadowBounds, shadowReach } from './print-geometry'
+import { parseShadows, shadowBounds } from './print-geometry'
 
 export const RING_DONE = 'data-print-ring'
 const BOX_SHADOW_DONE = 'data-print-box-shadow'

@@ -35,7 +35,7 @@ function parseFields(body: string): Record<string, string> {
     const name = m.exec(body)
     if (!name) break
     i = m.lastIndex
-    let value = ''
+    let value: string
     if (body[i] === '{' || body[i] === '"') {
       const close = body[i] === '{' ? '}' : '"'
       let depth = 1

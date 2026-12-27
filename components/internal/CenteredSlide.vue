@@ -10,12 +10,13 @@
 </template>
 
 <script setup lang="ts">
+import type { CSSProperties, PropType } from 'vue'
 import SlideBackground from './SlideBackground.vue'
 
 defineProps({
   padding: { type: String, default: '4rem 6rem' },
   contentMaxWidth: { type: String, default: '52rem' },
-  align: { type: String, default: 'center' },
+  align: { type: String as PropType<CSSProperties['textAlign']>, default: 'center' },
 })
 </script>
 

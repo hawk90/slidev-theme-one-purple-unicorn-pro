@@ -75,6 +75,15 @@ slidev-theme-one-purple-unicorn-pro/
 
 ## 검증
 
+커밋할 때마다 `.githooks/pre-commit`이 아래 검사를 한꺼번에 돌리고(몇 초), 하나라도 걸리면 커밋을 막아요.
+```bash
+npm run lint             # ESLint + Stylelint + 타입(vue-tsc) + 단위 테스트 + 매니페스트 확인
+npm run lint -- --fix    # 자동으로 고칠 수 있는 것은 고쳐요
+```
+- 테마 규칙도 검사해요: 컴포넌트에 직접 쓴 색 값과 시간 값, `var(--x)-out`처럼 뒤에 글자가 붙은 변수(`stylelint.config.js`).
+- 예외가 필요하면 `stylelint-disable-next-line 규칙 -- 이유`처럼 이유를 적어요. 이유가 없거나 필요 없어진 예외는 오류예요.
+- 타입 검사는 `example/`에 설치된 Slidev의 타입을 써요.
+
 변경 전후로 데모 덱 전체를 다크·라이트로 캡처해서 비교하면 의도하지 않은 변경을 잡을 수 있어요. 특히 선택자 우선순위를 바꾸는 리팩터링은 꼭 비교하세요.
 ```bash
 npm test                         # 단위 테스트 (node --test)

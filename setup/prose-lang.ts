@@ -3,12 +3,12 @@
 // dimmed as in code, but in the slide's own type (styles/code-theme.css). A
 // fence in an unknown language fails the whole slide, so both names are
 // registered: a grammar with no rules, nothing colored.
-import type { ShikiTransformer } from 'shiki'
+import type { LanguageRegistration, ShikiTransformer } from 'shiki'
 
 export const PROSE_LANGS = new Set(['prose', 'quote'])
 
-const prose = { name: 'prose', scopeName: 'text.prose', patterns: [] }
-const quote = { name: 'quote', scopeName: 'text.quote', patterns: [] }
+const prose: LanguageRegistration = { name: 'prose', scopeName: 'text.prose', repository: {}, patterns: [] }
+const quote: LanguageRegistration = { name: 'quote', scopeName: 'text.quote', repository: {}, patterns: [] }
 
 /** For setup/shiki.ts `langs` (Slidev's record form) */
 export const proseLangs = { prose: async () => [prose], quote: async () => [quote] }

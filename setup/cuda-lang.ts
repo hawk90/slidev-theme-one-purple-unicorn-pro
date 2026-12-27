@@ -6,9 +6,11 @@
 // Slidev passes no `langAlias` to its highlighter, and Shiki doesn't load an
 // embedded grammar on its own, so each name loads the C++ grammars plus a
 // `cuda` grammar that includes them.
+import type { LanguageRegistration } from 'shiki'
 import { bundledLanguages } from 'shiki'
 
-const cuda = {
+const cuda: LanguageRegistration = {
+  repository: {},
   name: 'cuda',
   scopeName: 'source.cuda',
   aliases: ['cu', 'cuh'],

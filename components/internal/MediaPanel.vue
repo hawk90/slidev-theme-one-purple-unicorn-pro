@@ -52,9 +52,6 @@ defineProps({
   overflow: hidden;
 }
 
-.media-right {
-  grid-template-columns: 1fr var(--_media-width, 50%);
-}
 
 /* A <Footnote> (pinned, slide-wide by default) stays on the text side
    instead of running across the picture or page */
@@ -62,6 +59,7 @@ defineProps({
   --footnote-left: calc(var(--_media-width, 50%) + 2rem);
 }
 .media-right {
+  grid-template-columns: 1fr var(--_media-width, 50%);
   --footnote-right: calc(var(--_media-width, 50%) + 2rem);
 }
 

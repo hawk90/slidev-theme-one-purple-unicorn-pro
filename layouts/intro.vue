@@ -7,11 +7,12 @@
 </template>
 
 <script setup lang="ts">
+import type { CSSProperties, PropType } from 'vue'
 import CenteredSlide from '../components/internal/CenteredSlide.vue'
 import { centeredLayoutProps } from '../utils/layout-props'
 
 defineProps({
   ...centeredLayoutProps('52rem'),
-  align: { type: String, default: 'left' },
+  align: { type: String as PropType<CSSProperties['textAlign']>, default: 'left' },
 })
 </script>

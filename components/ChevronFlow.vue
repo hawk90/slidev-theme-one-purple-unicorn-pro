@@ -65,6 +65,7 @@ const items = computed(() => props.steps.map(s => (typeof s === 'string' ? { tit
 .chevron-done { background: color-mix(in srgb, var(--_chev) 32%, var(--bg-secondary)); }
 .chevron-active { background: var(--_chev); color: #fff; }
 /* AA on the vivid dark-mode fills (white on purple is 2.9:1): dark text */
+/* stylelint-disable-next-line declaration-property-value-disallowed-list -- near-black text for AA on the bright dark-mode accents */
 :global(:is(.dark, .slide-dark) .chevron-active) { color: #14151c; }
 .chevron-active .chevron-desc { opacity: 1; }
 

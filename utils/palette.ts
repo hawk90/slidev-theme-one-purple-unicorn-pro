@@ -103,7 +103,8 @@ const LIGHT_STEP: Record<string, [number, number, number]> = {
 
 function lightShade(base: Oklch, kind: keyof typeof LIGHT_STEP) {
   const [dL, cx, dH] = LIGHT_STEP[kind]
-  let [L, C, H] = step(base, dL, cx, dH)
+  const [L0, C, H] = step(base, dL, cx, dH)
+  let L = L0
   let hex = toHex([L, C, H])
   while (contrastOnWhite(hex) < 4.5 && L > 0.2) {
     L -= 0.01
@@ -168,7 +169,8 @@ export function paletteCss(config: PaletteConfig | undefined): string {
     vars['--cover-h1-gradient'] = `linear-gradient(135deg, ${h1Stops.join(', ')}, ${end})`
     // Light content slides (light-theme.css): the same, with the end stop deep
     // enough for 3:1 on white (large text), as the default's #3b82f6
-    let [eL, eC, eH] = endStop
+    const [eL0, eC, eH] = endStop
+    let eL = eL0
     let lightEnd = end
     while (contrastOnWhite(lightEnd) < 3 && eL > 0.2) {
       eL -= 0.01

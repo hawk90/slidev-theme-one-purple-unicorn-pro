@@ -276,6 +276,7 @@
    box, so wrapped text hangs under the code (not under a line number) and a
    focus tint spans the whole row. Magic-move blocks have no line boxes:
    their long lines wrap to the left edge. */
+/* stylelint-disable-next-line no-duplicate-selectors -- a section of its own */
 :is(.slidev-layout, .slidev-page) pre.slidev-code {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -424,6 +425,7 @@ html:not(.dark) :is(.slidev-layout, .slidev-page):not(.slide-dark) pre.slidev-co
    keeps its colors; an error is underlined with a squiggle, a warning or an
    info line tinted, and the message follows the code. Variables:
    --diag-error / --diag-warning / --diag-info (colors) */
+/* stylelint-disable-next-line no-duplicate-selectors -- a section of its own */
 :is(.slidev-layout, .slidev-page) pre.slidev-code {
   --_diag-error: var(--diag-error, #e06c75);
   --_diag-warning: var(--diag-warning, #e5c07b);

@@ -64,10 +64,12 @@ const stateIcon = computed(() => ({ open: '●', closed: '✓', merged: '⤴', d
   font-weight: 700;
   color: #fff;
 }
+/* stylelint-disable declaration-property-value-disallowed-list -- GitHub's own state colors */
 .gh-open { background: #1f883d; }
 .gh-closed { background: #8250df; }
 .gh-merged { background: #8250df; }
 .gh-draft { background: #6e7781; }
+/* stylelint-enable declaration-property-value-disallowed-list */
 
 .gh-repo { font-family: var(--font-mono); color: var(--text-secondary); }
 
