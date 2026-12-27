@@ -4,7 +4,7 @@
 
 import { isOff, isOn } from './frontmatter.ts'
 
-const BG_PATTERNS = ['mesh', 'aurora', 'grain', 'dots', 'grid'] as const
+const BG_PATTERNS = ['mesh', 'aurora', 'grain', 'dots', 'grid', 'contours', 'halftone', 'paper', 'rays'] as const
 export type BgPattern = typeof BG_PATTERNS[number]
 
 export type BackgroundKind = 'color' | 'gradient' | 'image'

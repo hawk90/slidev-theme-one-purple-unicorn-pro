@@ -699,7 +699,8 @@ background: /photo.jpg             # an image (public/ or a URL), a color, or a 
 backgroundOpacity: 0.6             # 0–1 or "60%": the background only
 backgroundFilter: blur(4px) grayscale(1)   # the background only: text stays sharp
 backgroundScrim: false             # images get a scrim in the slide's color; false, or a strength
-bg: mesh                           # generated from the accent: mesh | aurora | grain | dots | grid
+bg: mesh                           # generated from the accent: mesh | aurora | grain | dots | grid | contours | halftone | paper | rays
+bgMotion: true                     # the pattern drifts, slowly
 ```
 
 ---
@@ -3619,6 +3620,43 @@ number: 9
 # 챕터 사이 A Chapter Slide
 
 `layout: chapter`: the number, the title and where we are, from the deck's own sections
+
+---
+bg: contours
+bgMotion: true
+---
+
+# Background: Contours
+
+`bg: contours`: the height lines of a map. `bgMotion: true` lets it drift, slowly; a pattern stands still by default, in exports and with reduced motion.
+
+---
+bg: halftone
+---
+
+# Background: Halftone
+
+`bg: halftone`: dots that grow toward the corner, in the accent colors.
+
+---
+bg: paper
+---
+
+# Background: Paper
+
+`bg: paper`: a faint tooth over a warm tint, for a quote, a note or handwriting.
+
+<div class="text-5xl mt-10"><Handwriting text="먼저 재고, 하나만 바꾼다" /></div>
+
+---
+layout: section
+bg: rays
+bgMotion: true
+---
+
+# Light Rays
+
+`bg: rays`: light falling in from above the corner
 
 ---
 layout: section

@@ -315,11 +315,12 @@ background: /photo.jpg          # an image (public/ or a URL), a CSS color, or a
 backgroundOpacity: 0.6          # 0–1 or "60%": the background only
 backgroundFilter: blur(4px)     # any CSS filter, on the background only (the text stays sharp)
 backgroundScrim: 0.7            # images get a scrim in the slide's own color (0.55); false turns it off
-bg: mesh                        # a generated pattern: mesh | aurora | grain | dots | grid
+bg: mesh                        # a generated pattern: mesh | aurora | grain | dots | grid | contours | halftone | paper | rays
+bgMotion: true                  # the pattern drifts, slowly (off by default; still in exports and with reduced motion)
 ---
 ```
 
-`bg` draws in the accent colors (so `themeConfig.primary` changes it) and follows light mode; it can sit over a `background`. Variables: `--bg-pattern-strength` (1), `--bg-pattern-a` / `-b` / `-c` (the colors). The media layouts keep their own `image`.
+`bg` draws in the accent colors (so `themeConfig.primary` changes it) and follows light mode; it can sit over a `background`. Variables: `--bg-pattern-strength` (1), `--bg-pattern-a` / `-b` / `-c` (the colors), `--bg-motion-duration` (24s). The media layouts keep their own `image`.
 
 **Parallax**: `parallax: /panorama.jpg` in the headmatter puts one wide image behind every slide; its horizontal position follows the page, so it drifts a little on each step. Each slide's background turns translucent in its own color (dark layouts tint it dark, light slides light): `parallaxTint` (0.72) is how much of it stays. A slide's own `parallax: false` keeps its opaque background, and a slide's own image shows on that slide only. Exports give each page its own offset. Variables: `--parallax-shift` (20%: how far the image travels over the deck), `--parallax-duration` (0.8s).
 

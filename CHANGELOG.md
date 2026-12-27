@@ -23,6 +23,8 @@
 - **`layout: poster`** (#223): one word or number as wide as the slide, with a gradient or a picture inside the letters.
 - **`layout: chapter`** (#224): a slide between chapters with the number, the title and where in the talk it is.
 - **`fit: true`** on a slide opened for the first time: it is fitted as it appears, not a moment after it was seen running over.
+- **`bg: contours`, `halftone`, `paper`, `rays`** (#225): four more generated backgrounds; `bgMotion: true` lets any pattern
+  drift slowly.
 
 ## 4.7.1
 
