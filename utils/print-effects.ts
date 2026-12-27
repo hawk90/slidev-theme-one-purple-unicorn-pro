@@ -116,6 +116,20 @@ function withShadow(ctx: CanvasRenderingContext2D, res: number, sh: Shadow, draw
   ctx.restore()
 }
 
+/** How far `el` is turned within `host`, in degrees (`rotate`, `transform`) */
+function turnOf(el: HTMLElement, host: HTMLElement) {
+  let turn = 0
+  for (let e: HTMLElement | null = el; e && e !== host; e = e.parentElement) {
+    const { rotate, transform } = getComputedStyle(e)
+    turn += Number.parseFloat(rotate) || 0
+    if (transform !== 'none') {
+      const { a, b } = new DOMMatrix(transform)
+      turn += Math.atan2(b, a) * 180 / Math.PI
+    }
+  }
+  return turn
+}
+
 export function redrawBoxShadow(el: HTMLElement, s: CSSStyleDeclaration) {
   if (el.hasAttribute(BOX_SHADOW_DONE)) return
   const shadows = parseShadows(s.boxShadow, true)
@@ -127,9 +141,17 @@ export function redrawBoxShadow(el: HTMLElement, s: CSSStyleDeclaration) {
   const found = hostFor(el)
   if (!found) return
   el.setAttribute(BOX_SHADOW_DONE, '')
-  const shape = boxIn(found.box, r)
+  let shape = boxIn(found.box, r)
+  const turn = turnOf(el, found.host)
+  // `r` is the upright box around a turned element: the shadow is drawn for
+  // the element itself, about the same center, and turned as a whole
+  if (turn) {
+    const { offsetWidth: w, offsetHeight: h } = el
+    shape = { x: shape.x + (shape.w - w) / 2, y: shape.y + (shape.h - h) / 2, w, h }
+  }
   const radii = cornerRadii(s)
-  const made = shadowCanvas(shadowBounds(shadows, shape))
+  const area = shadowBounds(shadows, shape)
+  const made = shadowCanvas(area)
   if (!made) return
   const { canvas, ctx, res } = made
   // The first shadow is on top, so draw the list backwards
@@ -145,6 +167,10 @@ export function redrawBoxShadow(el: HTMLElement, s: CSSStyleDeclaration) {
   ctx.beginPath()
   roundRect(ctx, shape, radii)
   ctx.fill()
+  if (turn) {
+    canvas.style.rotate = `${turn}deg`
+    canvas.style.transformOrigin = `${shape.x + shape.w / 2 - area.x}px ${shape.y + shape.h / 2 - area.y}px`
+  }
   found.host.prepend(canvas)
   el.style.setProperty('box-shadow', 'none', 'important')
 }

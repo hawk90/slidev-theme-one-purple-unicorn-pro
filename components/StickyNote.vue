@@ -42,8 +42,6 @@ const style = computed(() => ({
   /* paper in the note's hue: the light mode's accents are dark, for text, and
      mixed into white they look like mud */
   background: linear-gradient(180deg, oklch(from var(--_note) 0.95 min(c * 0.55, 0.07) h), oklch(from var(--_note) 0.91 min(c * 0.65, 0.085) h));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   border: 1px solid color-mix(in srgb, var(--_note) 45%, transparent);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22), inset 0 1px rgba(255, 255, 255, 0.12);
   color: var(--sticky-note-text, var(--text-primary));
@@ -57,6 +55,8 @@ const style = computed(() => ({
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--_note) 30%, transparent), color-mix(in srgb, var(--_note) 18%, transparent)),
     color-mix(in srgb, var(--bg-secondary) 70%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 /* a strip of tape at the top */

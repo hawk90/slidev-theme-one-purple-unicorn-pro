@@ -22,6 +22,8 @@
 - **Reduced motion**: scrolling jumps instead of gliding.
 - **`fit: true` in previews** (#290): the overviews and the presenter's next slide show a fitted slide at the size
   it has in the talk.
+- **PDF**: the shadow of a turned element (`<StickyNote>`, a card with `rotate`) is turned with it; a white edge
+  showed under it.
 - **PDF in one piece**: a Twoslash popup shows on its own slide only, not on every page after it, and the PDF
   no longer ends in an empty page.
 
