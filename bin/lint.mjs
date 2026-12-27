@@ -5,14 +5,14 @@
 //
 // Unknown layouts and missing required props are errors (exit code 1);
 // near-miss frontmatter keys, component attributes and component names are
-// warnings (--strict: errors too). Run it in the deck's folder: it reads the
-// deck with the deck's own @slidev/parser, and its components/ folder for the
-// deck's own components.
+// warnings (--strict: errors too). It reads the slides as they are shown, those
+// of other files (`src:`) too, and the components/ folder next to the deck for
+// the deck's own components.
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { createRequire } from 'node:module'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
+import { load } from '@slidev/parser/fs'
 import { lintSlides } from './lint-core.mjs'
 
 const args = process.argv.slice(2)
@@ -26,24 +26,18 @@ if (!fs.existsSync(file)) {
 const here = path.dirname(fileURLToPath(import.meta.url))
 const manifest = JSON.parse(fs.readFileSync(path.join(here, '..', 'layouts.json'), 'utf8'))
 
-// the deck's own Slidev parser (a deck has @slidev/cli, and with it this)
-const require = createRequire(file)
-let parser
-try { parser = await import(pathToFileURL(require.resolve('@slidev/parser/core')).href) }
-catch {
-  console.error('[lint] @slidev/parser not found: run this in the deck\'s folder, after npm install')
-  process.exit(2)
-}
-
-const data = await parser.parse(fs.readFileSync(file, 'utf8'), file)
-const slides = data.slides.map((s, i) => ({ no: i + 1, frontmatter: s.frontmatter ?? {}, content: s.content ?? '' }))
-const compDir = path.join(path.dirname(file), 'components')
-const own = new Set(fs.existsSync(compDir) ? fs.readdirSync(compDir).filter(f => f.endsWith('.vue')).map(f => f.replace(/\.vue$/, '')) : [])
+const root = path.dirname(file)
+const { slides: shown } = await load({ userRoot: root, roots: [] }, file) // no roots: without the deck's setup
+const slides = shown.map((s, i) => ({ no: i + 1, frontmatter: s.frontmatter, content: s.content }))
+const components = path.join(root, 'components')
+const own = new Set(fs.existsSync(components)
+  ? fs.readdirSync(components, { recursive: true }).filter(f => f.endsWith('.vue')).map(f => path.basename(f, '.vue'))
+  : [])
 
 const problems = lintSlides(slides, manifest, own)
 if (json) console.log(JSON.stringify(problems, null, 2))
 else {
-  for (const p of problems) console.log(`${path.basename(file)} slide ${p.no}: ${p.level}: ${p.message}`)
+  for (const p of problems) console.log(`${path.relative(root, shown[p.no - 1].source.filepath)} slide ${p.no}: ${p.level}: ${p.message}`)
   const errors = problems.filter(p => p.level === 'error').length
   console.log(`[lint] ${errors} errors, ${problems.length - errors} warnings in ${slides.length} slides`)
 }
