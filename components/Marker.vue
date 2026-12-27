@@ -36,7 +36,8 @@ const ink = computed(() => {
 <style scoped>
 /* (doubled: a cover title gives what is in it the title's own background) */
 .marker.marker {
-  --_band: color-mix(in srgb, var(--_ink) var(--marker-strength, 38%), transparent);
+  --_strength: 38%;
+  --_band: color-mix(in srgb, var(--_ink) var(--marker-strength, var(--_strength)), transparent);
   background: linear-gradient(var(--_band), var(--_band)) no-repeat 0 60% / 100% var(--marker-height, 88%);
   color: inherit;
   padding: 0.05em 0.15em;
@@ -44,6 +45,8 @@ const ink = computed(() => {
   border-radius: 0.2em;
   transition: background-size var(--marker-duration, var(--motion-slow, 1.2s)) var(--motion-ease-move, ease-in-out);
 }
+html.dark .marker.marker,
+.slide-dark .marker.marker { --_strength: 26%; }
 .marker.marker-off { background-size: 0 var(--marker-height, 88%); }
 .marker.marker-still { transition: none; }
 

@@ -435,7 +435,7 @@ Every value below defaults to the theme's look.
 | `<ClickTabs>` | `--click-tabs-active` (the underline), `--click-tabs-pane-padding` |
 | `<Timeline>` | `--tl-dot-color`, `--tl-active-color`, `--tl-line-color`, `--tl-year-color` |
 | `<Stat>` | `--stat-size`, `--stat-color`, `--stat-count-duration` (`--motion-slow`, 1.2s) |
-| `<Marker>` | `--marker-strength` (38%), `--marker-height` (88%), `--marker-duration` (`--motion-slow`, 1.2s) |
+| `<Marker>` | `--marker-strength` (38%, dark 26%), `--marker-height` (88%), `--marker-duration` (`--motion-slow`, 1.2s) |
 | `<FocusText>` | `--focus-text-dim` (`--step-dim`, 0.35) |
 | `<RollingNumber>` | `--rolling-duration` (`--motion-slow`, 1.2s) |
 | `<SplitFlap>` | `--flap-bg`, `--flap-color`, `--flap-gap` (0.09em), `--flap-duration` (one flip, a third of `--motion-base`) |
