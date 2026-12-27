@@ -6,11 +6,15 @@
 .print-no-after::after {
   content: none !important;
 }
-/* Slidev's offline (`pwa`) toast is mounted in exports too and never clears
-   there, so it would sit over the page number in every exported slide */
-.print-mode .slidev-pwa-indicator {
-  display: none;
+/* Chromium lays a PDF page out up to a pixel off the slide's size, and Slidev
+   fits the slide to that: with --per-slide it came out at 99.8 %, with its
+   black backdrop as a line on every side. Whole steps keep it at 1, in place */
+.print-mode #slide-content {
+  top: round(50%, 1px);
+  left: round(50%, 1px);
+  transform: translate(-50%, -50%) scale(round(var(--slidev-slide-scale), 0.01));
 }
+.print-mode #slide-container { overflow: visible; }
 
 /* Links print as "text (url)" (utils/print-links.ts marks them) */
 .print-mode .print-url {

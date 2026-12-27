@@ -45,6 +45,8 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
   too, and `.anim-shimmer` shows no band standing still.
 - **Switching light and dark while presenting**: `<EChart>` takes the new colors, `fit: true` measures
   again. `<EChart>` waits for its slide to show with reduced motion (it drew at size 0).
+- **PDF with `--per-slide`**: slides are drawn at full size (they were at 99.8 %, with a hairline of black
+  on every side).
 - **BibTeX**: a lone `)` in a title no longer ends its entry; quotes inside braces, `#` and entries in
   parentheses are read (a parser instead of patterns).
 - **Glossary**: a term's first use is marked, also after another term in the same paragraph.

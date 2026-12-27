@@ -21,7 +21,7 @@ const check = (name, ok) => { results.push({ name, ok: !!ok }); console.log(`${o
 const source = dir => fs.readdirSync(dir, { recursive: true })
   .filter(f => /\.(vue|ts|css)$/.test(f)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n')
 const src = source(client)
-for (const name of ['slidev-slide-loading', 'slidev-pwa-indicator', 'print-slide-container', 'slidev-code-tab', 'tab-active-text-color', '--slidev-code-radius', '--slidev-code-font-size', '--slidev-transition-duration'])
+for (const name of ['slidev-slide-loading', 'print-slide-container', 'slidev-code-tab', 'tab-active-text-color', '--slidev-code-radius', '--slidev-code-font-size', '--slidev-transition-duration'])
   check(`source: ${name}`, src.includes(name))
 
 const server = await startDevServer({ cwd: example, port: 3690 })
