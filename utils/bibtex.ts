@@ -26,37 +26,42 @@ export function parseBibtex(text: string): BibEntry[] {
   return out
 }
 
+/** The index of the `}` that closes the brace before `from` (or the end) */
+function closingBrace(s: string, from: number) {
+  let depth = 1
+  for (let i = from; i < s.length; i++) {
+    if (s[i] === '{') depth++
+    else if (s[i] === '}' && --depth === 0) return i
+  }
+  return s.length
+}
+
+function closingQuote(s: string, from: number) {
+  for (let i = from; i < s.length; i++)
+    if (s[i] === '"' && s[i - 1] !== '\\') return i
+  return s.length
+}
+
+/** A field's value at `i`, in braces, quotes or bare, and where it ends */
+function readValue(body: string, i: number): { value: string, end: number } {
+  if (body[i] === '{' || body[i] === '"') {
+    const close = body[i] === '{' ? closingBrace(body, i + 1) : closingQuote(body, i + 1)
+    return { value: body.slice(i + 1, close), end: close + 1 }
+  }
+  const length = body.slice(i).search(/[,\n]/)
+  const end = length === -1 ? body.length : i + length
+  return { value: body.slice(i, end).trim(), end }
+}
+
 function parseFields(body: string): Record<string, string> {
   const fields: Record<string, string> = {}
-  let i = 0
-  while (i < body.length) {
-    const m = /\s*([\w-]+)\s*=\s*/y
-    m.lastIndex = i
-    const name = m.exec(body)
-    if (!name) break
-    i = m.lastIndex
-    let value: string
-    if (body[i] === '{' || body[i] === '"') {
-      const close = body[i] === '{' ? '}' : '"'
-      let depth = 1
-      let j = i + 1
-      for (; j < body.length; j++) {
-        if (close === '}' && body[j] === '{') depth++
-        else if (body[j] === close && (close === '"' ? body[j - 1] !== '\\' : true)) {
-          if (close === '"' || --depth === 0) break
-        }
-      }
-      value = body.slice(i + 1, j)
-      i = j + 1
-    }
-    else {
-      const end = body.slice(i).search(/[,\n]/)
-      value = (end === -1 ? body.slice(i) : body.slice(i, i + end)).trim()
-      i = end === -1 ? body.length : i + end
-    }
-    fields[name[1].toLowerCase()] = clean(value)
-    const comma = body.indexOf(',', i)
-    i = comma === -1 ? body.length : comma + 1
+  const name = /\s*([\w-]+)\s*=\s*/y
+  for (let m = name.exec(body); m; m = name.exec(body)) {
+    const { value, end } = readValue(body, name.lastIndex)
+    fields[m[1].toLowerCase()] = clean(value)
+    const comma = body.indexOf(',', end)
+    if (comma === -1) break
+    name.lastIndex = comma + 1
   }
   return fields
 }
@@ -83,19 +88,24 @@ export function formatAuthors(authors: string, max = 3): string {
   return `${people.slice(0, -1).join(', ')}, and ${people[people.length - 1]}`
 }
 
+const VENUES = ['journal', 'booktitle', 'publisher', 'howpublished', 'school', 'institution']
+
+/** "Journal 12(3)" */
+function venueText(f: BibEntry['fields']) {
+  const venue = VENUES.map(k => f[k]).find(Boolean)
+  if (!venue || !f.volume) return venue
+  return `${venue} ${f.volume}${f.number ? `(${f.number})` : ''}`
+}
+
+const linkOf = (f: BibEntry['fields']) =>
+  f.doi ? `https://doi.org/${f.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//, '')}` : f.url
+
 /** One reference, as Markdown: authors, *title*, venue, year, and a link */
-export function formatEntry(e: BibEntry): string {
-  const f = e.fields
-  const parts: string[] = []
-  if (f.author || f.editor) parts.push(formatAuthors(f.author || f.editor))
-  if (f.title) parts.push(`*${f.title}*`)
-  const venue = f.journal || f.booktitle || f.publisher || f.howpublished || f.school || f.institution
-  if (venue) parts.push(venue + (f.volume ? ` ${f.volume}${f.number ? `(${f.number})` : ''}` : ''))
-  if (f.year) parts.push(f.year)
-  let text = parts.join(', ')
-  const url = f.doi ? `https://doi.org/${f.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//, '')}` : f.url
-  if (url) text += ` [↗](${url})`
-  return `${text}.`
+export function formatEntry({ fields: f }: BibEntry): string {
+  const authors = f.author || f.editor
+  const text = [authors && formatAuthors(authors), f.title && `*${f.title}*`, venueText(f), f.year].filter(Boolean).join(', ')
+  const url = linkOf(f)
+  return url ? `${text} [↗](${url}).` : `${text}.`
 }
 
 /** A short form for a citation's tooltip: "Author (year): title" */

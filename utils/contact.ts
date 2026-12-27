@@ -42,34 +42,38 @@ function fromUrl(url: string): ContactLink {
   }
 }
 
+const mailLink = (mail: string): ContactLink => ({ kind: 'email', url: `mailto:${mail}`, label: mail })
+
+function fromText(text: string): ContactLink[] {
+  const s = text.trim()
+  if (!s) return []
+  const mail = s.replace(/^mailto:/, '')
+  if (EMAIL.test(mail)) return [mailLink(mail)]
+  return [fromUrl(/^[a-z]+:\/\//i.test(s) ? s : `https://${s}`)]
+}
+
+/** One `github: name` of an entry; keys that aren't a site give nothing */
+function fromHandle([key, name]: [string, unknown]): ContactLink[] {
+  if (typeof name !== 'string') return []
+  if (key === 'email') return [mailLink(name)]
+  const site = key.toLowerCase()
+  if (!name || !SITES[site]) return []
+  return [{
+    kind: site === 'twitter' ? 'x' : site,
+    url: SITES[site](name.replace(/^@(?=[^@]+$)/, '')),
+    label: site === 'web' ? name.replace(/^https?:\/\//, '') : name,
+  }]
+}
+
+function fromEntry(entry: Record<string, unknown>): ContactLink[] {
+  if (typeof entry.url !== 'string') return Object.entries(entry).flatMap(fromHandle)
+  const link = fromUrl(entry.url)
+  return [{ ...link, label: typeof entry.label === 'string' ? entry.label : link.label }]
+}
+
 export function contactLinks(value: unknown): ContactLink[] {
-  const list = Array.isArray(value) ? value : value === undefined || value === null || value === '' ? [] : [value]
-  const out: ContactLink[] = []
-  for (const item of list) {
-    if (typeof item === 'string') {
-      const s = item.trim()
-      if (!s) continue
-      if (EMAIL.test(s.replace(/^mailto:/, ''))) {
-        const mail = s.replace(/^mailto:/, '')
-        out.push({ kind: 'email', url: `mailto:${mail}`, label: mail })
-      }
-      else {
-        out.push(fromUrl(/^[a-z]+:\/\//i.test(s) ? s : `https://${s}`))
-      }
-    }
-    else if (item && typeof item === 'object') {
-      const o = item as Record<string, unknown>
-      if (typeof o.url === 'string') {
-        const base = fromUrl(o.url)
-        out.push({ ...base, label: typeof o.label === 'string' ? o.label : base.label })
-        continue
-      }
-      for (const [k, v] of Object.entries(o)) {
-        const site = SITES[k.toLowerCase()]
-        if (site && typeof v === 'string' && v) out.push({ kind: k === 'twitter' ? 'x' : k.toLowerCase(), url: site(v.replace(/^@(?=[^@]+$)/, '')), label: k === 'web' ? v.replace(/^https?:\/\//, '') : v })
-        else if (k === 'email' && typeof v === 'string') out.push({ kind: 'email', url: `mailto:${v}`, label: v })
-      }
-    }
-  }
-  return out
+  return [value].flat().flatMap((item) => {
+    if (typeof item === 'string') return fromText(item)
+    return item && typeof item === 'object' ? fromEntry(item as Record<string, unknown>) : []
+  })
 }

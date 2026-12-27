@@ -30,6 +30,14 @@ export function people(info: Info): Person[] {
 
 const DETAILS = ['author', 'authors', 'affiliation', 'event', 'date', 'logo']
 
+/** The deck's details with a cover's own on top */
+function detailsOf(own: Info, deck: Info): Info {
+  const info: Info = { ...deck }
+  for (const k of DETAILS) if (own[k] !== undefined) info[k] = own[k]
+  if (own.author !== undefined && own.authors === undefined) delete info.authors
+  return info
+}
+
 /**
  * The details a cover shows, or null. The first slide shows them unless
  * `coverInfo: false`; another cover only with `coverInfo: true`, and its own
@@ -38,15 +46,12 @@ const DETAILS = ['author', 'authors', 'affiliation', 'event', 'date', 'logo']
 export function coverInfo(frontmatter: Info, headmatter: Info, isFirst: boolean) {
   const flag = frontmatter.coverInfo
   if (isOff(flag) || (!isFirst && !isOn(flag))) return null
-  const info: Info = { ...headmatter }
-  for (const k of DETAILS) if (frontmatter[k] !== undefined) info[k] = frontmatter[k]
-  if (frontmatter.author !== undefined && frontmatter.authors === undefined) delete info.authors
-
+  const info = detailsOf(frontmatter, headmatter)
   // A cover with its own people doesn't give them the deck's affiliation
-  const ownPeople = !isFirst && (frontmatter.author !== undefined || frontmatter.authors !== undefined)
+  const ownPeople = !isFirst && [frontmatter.author, frontmatter.authors].some(v => v !== undefined)
   const result = {
     people: people(info),
-    affiliation: ownPeople && frontmatter.affiliation === undefined ? '' : text(info.affiliation),
+    affiliation: text(ownPeople ? frontmatter.affiliation : info.affiliation),
     parts: [text(info.event), text(info.date)].filter(Boolean),
     logo: text(info.logo),
   }

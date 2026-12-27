@@ -7,27 +7,21 @@ export const isSafeTarget = (text: string) => !UNSAFE_SCHEME.test(text)
 
 export const isHttp = (text: string) => /^https?:\/\//i.test(text)
 
+// Hosts only this machine or its network can open
+const LOCAL_NAME = /^$|^localhost$|\.local(host)?$/ // *.local: mDNS
+const V4 = /^\d+(\.\d+){3}$/
+const PRIVATE_V4 = /^(0|10|127|172\.(1[6-9]|2\d|3[01])|192\.168|169\.254)\./
+const PRIVATE_V6 = /^(::1?$|f[cd]|fe[89ab])/ // loopback, unique local fc00::/7, link-local fe80::/10
+
 /**
- * Whether a phone in the audience could open this host: not this machine
- * (localhost, loopback, 0.0.0.0), not a private or link-local range, not mDNS
- * (*.local). An intranet deck on such an address sets `url` itself.
+ * Whether a phone in the audience could open this host. An intranet deck on a
+ * private address sets `url` itself.
  */
 export function isPublicHost(hostname: string) {
   const h = hostname.toLowerCase().replace(/^\[|\]$/g, '')
-  if (!h || h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local')) return false
-  const v4 = h.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/)
-  if (v4) {
-    const [a, b] = [Number(v4[1]), Number(v4[2])]
-    return !(a === 0 || a === 10 || a === 127
-      || (a === 172 && b >= 16 && b <= 31)
-      || (a === 192 && b === 168)
-      || (a === 169 && b === 254))
-  }
-  if (h.includes(':')) {
-    // ::1, ::, unique local fc00::/7, link-local fe80::/10
-    return !(h === '::1' || h === '::' || /^f[cd]/.test(h) || /^fe[89ab]/.test(h))
-  }
-  return true
+  if (V4.test(h)) return !PRIVATE_V4.test(h)
+  if (h.includes(':')) return !PRIVATE_V6.test(h)
+  return !LOCAL_NAME.test(h)
 }
 
 export interface DeckUrlInput {

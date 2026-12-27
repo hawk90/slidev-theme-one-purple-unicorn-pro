@@ -132,65 +132,82 @@ export interface PaletteConfig {
   accents?: Partial<Record<typeof ACCENTS[number], string>>
 }
 
+type Vars = Record<string, string>
+
+/** The brand's scale, dark and light */
+function primaryVars(P: Oklch, rgb: number[]): Vars {
+  const hex = toHex(P) // 400 is exactly the given color
+  const scale = Object.entries(SCALE).map(([k, offsets]) => [`--primary-${k}`, k === '400' ? hex : toHex(step(P, ...offsets))])
+  // Light mode: the 400 shade, and the others at the default's offsets from it
+  const light = lightShade(P, 'primary')
+  return {
+    ...Object.fromEntries(scale),
+    '--one-dark-purple': hex,
+    '--one-dark-magenta': hex,
+    '--glow-color': rgb.map(c => Math.round(c * 255)).join(', '),
+    '--light-primary': light.hex,
+    '--light-magenta': light.hex,
+    '--light-primary-300': toHex([light.L - 0.039, P[1] * 1.07, light.H]),
+    '--light-primary-500': toHex([light.L - 0.033, P[1] * 1.10, light.H]),
+    '--light-primary-600': toHex([light.L - 0.073, P[1] * 1.01, light.H]),
+  }
+}
+
+/** The color, darkened until large text in it reads on white (3:1) */
+function deepened([L, C, H]: Oklch) {
+  let hex = toHex([L, C, H])
+  for (let l = L; contrastOnWhite(hex) < 3 && l > 0.2;) {
+    l -= 0.01
+    hex = toHex([l, C, H])
+  }
+  return hex
+}
+
+/** Title gradients: the default's stops as turns around brand and partner */
+function titleVars(P: Oklch, S: Oklch): Vars {
+  const end = step(S, -0.016, 1.18, 9.3)
+  const h1 = [step(P, -0.088, 1.34, -25.5), step(P, -0.038, 1.29, 36.1), step(P, -0.108, 1.25, -41.1)].map(toHex)
+  const gradient = (...stops: string[]) => `linear-gradient(135deg, ${stops.join(', ')})`
+  return {
+    '--cover-h1-gradient': gradient(...h1, toHex(end)),
+    // Light content slides (light-theme.css): the default's end is #3b82f6
+    '--light-cover-h1-gradient': gradient(...h1, deepened(end)),
+    '--cover-h2-gradient': gradient(toHex(step(P, 0.015, 0.97, -24.7)), toHex(end)),
+  }
+}
+
+function brandVars(config: PaletteConfig): Vars {
+  const primary = color(config.primary, 'primary')
+  const secondary = color(config.secondary, 'secondary')
+  if (!primary && !secondary) return {}
+  const P = rgbToOklch(primary ?? DEFAULT_PRIMARY)
+  // The default partner sits a quarter turn before the brand, a little lighter and softer
+  const S = secondary ? rgbToOklch(secondary) : step(P, 0.037, 0.74, -72.9)
+  return {
+    ...(primary && primaryVars(P, primary)),
+    '--secondary-400': toHex(S),
+    '--light-secondary': lightShade(S, 'secondary').hex,
+    ...titleVars(P, S),
+  }
+}
+
+function accentVars(config: PaletteConfig, name: typeof ACCENTS[number]): Vars {
+  const rgb = color(config.accents?.[name], `accents.${name}`)
+  if (!rgb) return {}
+  const base = rgbToOklch(rgb)
+  const hex = toHex(base)
+  const alert = ALERT_OF[name]
+  return {
+    [`--one-dark-${name}`]: hex,
+    [`--light-${name}`]: lightShade(base, name).hex,
+    ...(alert && { [`--alert-${alert}-bg`]: `color-mix(in srgb, ${hex} 10%, transparent)` }),
+  }
+}
+
 /** CSS declarations for :root from the configured colors; '' when none are set */
 export function paletteCss(config: PaletteConfig | undefined): string {
   if (!config) return ''
-  const vars: Record<string, string> = {}
-  const primaryRgb = color(config.primary, 'primary')
-  const secondaryRgb = color(config.secondary, 'secondary')
-
-  if (primaryRgb || secondaryRgb) {
-    const P = rgbToOklch(primaryRgb ?? DEFAULT_PRIMARY)
-    // The default partner sits a quarter turn before the brand, a little lighter and softer
-    const S = secondaryRgb ? rgbToOklch(secondaryRgb) : step(P, 0.037, 0.74, -72.9)
-
-    if (primaryRgb) {
-      const hex = toHex(P) // 400 is exactly the given color
-      for (const [k, offsets] of Object.entries(SCALE)) vars[`--primary-${k}`] = k === '400' ? hex : toHex(step(P, ...offsets))
-      vars['--one-dark-purple'] = hex
-      vars['--one-dark-magenta'] = hex
-      vars['--glow-color'] = primaryRgb.map(c => Math.round(c * 255)).join(', ')
-
-      // Light mode: the 400 shade, and the others at the default's offsets from it
-      const light = lightShade(P, 'primary')
-      vars['--light-primary'] = light.hex
-      vars['--light-magenta'] = light.hex
-      vars['--light-primary-300'] = toHex([light.L - 0.039, P[1] * 1.07, light.H])
-      vars['--light-primary-500'] = toHex([light.L - 0.033, P[1] * 1.10, light.H])
-      vars['--light-primary-600'] = toHex([light.L - 0.073, P[1] * 1.01, light.H])
-    }
-    vars['--secondary-400'] = toHex(S)
-    vars['--light-secondary'] = lightShade(S, 'secondary').hex
-
-    // Title gradients: the default's stops as turns around brand and partner
-    const endStop = step(S, -0.016, 1.18, 9.3)
-    const end = toHex(endStop)
-    const h1Stops = [step(P, -0.088, 1.34, -25.5), step(P, -0.038, 1.29, 36.1), step(P, -0.108, 1.25, -41.1)].map(toHex)
-    vars['--cover-h1-gradient'] = `linear-gradient(135deg, ${h1Stops.join(', ')}, ${end})`
-    // Light content slides (light-theme.css): the same, with the end stop deep
-    // enough for 3:1 on white (large text), as the default's #3b82f6
-    const [eL0, eC, eH] = endStop
-    let eL = eL0
-    let lightEnd = end
-    while (contrastOnWhite(lightEnd) < 3 && eL > 0.2) {
-      eL -= 0.01
-      lightEnd = toHex([eL, eC, eH])
-    }
-    vars['--light-cover-h1-gradient'] = `linear-gradient(135deg, ${h1Stops.join(', ')}, ${lightEnd})`
-    vars['--cover-h2-gradient'] = `linear-gradient(135deg, ${toHex(step(P, 0.015, 0.97, -24.7))}, ${end})`
-  }
-
-  for (const name of ACCENTS) {
-    const rgb = color(config.accents?.[name], `accents.${name}`)
-    if (!rgb) continue
-    const base = rgbToOklch(rgb)
-    const hex = toHex(base)
-    vars[`--one-dark-${name}`] = hex
-    vars[`--light-${name}`] = lightShade(base, name).hex
-    const alert = ALERT_OF[name]
-    if (alert) vars[`--alert-${alert}-bg`] = `color-mix(in srgb, ${hex} 10%, transparent)`
-  }
-
+  const vars: Vars = Object.assign(brandVars(config), ...ACCENTS.map(name => accentVars(config, name)))
   const decls = Object.entries(vars).map(([k, v]) => `  ${k}: ${v};`).join('\n')
   return decls ? `:root {\n${decls}\n}` : ''
 }

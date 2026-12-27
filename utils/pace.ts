@@ -6,35 +6,33 @@ const UNITS: Record<string, number> = {
   h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600,
 }
 
+/** "mm:ss" or "h:mm:ss"; NaN when it isn't */
+function clockSeconds(text: string) {
+  const parts = text.split(':').map(Number)
+  return parts.length > 3 ? Number.NaN : parts.reduce((sum, n) => sum * 60 + n, 0)
+}
+
+/** "1h15m", "30 min"; NaN when something else is in it */
+function unitSeconds(text: string) {
+  const amount = /([\d.]+)\s*([a-z]+)/gi
+  if (text.replace(amount, '').trim()) return Number.NaN
+  return [...text.matchAll(amount)].reduce((sum, [, n, unit]) => sum + Number(n) * (UNITS[unit.toLowerCase()] ?? Number.NaN), 0)
+}
+
+function parseSeconds(value: unknown) {
+  if (typeof value === 'number') return value
+  const text = String(value ?? '').trim().replace(/^\+/, '')
+  if (text.includes(':')) return clockSeconds(text)
+  return /[a-z]/i.test(text) ? unitSeconds(text) : Number(text)
+}
+
 /**
  * Seconds in a Slidev `duration`: a number (seconds), "mm:ss", "h:mm:ss", or
  * units ("30min", "1h15m", "90s"). Slidev's default is 30min. Null when it
  * can't be read or isn't positive.
  */
 export function durationSeconds(value: unknown): number | null {
-  if (typeof value === 'number') return value > 0 ? value : null
-  const text = String(value ?? '').trim().replace(/^\+/, '')
-  if (!text) return null
-  let seconds: number
-  if (text.includes(':')) {
-    const parts = text.split(':').map(Number)
-    if (parts.length > 3 || parts.some(Number.isNaN)) return null
-    seconds = parts.reduce((sum, n) => sum * 60 + n, 0)
-  }
-  else if (!/[a-z]/i.test(text)) {
-    seconds = Number(text)
-  }
-  else {
-    seconds = 0
-    let matched = ''
-    for (const m of text.matchAll(/([\d.]+)\s*([a-z]+)/gi)) {
-      const unit = UNITS[m[2].toLowerCase()]
-      if (unit === undefined) return null
-      seconds += Number(m[1]) * unit
-      matched += m[0]
-    }
-    if (matched.replace(/\s/g, '') !== text.replace(/\s/g, '')) return null
-  }
+  const seconds = parseSeconds(value)
   return Number.isFinite(seconds) && seconds > 0 ? seconds : null
 }
 
