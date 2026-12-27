@@ -38,3 +38,5 @@ example/package-lock.json
 .cache/
 deck-check/
 regress-out/
+test/browser/failures/
+example/.cases-*.md

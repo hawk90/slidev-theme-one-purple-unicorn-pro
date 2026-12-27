@@ -90,6 +90,7 @@
     "manifest": "node scripts/gen-manifest.mjs",
     "regress": "node scripts/regress.mjs",
     "test": "node --test 'test/*.test.ts'",
+    "test:browser": "node --test 'test/browser/*.test.mjs'",
     "lint": "node scripts/lint.mjs",
     "typecheck": "node scripts/typecheck.mjs"
   },
