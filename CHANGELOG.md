@@ -23,6 +23,12 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
 - **Click order** (#272): `<ImageTour>`, `<BlockDiagram>`, `<ClickTabs>`, `<Transcript>` and
   `<Timeline steps>` take their clicks after the `v-click`s above them; they came first before.
 
+### Performance
+
+- **Long decks** (#287, #288): glossary, playground buttons and code morphing look only at the slide
+  that changed, and the stage indicator no longer makes the browser restyle every visited slide.
+  Per navigation in the 180-slide example: style work 25 → 8 ms.
+
 ### Development
 
 - **ESLint, Stylelint and vue-tsc** (#276): `npm run lint`, run before each commit by
