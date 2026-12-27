@@ -230,19 +230,21 @@ function drawVersion(set: SetModule, ver: number, size: number) {
 }
 
 /** Data modules in reading order: a zigzag through two-module columns */
-function* dataModules(size: number, isFunction: Uint8Array) {
+function dataModules(size: number, isFunction: Uint8Array) {
+  const places: number[] = []
   // column 6 is the timing pattern: the pairs left of it are one further left
   for (let right = size - 1; right >= 1; right -= right === 8 ? 3 : 2) {
     const upward = ((right + 1) & 2) === 0
     for (let vert = 0; vert < size; vert++) {
       const row = (upward ? size - 1 - vert : vert) * size
-      if (!isFunction[row + right]) yield row + right
-      if (!isFunction[row + right - 1]) yield row + right - 1
+      if (!isFunction[row + right]) places.push(row + right)
+      if (!isFunction[row + right - 1]) places.push(row + right - 1)
     }
   }
+  return places
 }
 
-function drawCodewords(modules: Uint8Array, places: Iterable<number>, codewords: Uint8Array) {
+function drawCodewords(modules: Uint8Array, places: number[], codewords: Uint8Array) {
   const total = codewords.length * 8
   let i = 0
   for (const p of places) {
@@ -284,7 +286,7 @@ function drawSymbol(ver: number, ecc: Ecc, codewords: Uint8Array): QrMatrix {
   MASK_TILES.forEach((tile, mask) => {
     const candidate = masked(modules, isFunction, size, tile)
     drawFormatBits((x, y, dark) => { candidate[y * size + x] = dark ? 1 : 0 }, size, ecc, mask)
-    const score = penalty(candidate, size)
+    const score = penalty(candidate, size, best.score)
     if (score < best.score) best = { modules: candidate, score }
   })
   return { size, modules: best.modules }
@@ -319,51 +321,50 @@ function drawFormatBits(set: (x: number, y: number, dark: boolean) => void, size
 }
 
 // The standard's penalty rules: N1 runs of 5+ and N3 finder-like 1:1:3:1:1
-// patterns along each row and column, N2 2x2 blocks, N4 dark/light balance
-function penalty(m: Uint8Array, size: number) {
+// patterns along each row and column, N2 2x2 blocks, N4 dark/light balance. Past
+// `limit` (the best mask so far) the rest is not worth counting
+function penalty(m: Uint8Array, size: number, limit: number) {
   let result = blockPenalty(m, size) + balancePenalty(m)
-  for (let i = 0; i < size; i++)
+  for (let i = 0; i < size && result < limit; i++)
     result += linePenalty(m, size, i * size, 1) + linePenalty(m, size, i, size)
   return result
 }
 
-// One line of `size` modules from `start`, `step` apart. Hot (eight masks), so
-// the run history is seven plain variables, h0 the newest run.
+// One line of `size` modules from `start`, `step` apart: first its runs, by
+// turns light and dark, with the light border as part of the first and last
 function linePenalty(m: Uint8Array, size: number, start: number, step: number) {
   let result = 0
-  let h0 = 0, h1 = 0, h2 = 0, h3 = 0, h4 = 0, h5 = 0, h6 = 0
-  // The first run also counts the light border before it
-  const push = (len: number) => {
-    h6 = h5; h5 = h4; h4 = h3; h3 = h2; h2 = h1; h1 = h0
-    h0 = h1 === 0 ? len + size : len
-  }
-  const finderLike = () => {
-    const n = h1
-    if (!(n > 0 && h2 === n && h3 === n * 3 && h4 === n && h5 === n)) return 0
-    return ((h0 >= n * 4 && h6 >= n ? 1 : 0) + (h6 >= n * 4 && h0 >= n ? 1 : 0)) * 40
-  }
-
+  let count = 0
   let color = 0
   let length = 0
   for (let i = 0, p = start; i < size; i++, p += step) {
     if (m[p] === color) {
       length++
-      if (length === 5) result += 3
-      else if (length > 5) result++
       continue
     }
-    push(length)
-    if (!color) result += finderLike()
+    if (length >= 5) result += length - 2
+    runs[count++] = length
     color = m[p]
     length = 1
   }
-  // The light border beyond the end of the line
-  if (color) {
-    push(length)
-    length = 0
-  }
-  push(length + size)
-  return result + finderLike()
+  if (length >= 5) result += length - 2
+  runs[count++] = length
+  if (color) runs[count++] = 0 // it ends dark: the border alone is the last run
+  runs[0] += size
+  runs[count - 1] += size
+  for (let i = 3; i < count - 2; i += 2) result += finderLike(i) * 40
+  return result
+}
+const runs = new Int32Array(180) // the longest line, 177 modules, and the border
+
+// Dark 1:1:3:1:1 around the run at `i`, four times as wide a light run on
+// one side (counts once for each side)
+function finderLike(i: number) {
+  const n = runs[i - 1]
+  if (runs[i] !== n * 3 || runs[i - 2] !== n || runs[i + 1] !== n || runs[i + 2] !== n) return 0
+  const before = runs[i - 3]
+  const after = runs[i + 3]
+  return (before >= n && after >= n * 4 ? 1 : 0) + (before >= n * 4 && after >= n ? 1 : 0)
 }
 
 function blockPenalty(m: Uint8Array, size: number) {
