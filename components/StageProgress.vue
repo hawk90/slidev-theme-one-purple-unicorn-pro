@@ -29,9 +29,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { configs, useNav } from '@slidev/client'
 import { TITLE_LAYOUTS } from '../utils/layouts'
+import { useContainerClass } from '../utils/container-class'
 import { headmatterOf, isOff } from '../utils/frontmatter'
 import { autoStageIndex, autoStages, isAutoStages, stageLabelMode, stageOf, stagePosition, stagesOf, stageTarget } from '../utils/stages'
 import { releaseMouseFocus } from '../utils/pointer'
@@ -63,15 +64,8 @@ const currentIndex = computed(() => auto.value
 
 const position = computed(() => stagePosition(frontmatter.value.stagePosition || headmatter.stagePosition))
 
-// The container says where the indicator is, for the slides' room below. (With
-// `:has()` for that, Chrome restyled every visited slide at each navigation.)
 const root = ref<HTMLElement>()
-watch([root, position], ([el, at], _, onCleanup) => {
-  const container = el?.parentElement
-  if (!container) return
-  container.classList.add(`stage-at-${at}`)
-  onCleanup(() => container.classList.remove(`stage-at-${at}`))
-}, { flush: 'post' })
+useContainerClass(root, () => `stage-at-${position.value}`)
 
 // stageLabels: all | active | hover (many automatic stages: active)
 const labelMode = computed(() =>

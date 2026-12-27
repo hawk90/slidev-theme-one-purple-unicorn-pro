@@ -12,6 +12,8 @@
 // then) and when slidev-addon-autofit is in the deck's addons. Run when a
 // slide is shown, and for each page of an export.
 
+import { LAYOUT_CLASS, slideSelector } from './slidev-dom.ts' // .ts: node --test loads this file directly
+
 export const FLOOR = 0.42
 const STEP = 0.04
 
@@ -113,7 +115,9 @@ export function fitMath(root: HTMLElement) {
  *  print-export.ts before it redraws, so the redraws see the fitted sizes */
 export function fitMarked(root: ParentNode) {
   for (const marker of root.querySelectorAll<HTMLElement>('.fit-marker')) {
-    const layout = marker.parentElement?.querySelector<HTMLElement>('.slidev-layout')
-    if (layout) fitSlide(layout, marker.dataset.page ? `slide ${marker.dataset.page}` : '', Number(marker.dataset.reserve) || 0)
+    // by its number: with --per-slide the other slides are there too, hidden
+    const page = Number(marker.dataset.page)
+    const layout = marker.parentElement?.querySelector<HTMLElement>(`${slideSelector(page)} .${LAYOUT_CLASS}`)
+    if (layout) fitSlide(layout, `slide ${page}`, Number(marker.dataset.reserve) || 0)
   }
 }

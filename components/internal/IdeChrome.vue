@@ -2,7 +2,7 @@
   <!-- IDE-chrome deck mode (utils/ide.ts): file tabs on top (the slides
        around this one, in its section; a click opens one) and a status bar
        at the bottom (branch, repository, section, page) -->
-  <div class="ide-tabs slide-chrome" role="tablist" aria-label="Slides">
+  <div ref="root" class="ide-tabs slide-chrome" role="tablist" aria-label="Slides">
     <button
       v-for="t in tabs"
       :key="t.no"
@@ -28,13 +28,10 @@
   </div>
 </template>
 
-<script lang="ts">
-let mounted = 0
-</script>
-
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from 'vue'
+import { computed, ref } from 'vue'
 import { useNav } from '@slidev/client'
+import { useContainerClass } from '../../utils/container-class'
 import { ownFrontmatter } from '../../utils/frontmatter'
 import { ideFileName, tabWindow } from '../../utils/ide'
 import type { IdeOptions } from '../../utils/ide'
@@ -67,10 +64,9 @@ function open(event: MouseEvent, no: number) {
   go(no)
 }
 
-// the slides make room for the tabs and the bar (styles/content.css); an
-// export mounts one per page: the class stays while any is mounted
-onMounted(() => { if (mounted++ === 0) document.documentElement.classList.add('ide-chrome') })
-onUnmounted(() => { if (--mounted === 0) document.documentElement.classList.remove('ide-chrome') })
+// the slide makes room for the tabs and the bar (styles/content.css)
+const root = ref<HTMLElement>()
+useContainerClass(root, () => 'ide-chrome')
 </script>
 
 <style scoped>

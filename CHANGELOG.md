@@ -36,6 +36,9 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
 - **Stage indicator**: a row too long for the slide, or under the confidential ribbon, shortens its
   labels except the current one; hovered labels in a corner stay on the slide; an unknown
   `stagePosition` is the top (it left the slide).
+- **PDF, all slides at once** (the default): `ide` on one slide no longer pushes down the content of
+  every slide.
+- **PDF or PNG with `--per-slide`**: `fit: true` shrinks its slide; it shrank the first one, unseen.
 - **Slide titles as text**: automatic stages, the IDE tabs, screen readers and the handout no longer
   show a title's Markdown or HTML (`` `cuBLAS` ``, `<br>`).
 - **`<ClickTabs>`** (#210): one underline glides to the active tab.
