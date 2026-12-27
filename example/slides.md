@@ -3497,6 +3497,28 @@ layout: section
 </div>
 
 ---
+
+# Rolling to <RollingNumber value="1,024" />
+
+<div class="grid grid-cols-3 gap-4 mt-6">
+<Stat roll value="$4.2M" label="매출" delta="+18%" />
+<Stat roll value="98.5%" label="가동률" delta="+0.4%" color="green" />
+<Stat roll :value="[1280, 1316][$clicks] ?? 1316" label="사용자, on a click" color="blue" />
+</div>
+
+<div class="text-2xl mt-8">
+
+지연 시간은 <RollingNumber :value="['1,204 ms', '310 ms', '45 ms']" />까지 줄었다.
+
+</div>
+
+<div class="mt-6">
+
+`<RollingNumber :value="['1,204 ms', …]">`: the next one on each click, up for more and down for less. `<Stat roll>`: the same in a card, also when its value changes.
+
+</div>
+
+---
 layout: section
 ---
 

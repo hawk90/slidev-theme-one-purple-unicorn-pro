@@ -662,6 +662,14 @@ A radar (spider) chart in SVG: one polygon per series over the axes; the series 
 | `max` | Number |  | The outer ring's value (the largest value by default) |
 | `title` | String | `""` |  |
 
+### `<RollingNumber>`
+
+A number whose digits roll to it, each in its own column, once the slide has arrived and whenever it changes. The text itself stays one string: the reels are laid over it while they move
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `value` (required) | String \| Number \| Array |  | As written ("$4.2M", "1,024", 98.5), or a list: the next one on each click |
+
 ### `<SpeechBubble>`
 
 A speech bubble: a glass bubble with a tail toward the speaker, and an optional name (and avatar) beside it.
@@ -688,7 +696,7 @@ No props (its content is the slot).
 
 ### `<Stat>`
 
-value (as written: "$4.2M", "98.5%", "1,024"), label, delta ("+12%"; its sign picks ▲ / ▼), good (up or down: which way is green), count (counts up from 0 when the slide arrives; exports show the figure), color, size (sm / default / lg), plain (no card) |
+value (as written: "$4.2M", "98.5%", "1,024"), label, delta ("+12%"; its sign picks ▲ / ▼), good (up or down: which way is green), roll (the digits roll to it, each in its own column, also when value changes), count (counts up from 0 when the slide arrives; exports show the figure), color, size (sm / default / lg), plain (no card) |
 
 | Prop | Type | Default | |
 |---|---|---|---|
@@ -698,6 +706,7 @@ value (as written: "$4.2M", "98.5%", "1,024"), label, delta ("+12%"; its sign pi
 | `good` | String | `"up"` | Which way is good for the delta: up (default) or down (latency, cost) |
 | `label` | String | `""` |  |
 | `plain` | Boolean | `false` | No card around it |
+| `roll` | Boolean | `false` | The digits roll to the figure, each in its own column, on arrival and when it changes |
 | `size` | String | `"default"` | sm \| default \| lg |
 | `value` (required) | String \| Number |  | The figure as written: "$4.2M", "98.5%", "1,024", 42 |
 

@@ -82,7 +82,7 @@ export function glyphsIn(root: HTMLElement, origin: Element): Glyph[] {
   return glyphs
 }
 
-const FONT = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontFeatureSettings', 'fontVariationSettings', 'letterSpacing', 'textTransform', 'textShadow', 'textDecoration', 'color'] as const
+const FONT = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontVariantNumeric', 'fontFeatureSettings', 'fontVariationSettings', 'letterSpacing', 'textTransform', 'textShadow', 'textDecoration', 'color'] as const
 
 /** A gradient that fills text sits on an element around it (a title): each
  *  piece gets the part of it that is behind */

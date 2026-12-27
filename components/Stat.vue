@@ -9,7 +9,8 @@
       <!-- While counting, the figure as written holds the width, unseen, so
            nothing around it moves as digits are added; the count keeps the
            stat's own alignment (left: in line with the label) -->
-      <span class="stat-figure">
+      <RollingNumber v-if="roll" :value="value" />
+      <span v-else class="stat-figure">
         <span>{{ shown }}</span>
         <span v-if="current !== null" class="stat-reserve" aria-hidden="true">{{ value }}</span>
       </span>
@@ -27,6 +28,7 @@ import { colorValue } from '../utils/colors'
 import { durationMs, formatNumber, parseNumber } from '../utils/number'
 import { onSlideArrival } from '../utils/slide-motion'
 import { animate } from '../utils/tween'
+import RollingNumber from './RollingNumber.vue'
 
 const props = defineProps({
   // The figure as written: "$4.2M", "98.5%", "1,024", 42
@@ -38,6 +40,8 @@ const props = defineProps({
   good: { type: String as () => 'up' | 'down', default: 'up' },
   // Count up from 0 when the slide arrives (exports show the figure)
   count: { type: Boolean, default: false },
+  // The digits roll to the figure, each in its own column, on arrival and when it changes
+  roll: { type: Boolean, default: false },
   // primary (default), blue, cyan, green, yellow, red, gray, or a CSS color
   color: { type: String, default: 'primary' },
   // sm | default | lg
@@ -70,7 +74,7 @@ const trend = computed(() => {
 // Count-up (#57): from 0 to the figure, eased out, --stat-count-duration
 // (--motion-slow, 1.2s)
 let stop = () => {}
-if (props.count) {
+if (props.count && !props.roll) {
   onSlideArrival(root, () => {
     stop()
     if (parsed.value) current.value = 0

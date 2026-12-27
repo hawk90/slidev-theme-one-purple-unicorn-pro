@@ -197,6 +197,7 @@ Code uses Slidev's own syntax; the theme styles it:
 | `<Marker>` | the phrase in the slot, `color` (`yellow`, a theme color name or any CSS color), `click` (waits for a click, counting in the slide's clicks): a highlighter drawn behind the phrase, on across line breaks, once the slide has arrived. For a hand-drawn mark over the text, Slidev's `v-mark.highlight` |
 | `<FocusText>` | `text`, `steps` (phrases of it, in the order they get the focus; every word when left out), `whole` (a last click for all of it), `tag`: each click dims all but one phrase, counting in the slide's clicks. An export without clicks shows the sentence plain |
 | `<SwapText>` | `words` (in turn, a click each), `effect` (`roll`, or `morph`: one melts into the next), `every` ("2s": by itself instead of on clicks), `loop`: one word of a sentence that changes, the words after it gliding to make room. An export shows the last one |
+| `<RollingNumber>` | `value` (as written: `"$4.2M"`, `"1,024"`, or a list: the next on each click): the digits roll to it, each in its own column, once the slide has arrived and whenever it changes; unit and separators stay put. In a card: `<Stat roll>` |
 | `<ErrorSpotlight>` | slots `error`, `cause`, `fix` (Markdown, code); `errorTitle`, `causeTitle`, `fixTitle`: a bug story in three panels |
 | `<BeforeAfter>` | slots `before`, `after`; `beforeLabel`, `afterLabel`, `delta` (under the arrow, e.g. `4× faster`) |
 | `<Benchmark>` | `results` (`[{ label, value }]`, the first is the baseline), `unit`, `lowerIsBetter` (true: times; false: rates), `title`: bars, the winner lit, each result's ratio to the baseline; the bars grow in on arrival |
@@ -218,7 +219,7 @@ Code uses Slidev's own syntax; the theme styles it:
 | `<ClickTabs>` | `tabs` (the labels; panes are the slots `tab1`, `tab2`, …): one window whose tab moves on each click (counts in the slide's clicks); a click on a tab jumps to it. `steps: false` drops the clicks and switches on a tab click; `active` (1-based) picks the first tab then. The window is as tall as the tallest pane, and looks like a code group; an export shows the last tab |
 | `<Timeline>` | `items` (`[{ title, year, desc, color }]`), `active` (a static highlight), `steps` (each click reveals the next item and moves the highlight; counts in the slide's clicks), `animate` (items fade in top to bottom when the slide arrives) |
 | `<ComplexityTable>` | `title`, `rows` (`[{ n, target, algo, complexity, highlight }]`), `showComplexity` |
-| `<Stat>` | `value` (as written: `"$4.2M"`, `"98.5%"`, `"1,024"`), `label`, `delta` (`"+12%"`; its sign picks ▲ / ▼), `good` (`up` or `down`: which way is green), `count` (counts up from 0 when the slide arrives; exports show the figure), `color`, `size` (`sm` / default / `lg`), `plain` (no card) |
+| `<Stat>` | `value` (as written: `"$4.2M"`, `"98.5%"`, `"1,024"`), `label`, `delta` (`"+12%"`; its sign picks ▲ / ▼), `good` (`up` or `down`: which way is green), `roll` (the digits roll to it, each in its own column, also when `value` changes), `count` (counts up from 0 when the slide arrives; exports show the figure), `color`, `size` (`sm` / default / `lg`), `plain` (no card) |
 | `<Countdown>` | `minutes`, `size` (preset `sm` `default` `lg` `xl`, or any CSS length, as `<QRCode>`), `label`, `autoStart` (`false`: a ▶ start button), `showZero`. Click the timer to pause / resume, double-click to reset |
 | `<QRCode>` | `url` (empty: this deck), `slide` (`true`: this slide, or a number), `size` (preset or any CSS length), `caption`, `ecc` (`L` / `M` / `Q` / `H`), `api` (`{data}`, `{size}` are replaced), `src` |
 | `<PresenterNote>` | (slot; shown only in the presenter view, or on the slide too with `class="show"`) |
@@ -430,6 +431,7 @@ Every value below defaults to the theme's look.
 | `<Stat>` | `--stat-size`, `--stat-color`, `--stat-count-duration` (`--motion-slow`, 1.2s) |
 | `<Marker>` | `--marker-strength` (38%), `--marker-height` (88%), `--marker-duration` (`--motion-slow`, 1.2s) |
 | `<FocusText>` | `--focus-text-dim` (`--step-dim`, 0.35) |
+| `<RollingNumber>` | `--rolling-duration` (`--motion-slow`, 1.2s) |
 | `<Footnote>` | `--footnote-size`, `--footnote-bottom`, `--footnote-left`, `--footnote-right`, `--footnote-gap` (0.5rem: room left above it) |
 | `<Countdown>` | `--countdown-size`, `--countdown-color` |
 | `<QRCode>` | `--qrcode-size` |

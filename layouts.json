@@ -1338,6 +1338,16 @@
         }
       }
     },
+    "RollingNumber": {
+      "description": "A number whose digits roll to it, each in its own column, once the slide has arrived and whenever it changes. The text itself stays one string: the reels are laid over it while they move",
+      "props": {
+        "value": {
+          "type": "String | Number | Array",
+          "required": true,
+          "description": "As written (\"$4.2M\", \"1,024\", 98.5), or a list: the next one on each click"
+        }
+      }
+    },
     "SpeechBubble": {
       "description": "A speech bubble: a glass bubble with a tail toward the speaker, and an optional name (and avatar) beside it.",
       "props": {
@@ -1382,7 +1392,7 @@
       "props": {}
     },
     "Stat": {
-      "description": "value (as written: \"$4.2M\", \"98.5%\", \"1,024\"), label, delta (\"+12%\"; its sign picks ▲ / ▼), good (up or down: which way is green), count (counts up from 0 when the slide arrives; exports show the figure), color, size (sm / default / lg), plain (no card) |",
+      "description": "value (as written: \"$4.2M\", \"98.5%\", \"1,024\"), label, delta (\"+12%\"; its sign picks ▲ / ▼), good (up or down: which way is green), roll (the digits roll to it, each in its own column, also when value changes), count (counts up from 0 when the slide arrives; exports show the figure), color, size (sm / default / lg), plain (no card) |",
       "props": {
         "color": {
           "type": "String",
@@ -1412,6 +1422,11 @@
           "type": "Boolean",
           "default": false,
           "description": "No card around it"
+        },
+        "roll": {
+          "type": "Boolean",
+          "default": false,
+          "description": "The digits roll to the figure, each in its own column, on arrival and when it changes"
         },
         "size": {
           "type": "String",

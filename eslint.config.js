@@ -30,5 +30,7 @@ export default ts.config(
   // `let nextId` is shared by the instances: a <script> of its own, which the
   // rule reads as one run
   { files: ['**/*.vue'], rules: { 'no-useless-assignment': 'off' } },
+  // vue-tsc knows which types there are
+  { files: ['**/*.vue'], rules: { 'no-undef': 'off' } },
   { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
 )

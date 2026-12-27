@@ -19,6 +19,7 @@ const MOVING = {
   'Typewriter': '<Typewriter text="Typed out" speed="20ms" delay="0s" />',
   'Marker': '<Marker>A marked phrase</Marker>',
   'SwapText': '<SwapText :words="[\'One\', \'Another\']" every="300ms" loop />',
+  'RollingNumber': '<RollingNumber value="1,234" />',
   'an entrance class': '<div class="anim-fade-up">Text</div>',
   'a stagger': `<div class="stagger">\n\n${LIST}\n\n</div>`,
 }
