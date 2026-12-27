@@ -1,4 +1,4 @@
-// Google Forms addresses for <GoogleForm>. Pure, so it is tested.
+// Google Forms addresses for <GoogleForm>.
 
 /** The form's embeddable address: …/viewform?embedded=true (a forms.gle short
  *  link can't be embedded: it redirects, so it is returned as is) */

@@ -6,9 +6,6 @@
 // rest of the slide crossfades as usual. Hidden slides (display: none) take
 // no part, so the same names on every slide don't clash. Timed by Slidev's
 // magicMoveDuration (800 ms), as its in-slide magic move.
-//
-// Started by global-bottom.vue when a slide (or the deck) uses
-// view-transition; not in exports.
 
 import { watchPages } from './watch-pages'
 

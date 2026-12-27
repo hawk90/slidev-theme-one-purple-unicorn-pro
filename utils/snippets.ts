@@ -5,7 +5,7 @@
 //
 // Slidev's own `<<<` takes a whole file or a #region; this adds the part in
 // [brackets], so the example files need no region markers and stay
-// compilable. Pure parts here, tested (test/snippets.test.ts).
+// compilable.
 
 const SNIPPET = /^<<<\s+(\S+?)\[([^\]]+)\](.*)$/
 

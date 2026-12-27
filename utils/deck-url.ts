@@ -1,6 +1,4 @@
-// What a <QRCode /> holds: its `url`, or the deck's public address. Pure, so it
-// is unit-tested (test/deck-url.test.ts); the component passes in the page's
-// origin, base and Slidev's config.
+// What a <QRCode /> holds: its `url`, or the deck's public address.
 
 /** Schemes a code must not hold: opening them runs or smuggles content */
 const UNSAFE_SCHEME = /^\s*(javascript|data|vbscript|file):/i

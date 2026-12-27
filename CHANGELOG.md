@@ -21,9 +21,8 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
 - **`<Chart>` texts no longer overlap**: a long list shows every 2nd, 3rd… label, long names in a
   short one end in "…", and a long unit gets the room it needs.
 - **`<DrawOn>`** (#207): dashed strokes stay dashed while they are drawn; arrowheads come in with
-  the end of their line.
-  A stroke's own inline opacity and arrows hold while it is drawn, and `non-scaling-stroke` lines
-  draw in one piece.
+  the end of their line, a stroke keeps its own inline opacity, and `non-scaling-stroke` lines draw
+  in one piece.
 - **`--motion-slow: 0s`** (and `--motion-base`, `<DrawOn duration="0s">`) is no motion for `<Stat>`,
   the charts and `<DrawOn>` too; they fell back to their default times.
 - **`<ImageCompare>`** (#209) follows the pointer without 1% steps, lets go when a drag is cancelled,
@@ -59,13 +58,12 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
   component.
 - **The checks catch more**: misspelt CSS variables and `@keyframes`, `rgb()` and named colors, and
   mistakes in the example deck. The commit hook checks what is being committed, not the folder.
-- **`npm run regress`**: videos are compared at their first frame, a slide that didn't load is
-  reported, and an interrupted run no longer leaves half a baseline.
+- **`npm run regress`**: exports slide by slide (long decks came out half painted), compares videos
+  at their first frame, reports a slide that didn't load, uses only the dev server it started, and
+  an interrupted run no longer leaves half a baseline.
 - **`global-bottom.vue`** split by responsibility (696 → 369 lines): the progress bar, ribbon and
   layout guide are components; fit, pace, parallax and the deck features have a file each.
 - **Node 26** for development, stated once per tool and held together by a test (#286).
-- **`npm run regress`**: exports slide by slide (long decks came out half painted), and a dev
-  server is only used when it is the one that was started.
 
 ## 4.6.0
 

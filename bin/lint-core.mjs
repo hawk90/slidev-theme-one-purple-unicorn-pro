@@ -1,5 +1,5 @@
-// The deck lint's checks (bin/lint.mjs), against layouts.json. Pure: slides
-// in ({ no, frontmatter, content }), problems out. Tested in test/lint.test.ts.
+// The deck lint's checks (bin/lint.mjs), against layouts.json: slides
+// in ({ no, frontmatter, content }), problems out.
 //
 // - error: a `layout:` that is neither the theme's nor Slidev's
 // - error: a theme component without a required prop

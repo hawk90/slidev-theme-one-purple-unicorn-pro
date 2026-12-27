@@ -431,7 +431,6 @@
   box-shadow: var(--shadow-xl);
 }
 
-/* Glow — colored glow on hover; -blue / -green are color presets */
 /* Colors as for anim-glow: `hover-glow hover-glow-blue`, or a color class
    alone (`hover-glow-blue`, as before) */
 .hover-glow, [class*="hover-glow-"] {

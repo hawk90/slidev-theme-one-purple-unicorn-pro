@@ -1,8 +1,6 @@
 // Kiosk auto-advance (`autoAdvance: 8s` in the headmatter, a slide's own
 // `autoAdvance` overrides it): the deck steps itself (clicks, then slides),
-// pauses while someone uses it, and can loop. Started from global-bottom.vue
-// in the play view only: not in exports, nor in the presenter view (whose
-// steps reach the audience view anyway, so both would advance).
+// pauses while someone uses it, and can loop.
 
 import type { Ref } from 'vue'
 import { watch } from 'vue'

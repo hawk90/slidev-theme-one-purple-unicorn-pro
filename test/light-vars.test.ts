@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 
 // Light mode re-declares part of the palette on <body> (light-theme.css);
 // dark layouts get the root's values back through a --_root-* copy on :root
-// and a restore block (colors.css). The three lists are kept by hand, so a
+// and a restore block. The three lists are kept by hand, so a
 // variable added to one must be added to the others.
 
 const css = (f: string) => readFileSync(new URL(`../styles/${f}`, import.meta.url), 'utf8')

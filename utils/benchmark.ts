@@ -1,5 +1,5 @@
 // <Benchmark> rows: bar lengths, the winner, and each result against the
-// baseline (the first). Pure, so it is tested (test/benchmark.test.ts).
+// baseline (the first).
 
 export interface BenchmarkRow { label: string, share: number, winner: boolean, text: string, ratio: string }
 

@@ -10,7 +10,6 @@ import pixelmatchModule from 'pixelmatch'
 const pixelmatch = pixelmatchModule.default ?? pixelmatchModule
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 
-/** Whether nothing listens on `port` (any address) */
 function portFree(port) {
   return new Promise((resolve) => {
     const srv = net.createServer()
@@ -50,7 +49,6 @@ export async function startDevServer({ cwd, file = 'slides.md', port, args = [],
   throw new Error(`no free port below ${port}`)
 }
 
-/** The deck's slide count, from the first page */
 export async function slideCount(page, port) {
   await page.goto(`http://localhost:${port}/1`, { waitUntil: 'load' })
   await page.waitForFunction(() => window.__slidev__?.nav?.total, null, { timeout: 60000 })
@@ -107,7 +105,6 @@ export function diffPng(a, b, { threshold = 0.05 } = {}) {
   return { px, diff: PNG.sync.write(D) }
 }
 
-/** How many clicks the open slide has (after prepareSlide) */
 export const clicksTotal = page => page.evaluate(() => window.__slidev__?.nav?.clicksTotal ?? 0)
 
 /**

@@ -1,6 +1,3 @@
-// Reading slide frontmatter and the deck's headmatter. Pure; used by the
-// chrome (global-bottom.vue), the cover and utils/talk-info.ts.
-
 import type { SlideInfo, SlidevConfig } from '@slidev/types'
 
 export type Info = Record<string, unknown>

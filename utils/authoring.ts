@@ -1,4 +1,4 @@
-// Authoring aids (global-bottom.vue, custom-nav-controls.vue, setup/shortcuts.ts):
+// Authoring aids:
 // - a layout guide (safe area, 12 columns, center lines) on `shift+l` or the
 //   nav bar's button; never in exports;
 // - dev only: a slide whose content runs past its bottom gets a red outline
@@ -10,7 +10,6 @@
 import type { Ref } from 'vue'
 import { ref, watch } from 'vue'
 
-/** The layout guide's state, shared by the hotkey, the nav button and the overlay */
 export const layoutGuide = ref(false)
 export const toggleLayoutGuide = () => { layoutGuide.value = !layoutGuide.value }
 
@@ -34,7 +33,6 @@ function markMissing(img: HTMLImageElement) {
   console.warn(`[theme] missing asset: ${src}`)
 }
 
-/** Whether a picture has failed to load (done, with no pixels) */
 const failed = (img: HTMLImageElement) => img.complete && img.naturalWidth === 0 && !!img.getAttribute('src')
 
 /**

@@ -7,7 +7,7 @@
 //   <References />          the cited entries, in order of first citation
 //
 // Numbered in the order they appear in the deck file, not with CSS counters
-// (which skip hidden slides and restart per slide). Pure, so it is tested.
+// (which skip hidden slides and restart per slide).
 
 import type { BibEntry } from './bibtex.ts'
 import { formatEntry, shortEntry } from './bibtex.ts'

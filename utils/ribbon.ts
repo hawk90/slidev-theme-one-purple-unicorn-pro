@@ -1,6 +1,5 @@
-// The confidential corner ribbon (global-bottom.vue): what it says and where,
-// from the headmatter's `confidential` and a slide's own. Pure, so it is
-// tested (test/ribbon.test.ts).
+// The confidential corner ribbon: what it says and where, from the
+// headmatter's `confidential` and a slide's own.
 //
 //   confidential: true                       → "CONFIDENTIAL", top-right
 //   confidential: 대외비                      → that label

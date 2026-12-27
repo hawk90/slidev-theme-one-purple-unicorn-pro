@@ -1,9 +1,8 @@
 // An "Open in Compiler Explorer" button on code blocks (`playground: true`
 // in the headmatter, or a list of languages; a slide's own `playground`
-// replaces the deck's there, `false` for none). A link only, no runner: Compiler Explorer opens
-// the block's code in an editor with the language set, ready to compile
-// (CUDA shows PTX/SASS there). Added in the presentation by global-bottom.vue,
-// not in exports.
+// replaces the deck's there, `false` for none). A link only, no runner:
+// Compiler Explorer opens the block's code in an editor with the language set,
+// ready to compile (CUDA shows PTX/SASS there).
 
 import { watchPages } from './watch-pages.ts' // .ts: node --test loads this file directly
 

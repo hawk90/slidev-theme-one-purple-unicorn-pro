@@ -115,8 +115,8 @@ const unitSuffix = computed(() => (props.unit ? ` ${props.unit}` : ''))
 const tickLabel = (v: number) => shortNumber(v) + (v === scale.value.top ? unitSuffix.value : '')
 const tickRoom = computed(() => Math.max(48, 8 + Math.max(...ticks.value.map(v => textWidth(tickLabel(v), FONT)))))
 
-// What is drawn: the axis, the room for its numbers and the values, gliding to new ones when the data
-// changes (`:data="$clicks ? after : before"`)
+// What is drawn: the axis, the room for its numbers and the values, gliding to
+// new ones when the data changes (`:data="$clicks ? after : before"`)
 const root = ref<HTMLElement>()
 const { values: drawn, progress } = useTween(root, () => [scale.value.bottom, scale.value.top, tickRoom.value, ...all.value])
 const shown = computed(() => {

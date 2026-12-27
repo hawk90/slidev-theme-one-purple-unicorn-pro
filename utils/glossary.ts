@@ -3,7 +3,7 @@
 // in a slide's text it gets a dotted underline and its definition on hover;
 // code, links, headings' gradient text and math are left alone. Terms match
 // whole words; a Korean term matches before a particle too (메모리가, 메모리를),
-// since Hangul runs on into its 조사. Started by global-bottom.vue.
+// since Hangul runs on into its 조사.
 
 import { watchPages } from './watch-pages.ts' // .ts: node --test loads this file directly
 

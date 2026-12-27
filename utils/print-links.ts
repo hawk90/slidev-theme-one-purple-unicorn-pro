@@ -3,7 +3,7 @@
 // in print mode; `printUrls: false` in the headmatter turns it off, and a
 // link in `.no-print-url` (or with that class) keeps its text alone. The
 // slide chrome, snippet "view source" links, card-like (block) links, and
-// links around images or inside code are left alone. Started by global-bottom.vue.
+// links around images or inside code are left alone.
 
 /** The address as a reader would type it: no scheme, `www.`, `mailto:`, trailing slash */
 export function bareUrl(href: string): string {

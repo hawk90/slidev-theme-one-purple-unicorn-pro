@@ -1,5 +1,4 @@
 <template>
-  <!-- The bar at the slide's bottom edge, with the pace marker on it -->
   <div class="progress-bar slide-chrome">
     <div class="progress-fill" :style="{ scale: `${progress / 100} 1` }" />
     <div v-if="mark" ref="marker" class="progress-pace" :class="`pace-${mark.state}`" />

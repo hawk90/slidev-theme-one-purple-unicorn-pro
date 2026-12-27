@@ -1,7 +1,6 @@
 // Contact links for <Person>, the speaker layout and the end slide's
 // `questions` panel: a list where each entry is a URL, an e-mail address, a
-// `{ label, url }`, or `{ github: name }` and the like. Pure, so it is tested
-// (test/contact.test.ts).
+// `{ label, url }`, or `{ github: name }` and the like.
 
 export interface ContactLink { label: string, url: string, kind: string }
 

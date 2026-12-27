@@ -1,5 +1,3 @@
-// The progress bar's options (global-bottom.vue), pure so they are tested.
-
 import { isOff } from './frontmatter.ts'
 
 /**

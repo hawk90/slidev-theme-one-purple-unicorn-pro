@@ -1,6 +1,6 @@
 // IDE-chrome deck mode (`ide: true` in the headmatter; components/internal/
 // IdeChrome.vue): each slide is a file tab, the tab strip navigates, and a
-// status bar shows the repository, the branch and the page. Pure, so tested.
+// status bar shows the repository, the branch and the page.
 
 import { plainTitle } from './plain-title.ts'
 

@@ -3,7 +3,7 @@
 //   each slide's title, its text and its speaker notes;
 // - handout.html: the same for people, one page to read or print after the
 //   talk, each section linking back to its slide.
-// `handout: false` in the headmatter turns both off. Pure, so it is tested.
+// `handout: false` in the headmatter turns both off.
 
 import { plainTitle } from './plain-title.ts'
 

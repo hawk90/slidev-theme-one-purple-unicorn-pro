@@ -1,5 +1,4 @@
 <template>
-  <!-- confidential: a band across a top corner (shown in exports too) -->
   <div
     class="slide-ribbon slide-chrome"
     :class="`ribbon-${ribbon.position}`"

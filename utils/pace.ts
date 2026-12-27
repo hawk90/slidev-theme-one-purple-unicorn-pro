@@ -1,6 +1,4 @@
-// The pace marker on the progress bar (`paceBar: true`, global-bottom.vue):
-// time used against the deck's `duration`, next to the slides done. Pure, so
-// it is tested (test/pace.test.ts).
+// The talk's time against the slides done (pace-marker.ts, auto-advance.ts).
 
 const UNITS: Record<string, number> = {
   s: 1, sec: 1, secs: 1,

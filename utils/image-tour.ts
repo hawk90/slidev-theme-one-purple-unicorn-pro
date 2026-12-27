@@ -1,4 +1,4 @@
-// Image walkthrough geometry (components/ImageTour.vue). Pure, so it is tested.
+// Image walkthrough geometry (components/ImageTour.vue).
 
 /**
  * The transform that zooms an image (origin at its top-left) onto a spot:

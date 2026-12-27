@@ -2,7 +2,7 @@
 // without alt text: `![](shot.png)`, `<img>` with no `alt` (an empty `alt=""`
 // says it is decoration, and passes), and the image layouts (image,
 // full-image, full-split) without `alt:`. `altLint: false` in the headmatter
-// turns it off. Code blocks are left alone. Pure, so it is tested.
+// turns it off. Code blocks are left alone.
 
 const IMAGE_LAYOUTS = new Set(['image', 'full-image', 'full-split'])
 

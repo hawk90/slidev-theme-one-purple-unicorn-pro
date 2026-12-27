@@ -3,7 +3,7 @@
 // there yet breaks the whole slide ("Failed to resolve import"). Those become
 // a placeholder naming the path instead, with a warning in the terminal.
 // Pictures given at runtime (a layout's `image:`) are caught in the browser
-// (utils/authoring.ts). Code blocks are left alone. Pure: `exists` decides.
+// (utils/authoring.ts). Code blocks are left alone.
 
 const MD_IMG = /!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g
 const HTML_IMG = /<img\b[^>]*?\bsrc\s*=\s*(["'])([^"']+)\1[^>]*>/gi

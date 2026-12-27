@@ -11,7 +11,7 @@
 // Both sides are copied to a temp dir (git archive for the ref, `git ls-files`
 // for the working tree) so they run through the same code path; the user's
 // tree is never touched. node_modules are symlinked from the main tree, and a
-// generated vite.config.ts allows serving through those symlinks (otherwise
+// generated vite.config.mjs allows serving through those symlinks (otherwise
 // KaTeX fonts are blocked and every math slide differs).
 // Baseline shots are cached per commit SHA + mode + engine. Remote images in the
 // deck are downloaded once and served locally, so both sides show the same

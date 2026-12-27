@@ -1,5 +1,4 @@
-// Scales and shapes for the dependency-free charts (components/Chart.vue,
-// Radar.vue). Pure, so it is tested (test/chart.test.ts).
+// Scales and shapes for the dependency-free charts (Chart.vue, Radar.vue).
 
 import { colorValue } from './colors.ts'
 

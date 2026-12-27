@@ -87,7 +87,6 @@ const POSITIONS = ['top', 'top-left', 'top-right', 'bottom', 'left', 'right'] as
 export const stagePosition = (value: unknown): typeof POSITIONS[number] =>
   POSITIONS.find(p => p === String(value ?? '').trim().toLowerCase()) ?? 'top'
 
-/** Whether `stages` asks for the automatic ones */
 export const isAutoStages = (v: unknown) => v === 'auto'
 
 /**

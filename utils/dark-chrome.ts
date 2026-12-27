@@ -1,10 +1,10 @@
 // The chrome (progress bar, footer, page number, stage indicator) follows the
 // current slide: over a dark layout (`slide-dark`) it takes the dark palette
-// in light mode too (styles/colors.css, `#slide-content.chrome-dark`).
+// in light mode too (styles/light-theme.css, `#slide-content.chrome-dark`).
 //
-// This used to be a `:has()` on the visible page's `style` attribute, which
-// Slidev's v-show rewrites on every navigation: Chrome re-ran it in each style
-// recalc, an ~85 ms long task entering dark layouts. Here it is one query per
+// Not a `:has()` on the visible page's `style` attribute: Slidev's v-show
+// rewrites that on every navigation, and Chrome re-ran it in each style recalc,
+// an ~85 ms long task entering dark layouts. Here it is one query per
 // navigation, or when the slides' DOM changes (a slide compiled on first
 // visit). It reads the DOM, not a layout list, so a deck's own layouts with
 // `slide-dark` count too. Exports keep the :has() branch (one container per

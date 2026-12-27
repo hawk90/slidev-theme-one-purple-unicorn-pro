@@ -7,8 +7,9 @@
 #   scripts/sync-deps.sh --all           # install everything (bootstrap / fresh clone)
 #
 # Runs npm ci / pnpm install --frozen-lockfile / cargo fetch only for the lockfiles that
-# changed, and npm install for a changed package.json that has no tracked lockfile. Never runs in CI. Exit code is 0 even if an install fails, so a hook can't
-# block git; failures are printed.
+# changed, and npm install for a changed package.json that has no tracked lockfile.
+# Never runs in CI. Exit code is 0 even if an install fails, so a hook can't block git;
+# failures are printed.
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 0
 [ -n "${CI:-}" ] && exit 0

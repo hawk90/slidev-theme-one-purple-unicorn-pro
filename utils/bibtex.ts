@@ -1,6 +1,6 @@
 // A small BibTeX reader and formatter for citations (setup/preparser.ts):
 // enough for the entries papers and talks cite (article, inproceedings,
-// book, misc, online…). Pure, so it is tested (test/bibtex.test.ts).
+// book, misc, online…).
 
 export interface BibEntry { type: string, key: string, fields: Record<string, string> }
 

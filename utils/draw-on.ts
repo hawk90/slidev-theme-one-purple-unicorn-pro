@@ -1,5 +1,4 @@
-// <DrawOn>: a stroke drawn up to a length, its own dashes kept. Pure, so it
-// is tested (test/draw-on.test.ts).
+// <DrawOn>: a stroke drawn up to a length, its own dashes kept.
 
 /** A computed `stroke-dasharray` as numbers; [] for a solid stroke (or one in %) */
 export function parseDashes(value: string): number[] {

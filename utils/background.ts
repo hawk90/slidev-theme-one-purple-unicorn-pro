@@ -1,7 +1,6 @@
 // Slide backgrounds (components/internal/SlideBackground.vue): `background`
 // (an image, a color or a gradient), `backgroundOpacity`, `backgroundFilter`,
-// `backgroundScrim`, and the generated `bg:` patterns. Pure, so it is tested
-// (test/background.test.ts).
+// `backgroundScrim`, and the generated `bg:` patterns.
 
 export const BG_PATTERNS = ['mesh', 'aurora', 'grain', 'dots', 'grid'] as const
 export type BgPattern = typeof BG_PATTERNS[number]

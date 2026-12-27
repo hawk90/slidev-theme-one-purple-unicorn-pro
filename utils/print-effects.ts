@@ -64,8 +64,6 @@ export function redrawRing(el: HTMLElement, which: '::before' | '::after', ps: C
   el.prepend(canvas)
 }
 
-// Parsing and extent: print-geometry.ts (parseShadows, shadowReach, shadowBounds)
-
 // Each shadow gets its own canvas, just big enough for it, under the content
 // of its host: the nearest positioned ancestor with a background (a card, the
 // progress bar), else the slide. A shadow under an opaque card would be hidden

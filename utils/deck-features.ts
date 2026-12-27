@@ -19,7 +19,6 @@ import { watchStaggerClicks } from './stagger'
 export function startDeckFeatures(nav: ReturnType<typeof useNav>, headmatter: Info): () => void {
   const { currentPage, clicks, slides, isPrintMode, isPresenter } = nav
   const own = (no: number) => ownFrontmatter(slides.value[no - 1]?.meta?.slide)
-  /** Whether the headmatter or any slide sets it */
   const uses = (key: string) => !!headmatter[key] || slides.value.some(r => ownFrontmatter(r.meta?.slide)[key])
   const stops = [watchDarkChrome(currentPage), watchMissingAssets(currentPage)]
 

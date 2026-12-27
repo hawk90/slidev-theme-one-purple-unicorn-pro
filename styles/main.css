@@ -180,7 +180,7 @@
   display: block;
   margin: 0 auto;
   max-width: 100%;
-  max-height: var(--image-max-height, none); /* not vh: see --code-max-height in layout-fix.css */
+  max-height: var(--image-max-height, none); /* not vh: see --code-max-height in code-theme.css */
   width: auto;
   height: auto;
   object-fit: contain;

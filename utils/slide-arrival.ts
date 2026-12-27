@@ -7,10 +7,8 @@
 // A slide shown without a transition (the first one, `transition: none`)
 // never gets the class and plays as before.
 //
-// Started by global-bottom.vue, which Slidev mounts next to #slideshow in the
-// presentation and the presenter: it watches that element's pages only, and
-// starts again when a route change mounts a new one, so print mode is decided
-// per mount (exports play no transitions and skip it).
+// It watches the pages of one #slideshow; a route change mounts a new one, and
+// global-bottom.vue with it, which starts this again.
 
 import { ENTERING_CLASS as ENTERING, PAGE_CLASS, SLIDESHOW_ID } from './slidev-dom'
 

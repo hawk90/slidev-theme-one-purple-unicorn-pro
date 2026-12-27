@@ -1,4 +1,4 @@
-// The anim-border light's path (border-beam.ts), pure so it is unit-tested.
+// The anim-border light's path (border-beam.ts).
 
 import { durationMs } from './number.ts'
 

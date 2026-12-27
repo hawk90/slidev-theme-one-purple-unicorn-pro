@@ -3,7 +3,7 @@
 // new tab. A click, Esc or the ✕ closes it; while it's open, the keys don't
 // reach the slides. Which images: those with class `lightbox`, or every image
 // on the slides with `lightbox: true` in the headmatter (not the logo or a
-// QR code). Started by global-bottom.vue in the presentation (not in exports).
+// QR code).
 
 import { SLIDESHOW_ID } from './slidev-dom'
 

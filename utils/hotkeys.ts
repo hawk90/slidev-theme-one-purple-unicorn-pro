@@ -1,5 +1,4 @@
 // Slide hotkeys (`hotkey: q` on a slide jumps there; setup/shortcuts.ts).
-// Pure, so it is tested (test/hotkeys.test.ts).
 
 /** Keys Slidev itself uses in the presentation (setup/shortcuts.ts in
  *  @slidev/client, plus `f` for fullscreen). A hotkey on one of them would

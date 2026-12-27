@@ -1,6 +1,5 @@
 // The pace marker (`paceBar: true`): the time used of the deck's `duration`
-// (Slidev's, 30min by default), once the presenter view's timer runs; green on
-// pace, yellow behind, red late (utils/pace.ts).
+// (Slidev's, 30min by default), once the presenter view's timer runs.
 
 import type { Ref } from 'vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'

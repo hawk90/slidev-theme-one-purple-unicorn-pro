@@ -1,7 +1,7 @@
 // .stagger (styles/animations.css) stops at the first click: once the
 // current slide has a click, its page gets `stagger-done` and the items not
 // in yet show at once. Leaving the slide clears it, so the stagger plays
-// again on the next visit. Started by global-bottom.vue (not in exports).
+// again on the next visit.
 
 import type { Ref } from 'vue'
 import { watch } from 'vue'

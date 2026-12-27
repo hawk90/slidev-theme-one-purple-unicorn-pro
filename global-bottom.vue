@@ -30,7 +30,6 @@
   <!-- screen readers hear the slide change (not in exports) -->
   <div v-if="!isPrintMode" class="sr-only" aria-live="polite" aria-atomic="true">{{ announcement }}</div>
 
-  <!-- wip: a draft watermark (exports too) -->
   <div v-if="wip" class="slide-wip slide-chrome" aria-hidden="true"><span>{{ wip }}</span></div>
 
   <LayoutGuide v-if="layoutGuide && !isPrintMode" />
@@ -77,7 +76,6 @@ let stopFeatures = () => {}
 onMounted(() => { stopFeatures = startDeckFeatures(nav, headmatter) })
 onBeforeUnmount(() => stopFeatures())
 
-// highContrast: true (headmatter) starts it on; shift+h toggles it
 if (isOn(headmatter.highContrast)) highContrast.value = true
 
 const isHidden = computed(() => NO_PAGE_NUMBER_LAYOUTS.includes(currentLayout.value))
@@ -168,10 +166,8 @@ useOverflowWarning(nav, fitOn)
 
 const announcement = useSlideAnnouncement(nav)
 
-// wip: true (or a label) on a slide, or in the headmatter for every slide
 const wip = computed(() => wipLabel(own.value.wip, headmatter.wip))
 
-// confidential (headmatter): the corner ribbon, utils/ribbon.ts
 const ribbon = computed(() => ribbonOf(headmatter.confidential, headmatter.confidentialOn,
   own.value.confidential, currentLayout.value, isHeadmatterSlide(slide.value)))
 </script>
@@ -203,8 +199,6 @@ img.asset-missing { display: none; }
   /* room the column layouts' bottom slot leaves above the line */
   --footer-clearance: var(--footer-clearance-with-footer, 1.5rem);
 }
-/* (A Footnote also moves up for a bottom stage indicator: StageProgress.vue) */
-
 /* The page number's corner: blocks that run to the bottom of the slide and
    across its width (the column layouts' bottom slot, .stretch) stop above it
    (part of --bottom-reserve, styles/blocks.css; the indicator also comes

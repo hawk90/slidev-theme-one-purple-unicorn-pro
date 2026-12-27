@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Everything that is checked before a commit (.githooks/pre-commit), at the
 // same time: ESLint, Stylelint, types, unit tests, that layouts.json and
-// llms.txt are up to date, and the example deck's components and props. Prints only what failed.
+// llms.txt are up to date, and the example deck's components and props.
+// Prints only what failed.
 //
 //   npm run lint [-- --fix]     # --fix: what ESLint and Stylelint can repair
 

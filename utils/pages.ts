@@ -12,8 +12,7 @@ export function parsePageList(value: unknown, max = Number.POSITIVE_INFINITY): S
   return pages
 }
 
-// Page numbers (global-bottom.vue): what each page shows, from every slide's
-// frontmatter. Pure, so it is tested (test/pages.test.ts).
+// Page numbers: what each page shows, from every slide's frontmatter.
 //   pageNumber: skip  → no number, and the slide isn't counted
 //   pageNumber: hold  → shows the last counted number, isn't counted itself
 //   appendix: true    → from this slide on, pages are A1, A2… and the total

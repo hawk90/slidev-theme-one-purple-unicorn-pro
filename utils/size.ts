@@ -1,6 +1,6 @@
 // A component's `size` prop: a preset (sm | default | lg | xl, a class that
 // sets the component's size variable) or any CSS length (set on the variable
-// inline). Used by QRCode and Countdown.
+// inline).
 
 export const SIZE_PRESETS = ['sm', 'default', 'lg', 'xl'] as const
 

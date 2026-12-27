@@ -1,5 +1,4 @@
-// Pure geometry for the export redraws (print-effects.ts, print-gradient-text.ts),
-// kept apart so it is unit-tested (test/print-geometry.test.ts).
+// Geometry for the export redraws (print-effects.ts, print-gradient-text.ts).
 
 import { splitList } from './print-canvas.ts'
 

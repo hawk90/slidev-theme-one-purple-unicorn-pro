@@ -1,14 +1,10 @@
-// Accessibility helpers (global-bottom.vue, custom-nav-controls.vue,
-// setup/shortcuts.ts): the high-contrast switch (styles/a11y.css) and the
-// text announced to screen readers when the slide changes.
-
 import type { ComputedRef, Ref } from 'vue'
 import { nextTick, ref, watch } from 'vue'
 import type { SlideRoute } from '@slidev/types'
 import { plainTitle } from './plain-title.ts'
 import { SLIDE_NO_ATTR, SLIDESHOW_ID, slideSelector } from './slidev-dom.ts'
 
-/** High contrast on or off; `highContrast: true` in the headmatter starts it on */
+/** High contrast (styles/a11y.css); `highContrast: true` in the headmatter starts it on */
 export const highContrast = ref(false)
 export const toggleHighContrast = () => { highContrast.value = !highContrast.value }
 

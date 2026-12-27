@@ -1,6 +1,5 @@
-/* Slidev Theme - One Purple Unicorn Pro */
-/* Main entry point - imports all theme styles. Order decides only between
-   rules of equal weight; the places where it does are marked. */
+/* Order decides only between rules of equal weight; the places where it does
+   are marked. */
 @import './styles/colors.css';
 @import './styles/gradients.css';
 @import './styles/main.css';
