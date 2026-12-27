@@ -23,27 +23,22 @@ import os from 'node:os'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
+import { flag, option, slideRange } from './lib/cli.mjs'
 import { diffPng, prepareSlide, slideCount, slideStates, startDevServer } from './lib/shots.mjs'
 
 const repo = process.env.REGRESS_REPO || process.cwd()
 const require = createRequire(path.join(repo, 'package.json'))
 
-const args = process.argv.slice(2)
-const opt = (name, fallback) => {
-  const i = args.indexOf(`--${name}`)
-  return i === -1 ? fallback : args[i + 1]
-}
-const flag = name => args.includes(`--${name}`)
-const baseRef = opt('base', 'main')
-const mode = opt('mode', 'both')
-const engine = opt('engine', 'export')
-const range = opt('range', '')
-const threshold = Number(opt('threshold', '200'))
+const baseRef = option('base', 'main')
+const mode = option('mode', 'both')
+const engine = option('engine', 'export')
+const range = option('range', '')
+const threshold = Number(option('threshold', '200'))
 // slidev export (png, one-piece) waits only for <body> on /print, then counts
 // .print-slide-container: on a cold compile that is 0 -> "exported", 0 files,
 // or slide 1 still "Loading slide...". --wait runs before the count.
-const exportWait = opt('wait', '1000')
-const outDir = path.resolve(opt('out', path.join(repo, 'regress-out')))
+const exportWait = option('wait', '1000')
+const outDir = path.resolve(option('out', path.join(repo, 'regress-out')))
 const work = path.join(process.env.REGRESS_TMP || os.tmpdir(), 'slidev-regress')
 const schemes = mode === 'both' ? ['light', 'dark'] : [mode]
 const withClicks = flag('clicks')
@@ -118,18 +113,16 @@ const byState = (x, y) => { const [a, b] = [x, y].map(f => f.replace(/\.png$/, '
 // Slower, so parts of the deck are exported side by side.
 const PARTS = 4
 async function captureExport(deckDir, scheme, dest) {
-  const total = await countSlides(deckDir)
-  const [from, to = from] = range ? range.split('-').map(Number) : [1, total]
-  const last = Math.min(to, total)
-  const size = Math.ceil((last - from + 1) / PARTS)
-  const starts = Array.from({ length: PARTS }, (_, i) => from + i * size).filter(n => n <= last)
-  const parts = await Promise.all(starts.map(n => exportPart(deckDir, scheme, dest, n, Math.min(n + size - 1, last))))
+  const slides = slideRange(range, await countSlides(deckDir))
+  const size = Math.ceil(slides.length / PARTS)
+  const chunks = Array.from({ length: PARTS }, (_, i) => slides.slice(i * size, (i + 1) * size)).filter(c => c.length)
+  const parts = await Promise.all(chunks.map(c => exportPart(deckDir, scheme, dest, c[0], c.at(-1))))
   fs.rmSync(dest, { recursive: true, force: true }); fs.mkdirSync(dest, { recursive: true })
   for (const dir of parts) {
     for (const f of listPngs(dir)) fs.renameSync(path.join(dir, f), path.join(dest, `${Number.parseInt(f)}.png`))
     fs.rmSync(dir, { recursive: true, force: true })
   }
-  return last - from + 1
+  return slides.length
 }
 
 async function exportPart(deckDir, scheme, dest, from, to) {
@@ -175,10 +168,9 @@ async function captureDev(deckDir, scheme, dest) {
     const browser = await chromium.launch()
     // same frame as `slidev export` png: 980x552 @2x
     const page = await browser.newPage({ viewport: { width: 980, height: 552 }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion: 'reduce' })
-    const total = await slideCount(page, server.port)
-    const [from, to] = range ? range.split('-').map(Number) : [1, total]
+    const slides = slideRange(range, await slideCount(page, server.port))
     fs.rmSync(dest, { recursive: true, force: true }); fs.mkdirSync(dest, { recursive: true })
-    for (let n = from; n <= Math.min(to || from, total); n++) {
+    for (const n of slides) {
       const states = await slideStates(page, n, withClicks, async (clicks) => {
         await prepareSlide(page, server.port, n, { scheme, embedded: true, clicks, onSlow: no => notLoaded.add(`${scheme} ${no}`) })
         return page.locator('#slide-content').screenshot()
@@ -186,7 +178,7 @@ async function captureDev(deckDir, scheme, dest) {
       for (const [key, png] of states) fs.writeFileSync(path.join(dest, `${key}.png`), png)
     }
     await browser.close()
-    return total
+    return slides.length
   }
   finally { server.stop() }
 }

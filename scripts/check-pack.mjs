@@ -16,12 +16,11 @@ import fs from 'node:fs'
 import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { PNG } from 'pngjs'
+import { flag, themeRoot as root, VIEWPORT } from './lib/cli.mjs'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const keep = process.argv.includes('--keep')
+const keep = flag('keep')
 const BASE = '/sub/'
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-pack-'))
 const deck = path.join(tmp, 'deck')
@@ -126,7 +125,7 @@ layout: end
 
   // 5. open each slide
   const browser = await chromium.launch()
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+  const page = await browser.newPage({ viewport: VIEWPORT })
   page.on('response', (r) => { if (r.status() >= 400) fail.push(`${r.status()} ${new URL(r.url()).pathname}`) })
   // (headless Chromium refuses Slidev's screen wake lock: not ours)
   page.on('pageerror', (e) => { if (!/Wake Lock/.test(String(e))) fail.push(`page error: ${String(e).split('\n')[0]}`) })

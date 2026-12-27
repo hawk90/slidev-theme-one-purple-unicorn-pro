@@ -105,7 +105,7 @@ export function diffPng(a, b, { threshold = 0.05 } = {}) {
   return { px, diff: PNG.sync.write(D) }
 }
 
-export const clicksTotal = page => page.evaluate(() => window.__slidev__?.nav?.clicksTotal ?? 0)
+const clicksTotal = page => page.evaluate(() => window.__slidev__?.nav?.clicksTotal ?? 0)
 
 /**
  * Every state of slide `n` to capture: [key, picture] pairs, the slide as it

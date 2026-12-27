@@ -8,11 +8,10 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
+import { themeRoot as root, VIEWPORT } from './lib/cli.mjs'
 import { startDevServer } from './lib/shots.mjs'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const example = path.join(root, 'example')
 const client = path.join(example, 'node_modules/@slidev/client')
 const results = []
@@ -28,7 +27,7 @@ for (const name of ['slidev-slide-loading', 'slidev-pwa-indicator', 'print-slide
 const server = await startDevServer({ cwd: example, port: 3690 })
 const browser = await chromium.launch()
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+  const page = await browser.newPage({ viewport: VIEWPORT })
   await page.goto(`http://localhost:${server.port}/1`)
   await page.waitForFunction(() => window.__slidev__?.nav, null, { timeout: 90000 })
   // a fresh server compiles the first slide on demand
@@ -71,7 +70,7 @@ try {
 
   // The export page (/export): one container per
   // slide, the global layers in each
-  const print = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+  const print = await browser.newPage({ viewport: VIEWPORT })
   await print.goto(`http://localhost:${server.port}/export`)
   await print.waitForSelector('.print-slide-container .slidev-layout', { timeout: 90000 }).catch(() => {})
   await print.waitForTimeout(1000)

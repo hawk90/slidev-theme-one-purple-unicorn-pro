@@ -16,26 +16,22 @@
 // or 3:1 for large text (24px, or 18.66px bold). Exit code 1 on a failure.
 
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
+import { decks, flag, option, slideRange, themeRoot, VIEWPORT } from './lib/cli.mjs'
 import { prepareSlide, slideCount, startDevServer } from './lib/shots.mjs'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const args = process.argv.slice(2)
-const opt = (name, def) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : def }
-const deck = path.resolve(args.find(a => a.endsWith('.md')) ?? path.join(root, 'example/slides.md'))
-const modes = { both: ['dark', 'light'], dark: ['dark'], light: ['light'] }[opt('mode', 'both')]
-const high = args.includes('--high')
-const [from, to] = (opt('pages', '') || '').split('-').map(Number)
+const deck = path.resolve(decks()[0] ?? path.join(themeRoot, 'example/slides.md'))
+const modes = { both: ['dark', 'light'], dark: ['dark'], light: ['light'] }[option('mode', 'both')]
+const high = flag('high')
 
 const server = await startDevServer({ cwd: path.dirname(deck), file: path.basename(deck), port: 3990 + Math.floor(Math.random() * 9) })
 const browser = await chromium.launch()
 let failures = 0
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+  const page = await browser.newPage({ viewport: VIEWPORT })
   const total = await slideCount(page, server.port)
   for (const scheme of modes) {
-    for (let n = from || 1; n <= (to || total); n++) {
+    for (const n of slideRange(option('pages'), total)) {
       await prepareSlide(page, server.port, n, { scheme })
       if (high) await page.evaluate(() => document.documentElement.classList.add('high-contrast'))
       const bad = await page.evaluate(measure, { no: n, aa: 4.5, large: 3 })

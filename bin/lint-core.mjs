@@ -8,13 +8,13 @@
 // - warning: <PascalCase> that is no component the theme, Slidev or the deck has
 
 /** Slidev's own layouts (a theme's of the same name replaces them) */
-export const SLIDEV_LAYOUTS = new Set([
+const SLIDEV_LAYOUTS = new Set([
   'center', 'cover', 'default', 'end', 'error', 'fact', 'full', 'iframe', 'iframe-left', 'iframe-right',
   'image', 'image-left', 'image-right', 'intro', 'none', 'quote', 'section', 'statement', 'two-cols', 'two-cols-header',
 ])
 
 /** Slidev's built-in components */
-export const SLIDEV_COMPONENTS = new Set([
+const SLIDEV_COMPONENTS = new Set([
   'Arrow', 'AutoFitText', 'Link', 'LightOrDark', 'PoweredBySlidev', 'RenderWhen', 'SlideCurrentNo', 'SlidesTotal',
   'Toc', 'Transform', 'Tweet', 'VAfter', 'VClick', 'VClicks', 'VDrag', 'VDragArrow', 'VSwitch', 'Youtube', 'SlidevVideo',
   'Template', 'Teleport', 'Transition', 'TransitionGroup', 'KeepAlive', 'Suspense', 'Component',

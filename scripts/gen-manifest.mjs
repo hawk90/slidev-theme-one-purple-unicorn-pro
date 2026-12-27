@@ -16,11 +16,10 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { flag, themeRoot as root } from './lib/cli.mjs'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const out = path.join(root, 'layouts.json')
 
 // @slidev/client: whatever names the components import, as harmless stubs
@@ -160,7 +159,7 @@ const outputs = [
   [path.join(root, 'skills/one-purple-unicorn/reference.md'), `${reference.trimEnd()}\n`],
   [path.join(root, 'llms.txt'), `${llms.trimEnd()}\n`],
 ]
-if (process.argv.includes('--check')) {
+if (flag('check')) {
   const stale = outputs.filter(([f, text]) => !fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== text).map(([f]) => path.relative(root, f))
   if (stale.length) {
     console.error(`[manifest] stale: ${stale.join(', ')}: run \`npm run manifest\``)

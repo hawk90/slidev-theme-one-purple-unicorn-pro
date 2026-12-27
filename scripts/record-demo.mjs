@@ -15,14 +15,13 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import pixelmatchModule from 'pixelmatch'
 import { PNG } from 'pngjs'
+import { themeRoot as root } from './lib/cli.mjs'
 import { startDevServer } from './lib/shots.mjs'
 
 const pixelmatch = pixelmatchModule.default ?? pixelmatchModule
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const out = path.join(root, 'docs/demo.webp')
 const W = 1280 // the page; captured at 2×
 const H = 720

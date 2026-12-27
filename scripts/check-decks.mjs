@@ -23,24 +23,15 @@
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
+import { decks as deckArgs, flag, option, slideRange, themeRoot, VIEWPORT } from './lib/cli.mjs'
 import { diffPng, prepareSlide, slideCount, slideStates, startDevServer } from './lib/shots.mjs'
 
-const themeRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-
-const args = process.argv.slice(2)
-const opt = (name, fallback) => {
-  const i = args.indexOf(`--${name}`)
-  if (i === -1) return fallback
-  const [value] = args.splice(i, 2).slice(1)
-  return value
-}
-const pages = opt('pages', '')
-const mode = opt('mode', 'dark')
-const outDir = path.resolve(opt('out', 'deck-check'))
-const threshold = Number(opt('threshold', '200'))
-const baselineArg = opt('baseline', '') || opt('current', '') || 'main'
+const pages = option('pages', '')
+const mode = option('mode', 'dark')
+const outDir = path.resolve(option('out', 'deck-check'))
+const threshold = Number(option('threshold', '200'))
+const baselineArg = option('baseline', '') || option('current', '') || 'main'
 
 // this repo's main checkout (a worktree's main lives elsewhere)
 function mainCheckout() {
@@ -67,9 +58,8 @@ else if (baselineArg !== 'installed') {
   baselineLabel = `${version(baselineTheme)} (${baselineTheme})`
 }
 console.log(`[check:decks] local ${version(themeRoot)} (${themeRoot})`)
-const withClicks = args.includes('--clicks')
-if (withClicks) args.splice(args.indexOf('--clicks'), 1)
-const decks = args.filter(a => a.endsWith('.md'))
+const withClicks = flag('clicks')
+const decks = deckArgs()
 if (!decks.length) {
   console.error('usage: check-decks <deck.md> [...] [--pages 1-20] [--mode dark|light|both]')
   process.exit(1)
@@ -81,11 +71,10 @@ const startServer = (deck, extra) =>
   startDevServer({ cwd: path.dirname(deck), file: path.basename(deck), port: nextPort++, args: extra })
 
 async function capture(browser, port, scheme, range) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, colorScheme: scheme, reducedMotion: 'reduce' })
+  const page = await browser.newPage({ viewport: VIEWPORT, colorScheme: scheme, reducedMotion: 'reduce' })
   const total = await slideCount(page, port)
-  const [from, to] = range ? range.split('-').map(Number) : [1, total]
   const shots = {}
-  for (let n = from; n <= Math.min(to || from, total); n++) {
+  for (const n of slideRange(range, total)) {
     const states = await slideStates(page, n, withClicks, async (clicks) => {
       await prepareSlide(page, port, n, { scheme, clicks, settleMs: 700, onSlow: no => console.warn(`  slide ${no}: still loading after 30 s`) })
       return page.screenshot()
