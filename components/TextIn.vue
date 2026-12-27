@@ -12,10 +12,9 @@
 import { onBeforeUnmount, ref } from 'vue'
 import { useTextOverlay } from '../utils/animations'
 import { easingOf } from '../utils/chart'
-import { durationMs } from '../utils/number'
 import { onSlideArrival } from '../utils/slide-motion'
 import type { Effect } from '../utils/text-in'
-import { KEYFRAMES, otherGlyph, outlined, stepFor } from '../utils/text-in'
+import { KEYFRAMES, otherGlyph, outlined, timingOf, unitOf } from '../utils/text-in'
 import type { Piece, Unit } from '../utils/text-pieces'
 import { glyphsIn, overlayPiece, piecesOf } from '../utils/text-pieces'
 import { animate } from '../utils/tween'
@@ -69,24 +68,22 @@ function draw({ el, piece, paint }: Laid, timing: KeyframeAnimationOptions) {
   play(text, [{ strokeOpacity: 1 }, { strokeOpacity: 1, offset: 0.8 }, { strokeOpacity: 0 }], { ...timing, easing: 'linear' })
 }
 
+function moveIn(one: Laid, timing: KeyframeAnimationOptions) {
+  const { effect } = props
+  if (effect === 'draw' && !one.piece.whole) return draw(one, timing)
+  play(one.el, KEYFRAMES[effect === 'draw' || effect === 'decode' ? 'rise' : effect], timing)
+}
+
 function comeIn() {
   const [text, over] = [root.value, overlay.value]
-  const unit = props.effect === 'decode' || props.effect === 'draw' ? 'letter' : props.by
+  const unit = unitOf(props.effect, props.by)
   const pieces = text && over ? piecesOf(glyphsIn(text, over), unit) : []
   if (!text || !over || !pieces.length) return rest()
-  const s = getComputedStyle(text)
-  const step = stepFor(durationMs(props.step, unit === 'letter' ? 30 : unit === 'word' ? 60 : 120), pieces.at(-1)!.order + 1)
-  const duration = durationMs(props.duration, durationMs(s.getPropertyValue('--motion-base'), 400) * (props.effect === 'draw' ? 3 : 1.5))
-  const delay = durationMs(props.delay, 0)
-  const easing = s.getPropertyValue('--motion-ease').trim() || 'ease-out'
+  const { step, duration, delay, easing } = timingOf(props, pieces.at(-1)!.order + 1, getComputedStyle(text))
   const laid = pieces.map(piece => ({ piece, ...overlayPiece(piece, text, over), at: delay + piece.order * step }))
   over.replaceChildren(...laid.map(p => p.el))
   if (props.effect === 'decode') return decode(laid, duration)
-  for (const one of laid) {
-    const timing = { duration, delay: one.at, easing, fill: 'both' as const }
-    if (props.effect === 'draw' && !one.piece.whole) draw(one, timing)
-    else play(one.el, KEYFRAMES[props.effect === 'draw' ? 'rise' : props.effect], timing)
-  }
+  for (const one of laid) moveIn(one, { duration, delay: one.at, easing, fill: 'both' })
   restWhenDone()
 }
 

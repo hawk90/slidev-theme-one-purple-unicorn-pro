@@ -2,7 +2,7 @@
   <!-- Photos in even rows, cropped to one shape, with optional captions -->
   <div ref="root" class="photo-wall" :style="{ '--_cols': cols, '--_ratio': ratio }">
     <figure v-for="(p, i) in items" :key="i" class="photo-wall-item">
-      <img :src="resolveAssetUrl(p.src)" :alt="p.caption || ''" class="photo-wall-img">
+      <img v-if="p.src" :src="resolveAssetUrl(p.src)" :alt="p.caption || ''" class="photo-wall-img">
       <figcaption v-if="p.caption" class="photo-wall-caption">{{ p.caption }}</figcaption>
     </figure>
   </div>

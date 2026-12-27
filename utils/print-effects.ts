@@ -130,48 +130,49 @@ function turnOf(el: HTMLElement, host: HTMLElement) {
   return turn
 }
 
+/** The box of `el` in its host as it is before it is turned: the shadow is
+ *  drawn for that, about the same center, and turned as a whole */
+function shapeOf(el: HTMLElement, { host, box }: { host: HTMLElement, box: ReturnType<typeof paddingBox> }) {
+  const upright = boxIn(box, el.getBoundingClientRect())
+  const turn = turnOf(el, host)
+  if (!turn) return { shape: upright, turn }
+  const { offsetWidth: w, offsetHeight: h } = el
+  return { shape: { x: upright.x + (upright.w - w) / 2, y: upright.y + (upright.h - h) / 2, w, h }, turn }
+}
+
+function paintBoxShadows({ ctx, res }: { ctx: CanvasRenderingContext2D, res: number }, shape: Box, radii: number[], shadows: Shadow[]) {
+  const fill = (box: Box, corners: number[]) => {
+    ctx.beginPath()
+    roundRect(ctx, box, corners)
+    ctx.fill()
+  }
+  // The first shadow is on top, so draw the list backwards
+  for (const sh of [...shadows].reverse()) withShadow(ctx, res, sh, () => fill(grown(shape, sh.spread), radii.map(c => c + sh.spread)))
+  // An outer shadow is not painted under its own box
+  ctx.globalCompositeOperation = 'destination-out'
+  fill(shape, radii)
+}
+
 export function redrawBoxShadow(el: HTMLElement, s: CSSStyleDeclaration) {
   if (el.hasAttribute(BOX_SHADOW_DONE)) return
   const shadows = parseShadows(s.boxShadow, true)
   // Without blur every viewer draws it right, and it stays above what it
   // covers (ImageTour's dimming)
   if (!shadows.some(sh => sh.blur > 0) || s.visibility === 'hidden' || s.opacity === '0') return
-  const r = el.getBoundingClientRect()
-  if (!r.width || !r.height) return
-  const found = hostFor(el)
+  const { width, height } = el.getBoundingClientRect()
+  const found = width && height ? hostFor(el) : null
   if (!found) return
   el.setAttribute(BOX_SHADOW_DONE, '')
-  let shape = boxIn(found.box, r)
-  const turn = turnOf(el, found.host)
-  // `r` is the upright box around a turned element: the shadow is drawn for
-  // the element itself, about the same center, and turned as a whole
-  if (turn) {
-    const { offsetWidth: w, offsetHeight: h } = el
-    shape = { x: shape.x + (shape.w - w) / 2, y: shape.y + (shape.h - h) / 2, w, h }
-  }
-  const radii = cornerRadii(s)
+  const { shape, turn } = shapeOf(el, found)
   const area = shadowBounds(shadows, shape)
   const made = shadowCanvas(area)
   if (!made) return
-  const { canvas, ctx, res } = made
-  // The first shadow is on top, so draw the list backwards
-  for (const sh of [...shadows].reverse()) {
-    withShadow(ctx, res, sh, () => {
-      ctx.beginPath()
-      roundRect(ctx, grown(shape, sh.spread), radii.map(c => c + sh.spread))
-      ctx.fill()
-    })
-  }
-  // An outer shadow is not painted under its own box
-  ctx.globalCompositeOperation = 'destination-out'
-  ctx.beginPath()
-  roundRect(ctx, shape, radii)
-  ctx.fill()
+  paintBoxShadows(made, shape, cornerRadii(s), shadows)
   if (turn) {
-    canvas.style.rotate = `${turn}deg`
-    canvas.style.transformOrigin = `${shape.x + shape.w / 2 - area.x}px ${shape.y + shape.h / 2 - area.y}px`
+    made.canvas.style.rotate = `${turn}deg`
+    made.canvas.style.transformOrigin = `${shape.x + shape.w / 2 - area.x}px ${shape.y + shape.h / 2 - area.y}px`
   }
-  found.host.prepend(canvas)
+  found.host.prepend(made.canvas)
   el.style.setProperty('box-shadow', 'none', 'important')
 }
 

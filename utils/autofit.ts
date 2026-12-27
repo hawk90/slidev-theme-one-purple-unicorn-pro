@@ -69,50 +69,68 @@ function parts(root: HTMLElement): HTMLElement[] {
   })
 }
 
-/** Fit one slide's layout root; returns the scale used (1: untouched) */
-export function fitSlide(root: HTMLElement, label = '', reserve = 0): number {
-  // Column layouts (two-cols, three-cols): the column grid always reaches the
-  // bottom (flex: 1) and its columns scroll, so its box says nothing: the
-  // columns' content is shrunk and measured, and the header (the title) stays
-  const cols = [...root.querySelectorAll<HTMLElement>('.grid-col')]
-  const own = cols.length ? cols : parts(root)
-  own.forEach(p => ['zoom', 'max-width', 'margin-inline'].forEach(name => p.style.removeProperty(name)))
-  root.removeAttribute('data-fit-overflow')
-  fitMath(root)
-  const over = cols.length
-    ? () => cols.some(c => c.scrollHeight > c.clientHeight + 1)
-    : () => overflows(root, own, reserve)
-  if (!over()) return 1
+/** What is shrunk, whether it still runs over, and the scale to try first */
+interface Fitting { own: HTMLElement[], over: () => boolean, first: () => number }
 
-  const first = cols.length // a first guess
-    ? fitScale(1, Math.max(...cols.map(c => c.scrollHeight / (c.clientHeight || 1))))
-    : fitScale(root.clientHeight - reserve, root.scrollHeight)
-  /** Smaller step by step until it fits, or to the floor */
-  const shrink = (apply: (s: number) => void) => {
-    let scale = first
-    apply(scale)
-    while (over() && scale > FLOOR) {
-      scale = Math.max(FLOOR, Math.round((scale - STEP) * 100) / 100)
-      apply(scale)
-    }
-    return scale
+/** Column layouts (two-cols, three-cols): the column grid always reaches the
+ *  bottom (flex: 1) and its columns scroll, so its box says nothing: the
+ *  columns' content is shrunk and measured, and the header (the title) stays */
+const inColumns = (cols: HTMLElement[]): Fitting => ({
+  own: cols,
+  over: () => cols.some(c => c.scrollHeight > c.clientHeight + 1),
+  first: () => fitScale(1, Math.max(...cols.map(c => c.scrollHeight / (c.clientHeight || 1)))),
+})
+
+function inFlow(root: HTMLElement, reserve: number): Fitting {
+  const own = parts(root)
+  return {
+    own,
+    over: () => overflows(root, own, reserve),
+    first: () => fitScale(root.clientHeight - reserve, root.scrollHeight),
   }
+}
 
+/** Smaller step by step until it fits, or to the floor */
+function shrink(over: () => boolean, first: number, apply: (scale: number) => void) {
+  let scale = first
+  apply(scale)
+  while (over() && scale > FLOOR) {
+    scale = Math.max(FLOOR, Math.round((scale - STEP) * 100) / 100)
+    apply(scale)
+  }
+  return scale
+}
+
+const FITTED = ['zoom', 'max-width', 'margin-inline']
+const zoom = (p: HTMLElement, scale: number) => p.style.setProperty('zoom', String(scale))
+function narrow(p: HTMLElement, scale: number) {
+  p.style.setProperty('max-width', `${scale * 100}%`)
+  p.style.setProperty('margin-inline', 'auto')
+}
+
+function shrinkToFit({ own, over, first }: Fitting) {
+  const from = first()
   const heights = own.map(p => p.getBoundingClientRect().height)
-  const zoom = (p: HTMLElement, s: number) => p.style.setProperty('zoom', String(s))
-  let scale = shrink(s => own.forEach(p => zoom(p, s)))
+  const scale = shrink(over, from, s => own.forEach(p => zoom(p, s)))
   // As tall as its width makes it (a chart, a picture at width: 100 %): zoomed
   // down, it filled the width again. That one gets narrower instead
   const filling = over() ? own.filter((p, i) => p.getBoundingClientRect().height > heights[i] * 0.9) : []
-  if (filling.length) {
-    filling.forEach(p => p.style.removeProperty('zoom'))
-    scale = shrink(s => own.forEach((p) => {
-      if (!filling.includes(p)) return zoom(p, s)
-      p.style.setProperty('max-width', `${s * 100}%`)
-      p.style.setProperty('margin-inline', 'auto')
-    }))
-  }
-  if (over()) {
+  if (!filling.length) return scale
+  filling.forEach(p => p.style.removeProperty('zoom'))
+  return shrink(over, from, s => own.forEach(p => (filling.includes(p) ? narrow : zoom)(p, s)))
+}
+
+/** Fit one slide's layout root; returns the scale used (1: untouched) */
+export function fitSlide(root: HTMLElement, label = '', reserve = 0): number {
+  const cols = [...root.querySelectorAll<HTMLElement>('.grid-col')]
+  const fitting = cols.length ? inColumns(cols) : inFlow(root, reserve)
+  fitting.own.forEach(p => FITTED.forEach(name => p.style.removeProperty(name)))
+  root.removeAttribute('data-fit-overflow')
+  fitMath(root)
+  if (!fitting.over()) return 1
+
+  const scale = shrinkToFit(fitting)
+  if (fitting.over()) {
     root.setAttribute('data-fit-overflow', '')
     console.warn(`[theme] fit: ${label || 'a slide'} still overflows at ${FLOOR}× — split it`)
   }

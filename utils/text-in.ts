@@ -1,15 +1,31 @@
 // How the pieces of a text come in (<TextIn>).
 
 import { colorStops, functionArgs, takeGradientAngle } from './print-canvas.ts'
-import { scatter } from './number.ts'
+import { durationMs, scatter } from './number.ts'
 import { gradientLine } from './print-geometry.ts'
-import type { Paint, Piece } from './text-pieces.ts'
+import type { Paint, Piece, Unit } from './text-pieces.ts'
 
 export const EFFECTS = ['rise', 'blur', 'mask', 'decode', 'draw'] as const
 export type Effect = typeof EFFECTS[number]
 
 /** Between one piece and the next: `step`, less where they'd take over 1.2 s */
 export const stepFor = (step: number, count: number) => Math.min(step, 1200 / Math.max(1, count - 1))
+
+/** decode and draw go by letter */
+export const unitOf = (effect: Effect, by: Unit): Unit => (effect === 'decode' || effect === 'draw' ? 'letter' : by)
+
+const STEP_MS: Record<Unit, number> = { letter: 30, word: 60, line: 120 }
+
+/** When the pieces of a text come and for how long: as asked for, else the theme's motion */
+export function timingOf(asked: { effect: Effect, by: Unit, step: string, duration: string, delay: string }, count: number, style: CSSStyleDeclaration) {
+  const base = durationMs(style.getPropertyValue('--motion-base'), 400)
+  return {
+    step: stepFor(durationMs(asked.step, STEP_MS[unitOf(asked.effect, asked.by)]), count),
+    duration: durationMs(asked.duration, base * (asked.effect === 'draw' ? 3 : 1.5)),
+    delay: durationMs(asked.delay, 0),
+    easing: style.getPropertyValue('--motion-ease').trim() || 'ease-out',
+  }
+}
 
 export const KEYFRAMES: Record<Exclude<Effect, 'decode' | 'draw'>, Keyframe[]> = {
   rise: [{ opacity: 0, translate: '0 0.5em' }, { opacity: 1, translate: '0 0' }],

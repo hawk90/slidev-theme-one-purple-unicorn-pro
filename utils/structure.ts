@@ -44,23 +44,18 @@ export interface Stamp { frontmatter: Fm, heading?: string }
 
 /** The next slide shown */
 export function structureSlide(state: Structure, content: string, fm: Fm, transitions = true): Stamp {
-  const stamp: Stamp = { frontmatter: {} }
-  if (state.slides++ === 0) return stamp // the cover: the headmatter's slide
+  if (state.slides++ === 0) return { frontmatter: {} } // the cover: the headmatter's slide
   const start = startsSection(fm)
   if (start) enterSection(state, content, fm)
-  if (state.sectionNo > 0) {
-    stamp.frontmatter.sectionTitle = fm.sectionTitle ?? state.section
-    stamp.frontmatter.sectionNo = fm.sectionNo ?? state.sectionNo
-  }
-  if (transitions && fm.transition === undefined) stamp.frontmatter.transition = start ? 'slide-left' : 'slide-up'
-
   const own = h1(content)
-  const carried = own ? undefined : continuedTitle(state, fm)
-  if (carried) {
-    stamp.frontmatter.title = fm.title ?? carried
-    stamp.heading = carried
-    return stamp
+  const heading = own ? undefined : continuedTitle(state, fm)
+  if (!heading && (own || typeof fm.title === 'string')) state.lastTitle = String(fm.title ?? own)
+
+  const { section, sectionNo } = state
+  const stamps: Fm = {
+    ...(sectionNo > 0 && { sectionTitle: section, sectionNo }),
+    ...(transitions && { transition: start ? 'slide-left' : 'slide-up' }),
+    ...(heading && { title: heading }),
   }
-  if (own || typeof fm.title === 'string') state.lastTitle = String(fm.title ?? own)
-  return stamp
+  return { frontmatter: Object.fromEntries(Object.entries(stamps).filter(([key]) => fm[key] === undefined)), heading }
 }

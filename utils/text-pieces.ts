@@ -20,34 +20,41 @@ export const letters = (text: string) => [...(segmenter ??= new Intl.Segmenter()
 const isSpace = (g: Glyph) => !g.whole && !g.text.trim()
 const sameLine = (a: Rect, b: Rect) => Math.abs(a.y + a.h / 2 - b.y - b.h / 2) < Math.min(a.h, b.h) / 2
 
-/** Glyphs in reading order, joined into the pieces of a unit */
-export function piecesOf(glyphs: Glyph[], unit: Unit): Piece[] {
-  const pieces: Piece[] = []
-  let order = -1
-  let last: Glyph | undefined
-  let open = false // whether the last piece goes on
+/** Glyphs in reading order, cut where a new turn begins */
+function turnsOf(glyphs: Glyph[], unit: Unit): Glyph[][] {
+  const turns: Glyph[][] = []
+  let last: Glyph | undefined // the one the turn goes on from
   for (const g of glyphs) {
-    const newLine = !last || !sameLine(last, g)
-    if (isSpace(g)) {
-      if (unit !== 'line') { last = undefined; open = false }
-      else if (open && !newLine) pieces.at(-1)!.text += g.text
-      continue
-    }
-    const starts = unit === 'letter' || newLine
-    if (starts) order++
+    const space = isSpace(g)
+    if (last && unit !== 'letter' && sameLine(last, g) && !(space && unit === 'word')) turns.at(-1)!.push(g)
+    else if (!space) turns.push([g])
+    else last = undefined
+    if (!space) last = g
+  }
+  return turns
+}
+
+/** The glyphs of one turn as few pieces as their styles allow */
+function joined(turn: Glyph[], order: number): Piece[] {
+  const pieces: Piece[] = []
+  for (const g of turn) {
     const piece = pieces.at(-1)
-    if (!starts && open && piece && !g.whole && !piece.whole && piece.from === g.from) {
+    if (piece && isSpace(g)) {
+      piece.text += g.text
+    }
+    else if (piece && !g.whole && !piece.whole && piece.from === g.from) {
       piece.text += g.text
       piece.w = g.x + g.w - piece.x
     }
     else {
       pieces.push({ ...g, order })
     }
-    open = true
-    last = g
   }
   return pieces.map(p => ({ ...p, text: p.whole ? p.text : p.text.trimEnd() }))
 }
+
+/** Glyphs in reading order, joined into the pieces of a unit */
+export const piecesOf = (glyphs: Glyph[], unit: Unit): Piece[] => turnsOf(glyphs, unit).flatMap(joined)
 
 /** Slides are scaled; everything here is in the slide's own pixels, from the
  *  corner of `origin` (an absolutely placed element: a wrapped inline one has
