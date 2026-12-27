@@ -42,6 +42,7 @@ function continuedTitle({ lastTitle }: Structure, { continued }: Fm) {
 /** Stamp one slide (in order); returns its new content when it changed */
 export function structureSlide(state: Structure, content: string, fm: Fm, transitions = true): string | undefined {
   if (state.slides++ === 0) return undefined // the cover: the headmatter's slide
+  if (fm.src) return undefined // only stands for the slides of another file, and would overrule them
   const start = startsSection(fm)
   if (start) enterSection(state, content, fm)
   if (state.sectionNo > 0) {

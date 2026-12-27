@@ -30,7 +30,7 @@ export function glossaryEntries(...maps: unknown[]): Map<string, { term: string,
   return out
 }
 
-const SKIP = 'code, pre, a, kbd, .katex, .slidev-code-wrapper, h1, abbr, svg, button, .gloss, .no-glossary'
+const SKIP = 'code, pre, a, kbd, .katex, .slidev-code-wrapper, h1, abbr, svg, button, .gloss, .no-glossary, .text-pieces, .typewriter, .swap-text, .focus-text, .split-flap'
 
 type Entries = ReturnType<typeof glossaryEntries>
 

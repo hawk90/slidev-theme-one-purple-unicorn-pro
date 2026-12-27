@@ -1,4 +1,4 @@
-// A published deck's text, written next to it by `slidev build` (vite.config.ts):
+// A published deck's text, written next to it by `slidev build` (setup/vite-plugins.ts):
 // - llms.txt: the deck as plain Markdown, for search and language models:
 //   each slide's title, its text and its speaker notes;
 // - handout.html: the same for people, one page to read or print after the
@@ -7,9 +7,9 @@
 
 import { FENCED } from './fences.ts'
 import { escapeHtml } from './html.ts'
-import { plainTitle } from './plain-title.ts'
+import { COMPONENT, EMPTY_COMPONENT, plainTitle, TAG, written } from './plain-title.ts'
 
-export interface DeckSlide { no: number, title: string, content: string, note: string, hidden: boolean }
+export interface DeckSlide { no: number, title: string, content: string, note: string }
 
 /** `edit` on the text with the parts matching `patterns` (code) left as they are */
 function around(patterns: RegExp[], text: string, edit: (text: string) => string) {
@@ -25,8 +25,9 @@ export function cleanSlide(content: string): string {
   return around([FENCED, /`[^`\n]+`/g], content, text => text
     .replace(/<!--[^]*?-->/g, '')
     .replace(/^::[\w-]+::\s*$/gm, '') // slot markers (::left::)
-    .replace(/<[A-Z][\w-]*\b[^>]*\/>/g, '') // self-closing components
-    .replace(/<\/?[A-Za-z][\w-]*\b[^>]*>/g, '') // other tags: their text stays
+    .replace(EMPTY_COMPONENT, written)
+    .replace(COMPONENT, '') // other tags: their text stays
+    .replace(TAG, '')
     .replace(/\{\{[^}]*\}\}/g, '') // Vue interpolations
     .replace(/[ \t]+$/gm, '')
     .replace(/\n{3,}/g, '\n\n')).trim()
@@ -44,8 +45,8 @@ export function deckText(slides: DeckSlide[], info: { title: string, author?: st
   const out = [`# ${info.title}`, '']
   if (meta) out.push(`> ${meta}`, '')
   if (info.url) out.push(`Slides: ${info.url}`, '')
-  for (const s of slides.filter(s => !s.hidden)) {
-    out.push(`## ${s.no}. ${s.title || 'Untitled'}`, '')
+  for (const s of slides) {
+    out.push(`## ${s.no}. ${plainTitle(s.title) || 'Untitled'}`, '')
     const text = body(s.content)
     if (text) out.push(text, '')
     if (s.note.trim()) out.push(`Notes: ${cleanSlide(s.note).replace(/\n+/g, ' ')}`, '')
@@ -56,7 +57,7 @@ export function deckText(slides: DeckSlide[], info: { title: string, author?: st
 /** A standalone page; `render` turns Markdown into HTML (the deck's markdown-it) */
 export function handoutHtml(slides: DeckSlide[], info: { title: string, author?: string, event?: string, date?: string }, render: (md: string) => string, base = '/'): string {
   const meta = [info.author, info.event, info.date].flatMap(v => v ? [escapeHtml(v)] : []).join(' · ')
-  const sections = slides.filter(s => !s.hidden).map((s) => {
+  const sections = slides.map((s) => {
     const text = body(s.content)
     const note = s.note.trim() ? `<aside class="note">${render(cleanSlide(s.note))}</aside>` : ''
     return `<section id="slide-${s.no}"><h2><a href="${escapeHtml(base)}${s.no}">${s.no}</a> ${escapeHtml(plainTitle(s.title) || 'Untitled')}</h2>${text ? render(text) : ''}${note}</section>`

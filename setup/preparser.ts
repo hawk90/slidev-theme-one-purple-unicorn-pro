@@ -26,7 +26,6 @@ import { apply, collect } from '../utils/references'
 import { newStructure, structureSlide } from '../utils/structure'
 import { replaceMissingAssets } from '../utils/missing-assets'
 import { layoutNeedsAlt, picturesWithoutAlt } from '../utils/alt-lint'
-import type { DeckSlide } from '../utils/handout'
 
 const git = (cwd: string, ...args: string[]) => {
   try { return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() }
@@ -120,13 +119,19 @@ const references = (deck: Deck): PreparserExtension => ({
   },
 })
 
+/** A path as it is on disk; as written where a `%` is only a percent sign */
+function decoded(src: string) {
+  try { return decodeURI(src) }
+  catch { return src }
+}
+
 // Missing local pictures become a placeholder naming the path, instead of a
 // slide that fails to compile (utils/missing-assets.ts)
 const missingAssets = ({ root }: Deck): PreparserExtension => ({
   name: 'one-purple-unicorn:missing-assets',
   transformRawLines(lines) {
     const exists = (src: string) => {
-      const rel = decodeURI(src)
+      const rel = decoded(src)
       const places = rel.startsWith('/') ? [path.join(root, 'public', rel), path.join(root, rel)] : [path.resolve(root, rel)]
       return places.some(p => fs.existsSync(p))
     }
@@ -154,10 +159,9 @@ function altLint({ headmatter }: Deck): PreparserExtension {
 // Sections, transitions and continued titles (utils/structure.ts), with
 // `structure: true` (or `structure: { transitions: false }`)
 function structured({ headmatter }: Deck): PreparserExtension {
-  let state = newStructure()
+  const state = newStructure() // one for all the files of a deck (`src:`)
   return {
     name: 'one-purple-unicorn:structure',
-    transformRawLines() { state = newStructure() }, // runs before the slides are cut: one parse, one walk
     async transformSlide(content, frontmatter) {
       const opt = headmatter.structure
       if (!opt || isOff(opt)) return undefined
@@ -166,32 +170,7 @@ function structured({ headmatter }: Deck): PreparserExtension {
   }
 }
 
-// The slides as they end up, for the handout and llms.txt that `slidev build`
-// writes (vite.config.ts, utils/handout.ts)
-function handout({ headmatter }: Deck): PreparserExtension {
-  // shared with vite.config.ts in the same process (they load as different modules)
-  const deck: { slides: DeckSlide[], headmatter: Deck['headmatter'] } = ((globalThis as any).__onePurpleUnicornDeck ??= { slides: [], headmatter: {} })
-  return {
-    name: 'one-purple-unicorn:handout',
-    transformRawLines() {
-      deck.slides = []
-      deck.headmatter = headmatter
-    },
-    async transformSlide(content, frontmatter) {
-      const title = typeof frontmatter.title === 'string' ? frontmatter.title : /^#\s+(.+)$/m.exec(content)?.[1] ?? ''
-      deck.slides.push({ no: deck.slides.length + 1, title, content, note: '', hidden: !!(frontmatter.hide || frontmatter.disabled) })
-      return undefined
-    },
-    async transformNote(note) {
-      const last = deck.slides.at(-1)
-      if (last && note) last.note = note
-      return undefined
-    },
-  }
-}
-
-// In this order: the handout last, for the slides as they end up
-const EXTENSIONS = [snippetRanges, references, missingAssets, altLint, structured, handout]
+const EXTENSIONS = [snippetRanges, references, missingAssets, altLint, structured]
 
 export default definePreparserSetup(({ filepath, headmatter }) =>
   EXTENSIONS.map(extension => extension({ root: path.dirname(filepath), headmatter })))

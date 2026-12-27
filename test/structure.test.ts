@@ -27,6 +27,11 @@ describe('structureSlide', () => {
     // slidev-addon-chapters' object; timing-bar's own `section:` untouched
     assert.deepEqual([r[6].fm.sectionTitle, r[6].fm.sectionNo, r[6].fm.section], ['I/O', 3, { duration: '5m' }])
   })
+  it('a slide that stands for another file is left to that file', () => {
+    const r = run([['# Talk', {}], ['', { src: './part1.md' }], ['# Memory', { layout: 'section' }]])
+    assert.deepEqual(r[1].fm, { src: './part1.md' })
+    assert.equal(r[2].fm.sectionNo, 1)
+  })
   it('a continued slide carries the last title over', () => {
     const r = run([
       ['# Talk', {}],

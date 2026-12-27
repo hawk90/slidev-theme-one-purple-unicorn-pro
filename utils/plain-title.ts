@@ -1,12 +1,14 @@
 /** A tag's inside, up to its end: a `>` in quotes isn't it */
 const ATTRIBUTES = `(?:[^>"']|"[^"]*"|'[^']*')*`
-const EMPTY_COMPONENT = new RegExp(`<[A-Z](?:[^>"'/]|/(?!>)|"[^"]*"|'[^']*')*/>`, 'g')
-const COMPONENT = new RegExp(`</?[A-Z]${ATTRIBUTES}>`, 'g')
-const TAG = new RegExp(`</?[a-z]${ATTRIBUTES}>`, 'g')
+export const EMPTY_COMPONENT = new RegExp(`<[A-Z](?:[^>"'/]|/(?!>)|"[^"]*"|'[^']*')*/>`, 'g')
+export const COMPONENT = new RegExp(`</?[A-Z]${ATTRIBUTES}>`, 'g')
+export const TAG = new RegExp(`</?[a-z]${ATTRIBUTES}>`, 'g')
 
-/** What a component without content writes: its `text`, `value` or `words`, the
- *  last of a list (where its clicks end) */
-function written(tag: string): string {
+const WRITES = /^<(?:FocusText|Handwriting|RollingNumber|SplitFlap|SwapText|Typewriter)\b/
+/** What a component without content writes, if it is a text effect: the last of
+ *  a list (where its clicks end) */
+export function written(tag: string): string {
+  if (!WRITES.test(tag)) return ''
   const [, bound, inDouble, inSingle] = /\s(:?)(?:text|value|words)=(?:"([^"]*)"|'([^']*)')/.exec(tag) ?? []
   const value = inDouble ?? inSingle ?? ''
   if (!bound) return value

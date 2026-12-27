@@ -28,6 +28,8 @@
 - **Titles with a text effect** (`# <TextIn>Title</TextIn>`, `# <Handwriting text="Title" />`) keep their words in stages, sections and the
   chapter list.
 - **`loop` effects** (`<Typewriter>`, `<SwapText>`) stop when their slide is left, instead of going on unseen.
+- **Decks of several files** (`src:`): the handout and `llms.txt` hold every slide, not the last file's only, with the numbers the slides have; sections are numbered through; a `#` comment in code is no longer taken for a title.
+- **A picture name with a `%`** (`/100%.png`) no longer stops the build.
 
 ## 4.7.1
 
