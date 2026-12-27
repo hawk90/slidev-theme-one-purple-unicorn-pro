@@ -14,19 +14,18 @@
       <span v-if="b.sub" class="bd-sub" v-html="richText(b.sub)" />
     </div>
     <div class="bd-frame-layer">
-      <Transition name="bd-frame">
+      <Transition name="bd-frame" :css="settled">
         <div v-if="focused" class="bd-frame" :style="frameBox(focused)" />
       </Transition>
     </div>
     <!-- the caption crossfades as the frame moves (the old one out quickly) -->
     <div class="bd-caption">
-      <Transition name="bd-cap">
+      <Transition name="bd-cap" :css="settled">
         <span v-if="caption" :key="caption" v-html="richText(caption)" />
       </Transition>
     </div>
   </div>
 </template>
-
 
 <script setup lang="ts">
 import { computed } from 'vue'
@@ -48,7 +47,7 @@ const props = defineProps({
 
 const steps = computed(() => props.steps.map(s => (typeof s === 'string' ? { block: s } : s)))
 
-const { taken } = useClickSteps(steps.value.length)
+const { taken, settled } = useClickSteps(steps.value.length)
 const index = computed(() => taken.value - 1) // -1 before the first click: no step
 const step = computed(() => (index.value >= 0 ? steps.value[index.value] : null))
 const focused = computed(() => props.blocks.find(b => b.id === step.value?.block) ?? null)

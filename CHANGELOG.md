@@ -22,6 +22,7 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
 - **`<BlockDiagram>`** (#211): the focus frame fades in and out.
 - **Click order** (#272): `<ImageTour>`, `<BlockDiagram>`, `<ClickTabs>`, `<Transcript>` and
   `<Timeline steps>` take their clicks after the `v-click`s above them; they came first before.
+  `v-click`s inside a `<ClickTabs>` pane come while that tab is open.
 
 ### Performance
 

@@ -23,24 +23,24 @@
     <!-- every pane in the same cell, so the window is as tall as the tallest
          and doesn't jump between steps -->
     <div class="click-tabs-panes">
-      <div
-        v-for="(tab, i) in tabs"
-        :key="`cp-${i}`"
-        class="click-tabs-pane"
-        :class="{ 'click-tabs-pane-active': i === active }"
-        role="tabpanel"
-        :aria-hidden="i !== active"
-      >
-        <slot :name="`tab${i + 1}`" />
-      </div>
+      <template v-for="(tab, i) in tabs" :key="`cp-${i}`">
+        <span v-if="stepping" hidden @vue:mounted="mark(i)" />
+        <div
+          class="click-tabs-pane"
+          :class="{ 'click-tabs-pane-active': i === active }"
+          role="tabpanel"
+          :aria-hidden="i !== active"
+        >
+          <slot :name="`tab${i + 1}`" />
+        </div>
+      </template>
     </div>
   </div>
 </template>
 
-
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useClickSteps } from '../utils/click-steps'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useClickParts } from '../utils/click-steps'
 
 const props = defineProps({
   /** The tab labels; the panes are the slots tab1, tab2, … in this order */
@@ -52,9 +52,10 @@ const props = defineProps({
 })
 
 // The first tab shows from the start, then one click per further tab
-const { taken, active: stepping, goTo } = useClickSteps(props.steps ? props.tabs.length - 1 : 0)
+const { part, mark, inSlide, goTo, settled } = useClickParts()
+const stepping = props.steps && inSlide
 const own = ref(Math.max(0, Number(props.active) - 1))
-const active = computed(() => stepping.value ? taken.value : Math.min(own.value, props.tabs.length - 1))
+const active = computed(() => stepping ? part.value : Math.min(own.value, props.tabs.length - 1))
 
 // The underline's place, measured (tabs are as wide as their labels). It
 // glides when the tab changes; anything else that moves the tabs (the slide
@@ -72,12 +73,14 @@ function place(glide: boolean) {
     translate: `${tab.offsetLeft + pad}px ${tab.offsetTop + tab.offsetHeight - 2}px`,
   }
 }
-watch(active, () => place(true), { flush: 'post' })
+watch(active, () => place(settled.value), { flush: 'post' })
 let sizes: ResizeObserver | undefined
-onMounted(() => {
+onMounted(async () => {
+  await nextTick() // the tab of the click the slide opens at
+  if (!bar.value) return
   place(false)
   sizes = new ResizeObserver(() => place(false))
-  bar.value?.querySelectorAll('.click-tab').forEach(t => sizes!.observe(t))
+  bar.value.querySelectorAll('.click-tab').forEach(t => sizes!.observe(t))
 })
 onBeforeUnmount(() => sizes?.disconnect())
 
@@ -86,7 +89,7 @@ onBeforeUnmount(() => sizes?.disconnect())
 // arrows and space keep driving the slides.
 function pick(event: MouseEvent, i: number) {
   if (event.detail > 0) (event.currentTarget as HTMLElement).blur()
-  if (stepping.value) goTo(i)
+  if (stepping) goTo(i)
   else own.value = i
 }
 </script>

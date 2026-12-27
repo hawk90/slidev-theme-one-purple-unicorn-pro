@@ -13,7 +13,6 @@
   </div>
 </template>
 
-
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useClickSteps } from '../utils/click-steps'

@@ -26,13 +26,12 @@
     </div>
     <!-- the caption crossfades as the mask or zoom moves (the old one out quickly) -->
     <figcaption v-if="mode !== 'callout' && spots.some(s => s.label)" class="tour-caption">
-      <Transition name="tour-cap">
+      <Transition name="tour-cap" :css="settled">
         <span v-if="spot?.label" :key="index" v-html="richText(spot.label)" />
       </Transition>
     </figcaption>
   </figure>
 </template>
-
 
 <script setup lang="ts">
 import { computed } from 'vue'
@@ -53,7 +52,7 @@ const props = defineProps({
   width: { type: String, default: '100%' },
 })
 
-const { taken } = useClickSteps(props.spots.length)
+const { taken, settled } = useClickSteps(props.spots.length)
 const index = computed(() => taken.value - 1) // -1 before the first click: no spot
 const spot = computed(() => (index.value >= 0 ? props.spots[index.value] : null))
 const shownSpots = computed(() => props.spots.slice(0, index.value + 1))
