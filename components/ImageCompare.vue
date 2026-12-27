@@ -10,7 +10,7 @@
       <span class="ic-label ic-label-before">{{ beforeLabel }}</span>
       <span class="ic-label ic-label-after">{{ afterLabel }}</span>
     </div>
-    <input v-model.number="pos" class="ic-range" type="range" min="0" max="100" :aria-label="`${beforeLabel} / ${afterLabel}`" @keydown.stop>
+    <input v-model.number="pos" class="ic-range" type="range" min="0" max="100" step="any" :aria-valuetext="`${Math.round(pos)}%`" :aria-label="`${beforeLabel} / ${afterLabel}`" @keydown.stop>
   </figure>
 </template>
 
@@ -38,7 +38,7 @@ function start(e: PointerEvent) {
   e.stopPropagation()
   const move = (ev: PointerEvent) => {
     const r = el.getBoundingClientRect()
-    pos.value = Math.round(Math.max(0, Math.min(100, ((ev.clientX - r.left) / r.width) * 100)))
+    pos.value = Math.max(0, Math.min(100, ((ev.clientX - r.left) / r.width) * 100))
   }
   move(e)
   const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
