@@ -61,8 +61,12 @@ export const testArrivals = (deck, cases) => describe(`what moves is seen to, sh
     await view.go(no)
     const held = await view.page.evaluate(async (no) => {
       const page = document.querySelector(`[data-slidev-no="${no}"]`)
-      page.classList.add('v-enter-active')
-      await new Promise(requestAnimationFrame)
+      // (the theme starts to watch a moment after the page is there)
+      for (let i = 0; i < 60 && !page.classList.contains('slide-arriving'); i++) {
+        page.classList.remove('v-enter-active')
+        page.classList.add('v-enter-active')
+        await new Promise(requestAnimationFrame)
+      }
       return page.classList.contains('slide-arriving')
     }, no)
     assert.ok(held)

@@ -124,6 +124,7 @@ watch(shown, async (now, before) => {
   --_duration: var(--rolling-duration, var(--motion-slow, 1.2s));
   position: relative;
   display: inline-block;
+  max-width: 100%;
   font-variant-numeric: tabular-nums;
 }
 .rolling-number-moving { visibility: hidden; }
