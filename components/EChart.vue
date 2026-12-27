@@ -11,6 +11,7 @@
 </template>
 
 <script setup lang="ts">
+import { useDarkMode } from '@slidev/client'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { easingOf, SERIES_COLORS } from '../utils/chart'
 import { durationMs } from '../utils/number'
@@ -64,7 +65,7 @@ async function load() {
  * is drawn.
  */
 async function draw(replay = false) {
-  if (!root.value || !(await load()) || !root.value) return
+  if (!(await load()) || !root.value?.offsetWidth) return // hidden: drawn when it shows
   const p = palette(root.value)
   if (!chart) chart = echarts.init(root.value, null, { renderer: 'svg' })
   else chart.resize()
@@ -103,11 +104,18 @@ async function draw(replay = false) {
 }
 
 // Animated: empty while the slide comes in, drawn once it has arrived, again
-// on each visit (the entrance is seen). Still: drawn on mount.
-onMounted(() => { if (isStill()) draw() })
+// on each visit (the entrance is seen). Still: drawn when it has a size (its
+// slide shows).
+let sizes: ResizeObserver | undefined
+onMounted(() => {
+  sizes = new ResizeObserver(() => { if (isStill()) draw(); else if (root.value?.offsetWidth) chart?.resize() })
+  if (root.value) sizes.observe(root.value)
+})
 onSlideArrival(root, () => chart?.clear(), () => draw(true))
 watch(() => props.option, () => draw(), { deep: true })
-onBeforeUnmount(() => chart?.dispose())
+const { isDark } = useDarkMode()
+watch(isDark, () => draw(), { flush: 'post' }) // its colors are read, not CSS
+onBeforeUnmount(() => { sizes?.disconnect(); chart?.dispose() })
 </script>
 
 <style scoped>

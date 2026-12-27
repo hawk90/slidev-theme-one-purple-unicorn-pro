@@ -3,6 +3,7 @@
 // Exports: print-export.ts fits the pages that have a .fit-marker.
 
 import type { Ref } from 'vue'
+import { useDarkMode } from '@slidev/client'
 import { nextTick, onMounted, watch } from 'vue'
 import { fitSlide, slideOverflows } from './autofit'
 import { LAYOUT_CLASS, LOADING_CLASS, SLIDE_NO_ATTR, SLIDESHOW_ID, slideSelector } from './slidev-dom'
@@ -18,6 +19,7 @@ function layoutOf(page: number) {
 }
 
 export function useSlideFit({ currentPage, isPrintMode }: Nav, on: Ref<boolean>, reserve: Ref<number>) {
+  const { isDark } = useDarkMode()
   async function run() {
     if (!on.value || isPrintMode.value) return
     const page = currentPage.value
@@ -33,7 +35,7 @@ export function useSlideFit({ currentPage, isPrintMode }: Nav, on: Ref<boolean>,
     for (const img of root.querySelectorAll('img'))
       if (!img.complete) img.addEventListener('load', fit, { once: true })
   }
-  watch([currentPage, on], run)
+  watch([currentPage, on, isDark], run) // light and dark differ in borders and padding
   onMounted(run)
 }
 

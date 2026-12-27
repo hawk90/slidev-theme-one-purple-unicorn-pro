@@ -43,6 +43,8 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
   of a full-width card (`.glass-gradient`) is no longer squeezed.
 - **Reduced motion**: `fit: true` shrinks as far as it needs to (it went down to 0.42×), delays are gone
   too, and `.anim-shimmer` shows no band standing still.
+- **Switching light and dark while presenting**: `<EChart>` takes the new colors, `fit: true` measures
+  again. `<EChart>` waits for its slide to show with reduced motion (it drew at size 0).
 - **Slide titles as text**: automatic stages, the IDE tabs, screen readers and the handout no longer
   show a title's Markdown or HTML (`` `cuBLAS` ``, `<br>`).
 - **`<ClickTabs>`** (#210): one underline glides to the active tab.
