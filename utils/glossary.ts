@@ -5,7 +5,7 @@
 // whole words; a Korean term matches before a particle too (메모리가, 메모리를),
 // since Hangul runs on into its 조사. Started by global-bottom.vue.
 
-import { SLIDESHOW_ID } from './slidev-dom.ts' // .ts: node --test loads this file directly
+import { watchPages } from './watch-pages.ts' // .ts: node --test loads this file directly
 
 const HANGUL = /[ㄱ-ㆎ가-힣]$/
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -71,19 +71,9 @@ export function markGlossary(root: Element, entries: Map<string, { term: string,
 
 /** Mark the slides as they show; `entriesFor(no)` gives a slide's glossary */
 export function watchGlossary(entriesFor: (no: number) => Map<string, { term: string, text: string }>): () => void {
-  let frame = 0
-  const update = () => {
-    cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(() => {
-      for (const page of document.querySelectorAll<HTMLElement>(`#${SLIDESHOW_ID} > .slidev-page`)) {
-        const entries = entriesFor(Number(page.dataset.slidevNo))
-        const layout = page.querySelector('.slidev-layout')
-        if (entries.size && layout && !layout.querySelector('.slidev-slide-loading')) markGlossary(layout, entries)
-      }
-    })
-  }
-  update()
-  const observer = new MutationObserver(update)
-  observer.observe(document.body, { childList: true, subtree: true })
-  return () => { observer.disconnect(); cancelAnimationFrame(frame) }
+  return watchPages((page) => {
+    const entries = entriesFor(Number(page.dataset.slidevNo))
+    const layout = page.querySelector('.slidev-layout')
+    if (entries.size && layout && !layout.querySelector('.slidev-slide-loading')) markGlossary(layout, entries)
+  })
 }

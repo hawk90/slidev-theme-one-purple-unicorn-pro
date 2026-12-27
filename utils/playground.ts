@@ -5,7 +5,7 @@
 // (CUDA shows PTX/SASS there). Added in the presentation by global-bottom.vue,
 // not in exports.
 
-import { SLIDESHOW_ID } from './slidev-dom.ts' // .ts: node --test loads this file directly
+import { watchPages } from './watch-pages.ts' // .ts: node --test loads this file directly
 
 /** Compiler Explorer's language ids, by the fence's language */
 export const PLAYGROUND_LANGS: Record<string, string> = {
@@ -62,34 +62,24 @@ const BUTTON = 'code-playground'
  * later.
  */
 export function watchPlaygrounds(langsFor: (no: number) => Set<string> | null): () => void {
-  let frame = 0
-  const update = () => {
-    cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(() => {
-      for (const page of document.querySelectorAll<HTMLElement>(`#${SLIDESHOW_ID} > .slidev-page`)) {
-        const langs = langsFor(Number(page.dataset.slidevNo))
-        if (!langs) continue
-        for (const code of page.querySelectorAll('pre.slidev-code > code[class*="language-"]')) {
-          const wrapper = code.closest('.slidev-code-wrapper')
-          if (!wrapper || wrapper.querySelector(`:scope > .${BUTTON}`)) continue
-          const lang = /language-([\w+-]+)/.exec(code.className)?.[1] ?? ''
-          if (!langs.has(lang)) continue
-          const url = playgroundUrl(lang, blockSource(code))
-          if (!url) continue
-          const a = document.createElement('a')
-          a.className = BUTTON
-          a.href = url
-          a.target = '_blank'
-          a.rel = 'noopener'
-          a.textContent = 'Compiler Explorer ↗'
-          a.title = 'Open this code in Compiler Explorer'
-          wrapper.append(a)
-        }
-      }
-    })
-  }
-  update()
-  const observer = new MutationObserver(update)
-  observer.observe(document.body, { childList: true, subtree: true })
-  return () => { observer.disconnect(); cancelAnimationFrame(frame) }
+  return watchPages((page) => {
+    const langs = langsFor(Number(page.dataset.slidevNo))
+    if (!langs) return
+    for (const code of page.querySelectorAll('pre.slidev-code > code[class*="language-"]')) {
+      const wrapper = code.closest('.slidev-code-wrapper')
+      if (!wrapper || wrapper.querySelector(`:scope > .${BUTTON}`)) continue
+      const lang = /language-([\w+-]+)/.exec(code.className)?.[1] ?? ''
+      if (!langs.has(lang)) continue
+      const url = playgroundUrl(lang, blockSource(code))
+      if (!url) continue
+      const a = document.createElement('a')
+      a.className = BUTTON
+      a.href = url
+      a.target = '_blank'
+      a.rel = 'noopener'
+      a.textContent = 'Compiler Explorer ↗'
+      a.title = 'Open this code in Compiler Explorer'
+      wrapper.append(a)
+    }
+  })
 }

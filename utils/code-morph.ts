@@ -10,7 +10,7 @@
 // Started by global-bottom.vue when a slide (or the deck) uses
 // view-transition; not in exports.
 
-import { SLIDESHOW_ID } from './slidev-dom'
+import { watchPages } from './watch-pages'
 
 /** The code windows of a slide: blocks, code groups, <ClickTabs>; not a block
  *  inside one of those (a group's or a tab's pane) */
@@ -30,15 +30,5 @@ export function nameCodeWindows(page: Element) {
 
 export function watchCodeMorph(durationMs: number): () => void {
   document.documentElement.style.setProperty('--code-morph-duration', `${durationMs}ms`)
-  // #slideshow can be replaced after this starts (loading on another slide
-  // than the first): watch the body and find the pages each time
-  let frame = 0
-  const update = () => {
-    cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(() => document.querySelectorAll(`#${SLIDESHOW_ID} > .slidev-page`).forEach(nameCodeWindows))
-  }
-  update()
-  const observer = new MutationObserver(update)
-  observer.observe(document.body, { childList: true, subtree: true })
-  return () => { observer.disconnect(); cancelAnimationFrame(frame) }
+  return watchPages(nameCodeWindows)
 }
