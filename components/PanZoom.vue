@@ -21,6 +21,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { followDrag } from '../utils/pointer'
 
 const props = defineProps({
   height: { type: String, default: '20rem' },
@@ -51,7 +52,10 @@ function local(e: { clientX: number, clientY: number }) {
 
 function wheel(e: WheelEvent) {
   const [cx, cy] = local(e)
-  zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, cx, cy)
+  // by how far it turned: a trackpad sends many small steps, a wheel notch is
+  // about 100px (or 3 lines)
+  const px = e.deltaY * (e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 33 : 1)
+  zoomAt(Math.exp(-Math.max(-200, Math.min(200, px)) * 0.0014), cx, cy)
 }
 
 function drag(e: PointerEvent) {
@@ -62,9 +66,7 @@ function drag(e: PointerEvent) {
   const oy = y.value
   const ratio = frame.value!.getBoundingClientRect().width / frame.value!.offsetWidth || 1
   const move = (ev: PointerEvent) => { x.value = ox + (ev.clientX - sx) / ratio; y.value = oy + (ev.clientY - sy) / ratio }
-  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
-  window.addEventListener('pointermove', move)
-  window.addEventListener('pointerup', up)
+  followDrag(e, move)
 }
 
 function reset() {

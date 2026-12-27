@@ -27,6 +27,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from 'vue'
 import { useClickSteps } from '../utils/click-steps'
+import { releaseMouseFocus } from '../utils/pointer'
 
 const body = ref<HTMLElement>()
 const heads = ref<string[]>([])
@@ -45,7 +46,7 @@ function follow() {
 watch(index, follow)
 
 function jump(event: MouseEvent, i: number) {
-  if (event.detail > 0) (event.currentTarget as HTMLElement).blur()
+  releaseMouseFocus(event)
   goTo(i)
 }
 </script>

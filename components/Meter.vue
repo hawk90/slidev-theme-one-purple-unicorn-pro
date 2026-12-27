@@ -16,7 +16,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { colorValue } from '../utils/colors'
-import { onSlideArrival } from '../utils/slide-motion'
+import { useGrowing } from '../utils/slide-motion'
 
 const props = defineProps({
   value: { type: [Number, String], required: true },
@@ -49,15 +49,10 @@ const color = computed(() => {
   if (at(props.warn)) return colorValue('yellow')
   return colorValue(props.color) ?? props.color
 })
-const filling = ref(false)
 const style = computed(() => ({ '--_meter': color.value, '--_meter-ratio': ratio.value }))
 
 const root = ref<HTMLElement>()
-if (props.animate) {
-  onSlideArrival(root, () => { filling.value = true }, () => {
-    requestAnimationFrame(() => { filling.value = false })
-  })
-}
+const filling = props.animate ? useGrowing(root) : ref(false)
 </script>
 
 <style scoped>

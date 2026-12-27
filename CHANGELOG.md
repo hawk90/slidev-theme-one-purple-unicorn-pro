@@ -26,7 +26,12 @@ Accuracy and smoothness, and linting so that mistakes are caught before a commit
   draw in one piece.
 - **`--motion-slow: 0s`** (and `--motion-base`, `<DrawOn duration="0s">`) is no motion for `<Stat>`,
   the charts and `<DrawOn>` too; they fell back to their default times.
-- **`<ImageCompare>`** (#209) follows the pointer without 1% steps.
+- **`<ImageCompare>`** (#209) follows the pointer without 1% steps, lets go when a drag is cancelled,
+  and gives the arrow keys back to the slides after the mouse used its range; `position` can change
+  with the clicks (`:position="$clicks ? 80 : 20"`).
+- **`<PanZoom>`** zooms by how far the wheel turned: a trackpad no longer jumps, a sideways scroll
+  does nothing.
+- **`<Benchmark>`**: values under 1 keep three digits (0.0012 showed as 0), and changed results glide.
 - **`<ClickTabs>`** (#210): one underline glides to the active tab.
 - **`<BlockDiagram>`** (#211): the focus frame fades in and out.
 - **Click order** (#272): `<ImageTour>`, `<BlockDiagram>`, `<ClickTabs>`, `<Transcript>` and

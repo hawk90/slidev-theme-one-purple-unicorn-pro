@@ -10,13 +10,15 @@
       <span class="ic-label ic-label-before">{{ beforeLabel }}</span>
       <span class="ic-label ic-label-after">{{ afterLabel }}</span>
     </div>
-    <input v-model.number="pos" class="ic-range" type="range" min="0" max="100" step="any" :aria-valuetext="`${Math.round(pos)}%`" :aria-label="`${beforeLabel} / ${afterLabel}`" @keydown.stop>
+    <input v-model.number="pos" class="ic-range" type="range" min="0" max="100" step="any" :aria-valuetext="`${Math.round(pos)}%`" :aria-label="`${beforeLabel} / ${afterLabel}`" @keydown.stop @click="releaseMouseFocus">
   </figure>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { resolveAssetUrl } from '@slidev/client'
+import { followDrag, releaseMouseFocus } from '../utils/pointer'
+import { useTween } from '../utils/tween'
 
 const props = defineProps({
   before: { type: String, required: true },
@@ -28,22 +30,21 @@ const props = defineProps({
   width: { type: String, default: '100%' },
 })
 
-const pos = ref(props.position)
 const stage = ref<HTMLElement>()
+// `:position="$clicks ? 80 : 20"` moves the split; a drag takes over from there
+const { values } = useTween(stage, () => [props.position])
+const pos = ref(props.position)
+watch(values, ([p]) => { pos.value = p })
 
 function start(e: PointerEvent) {
-  const el = stage.value
-  if (!el) return
   e.preventDefault()
   e.stopPropagation()
   const move = (ev: PointerEvent) => {
-    const r = el.getBoundingClientRect()
+    const r = stage.value!.getBoundingClientRect()
     pos.value = Math.max(0, Math.min(100, ((ev.clientX - r.left) / r.width) * 100))
   }
-  move(e)
-  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
-  window.addEventListener('pointermove', move)
-  window.addEventListener('pointerup', up)
+  if (e.button === 0) move(e)
+  followDrag(e, move)
 }
 </script>
 

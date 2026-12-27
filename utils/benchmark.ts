@@ -3,7 +3,7 @@
 
 export interface BenchmarkRow { label: string, share: number, winner: boolean, text: string, ratio: string }
 
-const fmt = (n: number) => (Math.abs(n) >= 100 ? n.toFixed(0) : Math.abs(n) >= 10 ? n.toFixed(1) : n.toFixed(2)).replace(/\.0+$|(\.\d*?)0+$/, '$1')
+const fmt = (n: number) => Math.abs(n) < 1 ? String(Number(n.toPrecision(3))) : (Math.abs(n) >= 100 ? n.toFixed(0) : Math.abs(n) >= 10 ? n.toFixed(1) : n.toFixed(2)).replace(/\.0+$|(\.\d*?)0+$/, '$1')
 
 export function benchmarkRows(results: { label: string, value: number }[], lowerIsBetter = true, unit = ''): BenchmarkRow[] {
   const values = results.map(r => Number(r.value))

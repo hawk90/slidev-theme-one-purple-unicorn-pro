@@ -34,6 +34,7 @@ import { configs, useNav } from '@slidev/client'
 import { TITLE_LAYOUTS } from '../utils/layouts'
 import { headmatterOf, isOff } from '../utils/frontmatter'
 import { autoStageIndex, autoStages, isAutoStages, stageLabelMode, stageOf, stagesOf, stageTarget } from '../utils/stages'
+import { releaseMouseFocus } from '../utils/pointer'
 
 const { currentLayout, currentFrontmatter, currentPage, go, slides } = useNav()
 
@@ -78,11 +79,9 @@ watch([root, position], ([el, at], _, onCleanup) => {
 const labelMode = computed(() =>
   stageLabelMode(frontmatter.value.stageLabels ?? headmatter.stageLabels, auto.value, stages.value.length))
 
-// A mouse click leaves no focus behind, so Space / arrows keep driving the
-// slides; keyboard activation (Enter / Space) keeps focus on the button.
 // Space is stopped here so it activates the button instead of advancing.
 function onStageClick(event: MouseEvent, index: number) {
-  if (event.detail > 0) (event.currentTarget as HTMLElement).blur()
+  releaseMouseFocus(event)
   goToStage(index)
 }
 

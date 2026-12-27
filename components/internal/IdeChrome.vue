@@ -38,6 +38,7 @@ import { useNav } from '@slidev/client'
 import { ideFileName, tabWindow } from '../../utils/ide'
 import type { IdeOptions } from '../../utils/ide'
 import { autoStageIndex, autoStages } from '../../utils/stages'
+import { releaseMouseFocus } from '../../utils/pointer'
 
 const props = defineProps<{ options: IdeOptions }>()
 const options = computed(() => props.options)
@@ -61,7 +62,7 @@ const tabs = computed(() => tabWindow(currentPage.value, total.value, 6, section
 }))
 
 function open(event: MouseEvent, no: number) {
-  if (event.detail > 0) (event.currentTarget as HTMLElement).blur()
+  releaseMouseFocus(event)
   go(no)
 }
 

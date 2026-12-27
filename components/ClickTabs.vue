@@ -41,6 +41,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useClickParts } from '../utils/click-steps'
+import { releaseMouseFocus } from '../utils/pointer'
 
 const props = defineProps({
   /** The tab labels; the panes are the slots tab1, tab2, … in this order */
@@ -85,10 +86,9 @@ onMounted(async () => {
 onBeforeUnmount(() => sizes?.disconnect())
 
 // A click on a tab goes to its step (the slide's click count follows), or
-// just shows it without steps. A mouse click leaves no focus behind, so the
-// arrows and space keep driving the slides.
+// just shows it without steps
 function pick(event: MouseEvent, i: number) {
-  if (event.detail > 0) (event.currentTarget as HTMLElement).blur()
+  releaseMouseFocus(event)
   if (stepping) goTo(i)
   else own.value = i
 }

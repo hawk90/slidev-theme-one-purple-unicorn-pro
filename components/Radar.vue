@@ -17,22 +17,21 @@
         :text-anchor="Math.abs(label(i)[0]) < 5 ? 'middle' : label(i)[0] > 0 ? 'start' : 'end'"
         dy="0.32em"
       >{{ a }}</text>
-      <g v-for="(s, si) in series" :key="si" class="radar-series" :style="{ '--_c': color(s, si), transitionDelay: `${si * 120}ms` }">
+      <g v-for="(s, si) in series" :key="si" class="radar-series" :style="{ '--_c': seriesColor(s, si), transitionDelay: `${si * 120}ms` }">
         <polygon class="radar-area" :points="attr(shown[si])" />
         <circle v-for="(p, i) in pts(shown[si])" :key="i" :cx="p[0]" :cy="p[1]" r="3" class="radar-dot" />
       </g>
     </svg>
     <div v-if="series.length > 1 || series[0]?.name" class="chart-legend">
-      <span v-for="(s, si) in series" :key="si" class="chart-key" :style="{ '--_c': color(s, si) }">{{ s.name }}</span>
+      <span v-for="(s, si) in series" :key="si" class="chart-key" :style="{ '--_c': seriesColor(s, si) }">{{ s.name }}</span>
     </div>
   </figure>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { colorValue } from '../utils/colors'
-import { radarPoints, SERIES_COLORS, toSeries } from '../utils/chart'
-import { onSlideArrival } from '../utils/slide-motion'
+import { radarPoints, seriesColor, toSeries } from '../utils/chart'
+import { useGrowing } from '../utils/slide-motion'
 import { useTween } from '../utils/tween'
 
 const props = defineProps({
@@ -57,10 +56,8 @@ const shown = computed(() => {
 const pts = (values: number[]) => radarPoints(values, 1, R)
 const attr = (values: number[]) => pts(values).map(p => p.join(',')).join(' ')
 const label = (i: number) => radarPoints(props.axes.map((_, j) => (j === i ? 1 : 0)), 1, R + 14)[i]
-const color = (s: { color?: string }, i: number) => (s.color ? colorValue(s.color) : undefined) ?? SERIES_COLORS[i % SERIES_COLORS.length]
 
-const growing = ref(false)
-onSlideArrival(root, () => { growing.value = true }, () => requestAnimationFrame(() => { growing.value = false }))
+const growing = useGrowing(root)
 </script>
 
 <style scoped>

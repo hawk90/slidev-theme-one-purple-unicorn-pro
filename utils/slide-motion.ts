@@ -5,7 +5,7 @@
 // (CSS entrances do the same with classes: .slide-arriving in animations.css.)
 
 import type { Ref } from 'vue'
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { onSlideEnter } from '@slidev/client'
 import { isPrintMode } from './print-mode'
 import { PAGE_CLASS } from './slidev-dom'
@@ -34,4 +34,17 @@ export function onSlideArrival(el: Ref<HTMLElement | null | undefined>, reset: (
   catch {
     onMounted(enter)
   }
+}
+
+/**
+ * True while a component waits at the start of its entrance, false from the
+ * frame it plays: a class with the start state and no transition does the rest.
+ */
+export function useGrowing(el: Ref<HTMLElement | null | undefined>, beforeReset = () => {}) {
+  const growing = ref(false)
+  onSlideArrival(el, () => {
+    if (!growing.value) beforeReset()
+    growing.value = true
+  }, () => requestAnimationFrame(() => { growing.value = false }))
+  return growing
 }

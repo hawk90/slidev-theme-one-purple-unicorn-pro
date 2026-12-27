@@ -7,7 +7,7 @@
     <div v-for="(r, i) in rows" :key="i" class="bm-row" :class="{ 'bm-winner': r.winner }">
       <span class="bm-label">{{ r.label }}</span>
       <div class="bm-track">
-        <div class="bm-bar" :style="{ width: `${r.share * 100}%`, transitionDelay: growthDelay(i, rows.length) }" />
+        <div class="bm-bar" :style="{ width: `${r.share * 100}%`, transitionDelay: `${growthDelay(i, rows.length)}, 0s` }" />
       </div>
       <span class="bm-value num">{{ r.text }}</span>
       <span class="bm-ratio num">{{ r.ratio }}</span>
@@ -19,7 +19,7 @@
 import { computed, ref } from 'vue'
 import { benchmarkRows } from '../utils/benchmark'
 import { growthDelay } from '../utils/chart'
-import { onSlideArrival } from '../utils/slide-motion'
+import { useGrowing } from '../utils/slide-motion'
 
 const props = defineProps({
   /** [{ label, value }]: the first is the baseline */
@@ -33,8 +33,7 @@ const props = defineProps({
 const rows = computed(() => benchmarkRows(props.results, props.lowerIsBetter, props.unit))
 
 const root = ref<HTMLElement>()
-const growing = ref(false)
-onSlideArrival(root, () => { growing.value = true }, () => requestAnimationFrame(() => { growing.value = false }))
+const growing = useGrowing(root)
 </script>
 
 <style scoped>
@@ -74,7 +73,7 @@ onSlideArrival(root, () => { growing.value = true }, () => requestAnimationFrame
   border-radius: 4px;
   background: color-mix(in srgb, var(--benchmark-color, var(--text-muted)) 55%, transparent);
   /* slides out of the track's left edge at its full length: the end stays round */
-  transition: translate var(--motion-slow, 1.2s) var(--motion-ease, ease);
+  transition: translate var(--motion-slow, 1.2s) var(--motion-ease, ease), width var(--motion-base, 0.4s) var(--motion-ease-move, ease);
 }
 .bm-growing .bm-bar { translate: -100% 0; transition: none; }
 

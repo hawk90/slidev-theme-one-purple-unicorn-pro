@@ -22,7 +22,7 @@
       <template v-if="type === 'bar'">
         <clipPath :id="`${clipId}-up`"><rect x="0" y="-20" :width="W" :height="y(0) + 20" /></clipPath>
         <clipPath :id="`${clipId}-down`"><rect x="0" :y="y(0)" :width="W" :height="H" /></clipPath>
-        <g v-for="(s, si) in series" :key="si" :style="{ '--_c': color(s, si) }">
+        <g v-for="(s, si) in series" :key="si" :style="{ '--_c': seriesColor(s, si) }">
           <g v-for="(v, i) in s.values" :key="i" :clip-path="`url(#${clipId}-${shown[si][i] < 0 ? 'down' : 'up'})`">
             <rect
               v-if="!Number.isNaN(shown[si][i])"
@@ -40,7 +40,7 @@
         </g>
       </template>
       <template v-else>
-        <g v-for="(s, si) in series" :key="si" :style="{ '--_c': color(s, si) }">
+        <g v-for="(s, si) in series" :key="si" :style="{ '--_c': seriesColor(s, si) }">
           <path class="chart-line" :d="linePath(points[si], smooth)" pathLength="1" />
           <!-- each dot comes in as the line reaches it -->
           <template v-for="(v, i) in s.values" :key="i">
@@ -59,23 +59,23 @@
       </template>
       <!-- a value above the top of the axis (`max`): a break near the end of
            its bar, or an arrow in place of its dot, and the value itself -->
-      <g v-for="c in cuts" :key="`${c.si}-${c.i}`" class="chart-cut" :style="{ '--_c': color(series[c.si], c.si) }">
+      <g v-for="c in cuts" :key="`${c.si}-${c.i}`" class="chart-cut" :style="{ '--_c': seriesColor(series[c.si], c.si) }">
         <path v-if="type === 'bar'" class="chart-break" :d="`M${c.x - barW / 2 - 1},${PAD_T + 15}l${barW + 1},-6`" />
         <path v-else class="chart-arrow" :d="`M${c.x},${PAD_T - 5}l5,8h-10z`" />
         <text v-if="c.text" :x="c.x" :y="type === 'bar' ? PAD_T - 3 : PAD_T - 7" text-anchor="middle">{{ c.text }}</text>
       </g>
     </svg>
     <div v-if="series.length > 1 || series[0]?.name" class="chart-legend">
-      <span v-for="(s, si) in series" :key="si" class="chart-key" :style="{ '--_c': color(s, si) }">{{ s.name }}</span>
+      <span v-for="(s, si) in series" :key="si" class="chart-key" :style="{ '--_c': seriesColor(s, si) }">{{ s.name }}</span>
     </div>
   </figure>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
-import { colorValue } from '../utils/colors'
-import { fitLabels, growthDelay, linePath, niceDomain, pointFractions, SERIES_COLORS, shortNumber, textWidth, timeAtProgress, toSeries } from '../utils/chart'
-import { onSlideArrival } from '../utils/slide-motion'
+import { fitLabels, growthDelay, linePath, niceDomain, pointFractions, seriesColor, shortNumber, textWidth, timeAtProgress, toSeries } from '../utils/chart'
+import { durationMs } from '../utils/number'
+import { useGrowing } from '../utils/slide-motion'
 import { useTween } from '../utils/tween'
 
 const props = defineProps({
@@ -157,28 +157,23 @@ const cuts = computed(() => {
     return { ...c, x: cx(c.i), text: here[0] === c ? here.map(o => shortNumber(o.v)).join(', ') : '' }
   })
 })
-const color = (s: { color?: string }, i: number) => (s.color ? colorValue(s.color) : undefined) ?? SERIES_COLORS[i % SERIES_COLORS.length]
 
 const clipId = `chart-clip-${useId()}`
 const barDelay = (i: number) => growthDelay(i, count.value)
 const points = computed(() => series.value.map((s, si) => s.values.map((_, i): [number, number] => [cx(i), py(shown.value[si][i])])))
 const fractions = computed(() => points.value.map(pointFractions))
 
-const growing = ref(false)
 // The line's own duration and curve, read when it plays (theme variables)
 const lineTiming = ref({ fn: 'linear', ms: 0 })
 // (the last one as the line is all but drawn: an ease-out's tail is long)
 const dotDelay = (si: number, i: number) => `${Math.round(lineTiming.value.ms * timeAtProgress(lineTiming.value.fn, Math.min(0.97, fractions.value[si]?.[i] ?? 0)))}ms`
-onSlideArrival(root, () => {
+const growing = useGrowing(root, () => {
   // read before .chart-growing turns the transitions off
-  const line = growing.value ? null : root.value?.querySelector('.chart-line')
-  if (line) {
-    const cs = getComputedStyle(line)
-    // computed durations are in seconds
-    lineTiming.value = { fn: cs.transitionTimingFunction, ms: (Number.parseFloat(cs.transitionDuration) || 0) * 1000 }
-  }
-  growing.value = true
-}, () => requestAnimationFrame(() => { growing.value = false }))
+  const line = root.value?.querySelector('.chart-line')
+  if (!line) return
+  const cs = getComputedStyle(line)
+  lineTiming.value = { fn: cs.transitionTimingFunction, ms: durationMs(cs.transitionDuration, 0) }
+})
 </script>
 
 <style scoped>

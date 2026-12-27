@@ -1,6 +1,8 @@
 // Scales and shapes for the dependency-free charts (components/Chart.vue,
 // Radar.vue). Pure, so it is tested (test/chart.test.ts).
 
+import { colorValue } from './colors.ts'
+
 /** A "nice" upper bound and tick step for values up to `max` (1, 2, 2.5, 5 × 10ⁿ) */
 export function niceScale(max: number, ticks = 4): { top: number, step: number } {
   if (!(max > 0)) return { top: 1, step: 0.25 }
@@ -89,6 +91,7 @@ export const growthDelay = (i: number, count: number) =>
 
 /** The theme's series colors, in order (CSS variables, so they follow light mode and themeConfig) */
 export const SERIES_COLORS = ['var(--primary-400)', 'var(--one-dark-cyan)', 'var(--one-dark-yellow)', 'var(--one-dark-green)', 'var(--one-dark-red)', 'var(--secondary-400)']
+export const seriesColor = (s: { color?: string }, i: number) => colorValue(s.color) ?? SERIES_COLORS[i % SERIES_COLORS.length]
 
 type Point = [number, number]
 const r2 = (n: number) => Math.round(n * 100) / 100
