@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 4.7.1
+
+Components that look right in a column too, and tests that open every one of them in a browser.
 
 ### Fixes
 
