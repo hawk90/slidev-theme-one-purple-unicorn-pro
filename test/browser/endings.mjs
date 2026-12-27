@@ -38,6 +38,7 @@ export const testEndings = (deck, cases) => describe(`the same however reached, 
 
   it('with its animations played', async (t) => {
     await reopen({ reduced: false })
+    await view.ahead()
     for (const { no, title } of cases.filter(s => s.name === 'usual' || s.component === 'Timeline')) {
       await view.go(no, last.get(no).clicks)
       await t.test(title, () => view.keeping(`animated ${title}`, async () => {

@@ -45,6 +45,15 @@ export async function keepTo(page, slides) {
   }, slides)
 }
 
+/** The slides it keeps to, mounted now instead of in 3 s */
+export const mountAhead = page => page.evaluate(() => {
+  for (const route of window.__slidev__.nav.slides) {
+    if (route.meta.preload === false) continue
+    route.meta.__preloaded = true
+    route.load()
+  }
+})
+
 /** Until slide `no` is there, with its pictures and charts */
 export const ready = (page, no) => page.waitForFunction((n) => {
   const slide = document.querySelector(`[data-slidev-no="${n}"]`)

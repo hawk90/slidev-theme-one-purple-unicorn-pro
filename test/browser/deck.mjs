@@ -5,7 +5,7 @@ import path from 'node:path'
 import { chromium } from 'playwright'
 import { themeRoot } from '../../scripts/lib/cli.mjs'
 import { startDevServer } from '../../scripts/lib/shots.mjs'
-import { compile, goTo, keepTo, onItsOwn, ready as readyOn, watchRest } from '../../scripts/lib/walk.mjs'
+import { compile, goTo, keepTo, mountAhead, onItsOwn, ready as readyOn, watchRest } from '../../scripts/lib/walk.mjs'
 import { narrow, slides } from './cases.mjs'
 import { look } from './page.mjs'
 
@@ -63,6 +63,12 @@ export async function serve(port, deck = slides) {
         await keepTo(page, cases.map(s => s.no))
         await ready(no)
         await rested(no)
+      },
+      /** All its slides mounted, as in a talk that has run for a few seconds: a
+       *  slide not mounted yet can't be gone to at a click (it has none) */
+      async ahead() {
+        await mountAhead(page)
+        await page.waitForFunction(own => own.every(no => document.querySelector(`[data-slidev-no="${no}"] .slidev-layout`)), cases.map(s => s.no))
       },
       /** Walk there, as a talk does */
       async go(no, clicks = 0) {
