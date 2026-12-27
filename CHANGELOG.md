@@ -36,6 +36,9 @@
 - **Lightbox and `<Interactive dialog>`** open and close from the keyboard, keep their keys from the slides, and close when the slide changes.
 - **`<EChart>`** draws in the overview; a `poster` title fits again when its word changes.
 - **Decks of several files**, as they are shown: sections, equation, theorem and citation numbers and the alt-text warnings follow the slides' order over all files (each file began at 1); hidden slides no longer leave a gap in the numbers.
+- **`layout: document`** gone back to shows the section its clicks are at, not the top.
+- **`layout: exercise`** says `1 min 30 s` and `1 h 40 min` as its countdown does; **`<StackDiagram active>`** past the last layer no longer dims them all; **`<PanZoom>`** leaves the browser's own zoom keys alone.
+- **Bibliography names** keep their accents (`Schr{\\"o}dinger`), `and others` reads "et al."; a contact's `url: example.com` is no longer a broken link; the handout names all `authors:`.
 
 ## 4.7.1
 

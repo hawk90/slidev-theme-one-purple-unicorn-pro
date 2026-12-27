@@ -13,6 +13,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { resolveAssetUrl } from '@slidev/client'
+import { initials } from '../utils/contact'
 import { useColumns } from '../utils/element-size'
 import { wallColumns } from '../utils/media'
 
@@ -26,7 +27,6 @@ const props = defineProps({
 
 const root = ref<HTMLElement>()
 const cols = useColumns(root, () => Number(props.columns) || wallColumns(props.people.length), 80)
-const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => [...w][0]).join('').toUpperCase()
 </script>
 
 <style scoped>

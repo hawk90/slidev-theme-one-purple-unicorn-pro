@@ -2,7 +2,7 @@
   <!-- A person: avatar (or initials), name, role and affiliation, and links -->
   <div class="person" :class="`person-${size}`">
     <img v-if="avatar" :src="resolveAssetUrl(avatar)" alt="" class="person-avatar" />
-    <div v-else class="person-avatar person-initials" aria-hidden="true">{{ initials }}</div>
+    <div v-else class="person-avatar person-initials" aria-hidden="true">{{ initials(name) }}</div>
     <div class="person-text">
       <div class="person-name">{{ name }}</div>
       <div v-if="role" class="person-role">{{ role }}</div>
@@ -17,7 +17,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { resolveAssetUrl } from '@slidev/client'
-import { contactLinks } from '../utils/contact'
+import { contactLinks, initials } from '../utils/contact'
 
 const props = defineProps({
   name: { type: String, required: true },
@@ -32,7 +32,6 @@ const props = defineProps({
 })
 
 const contact = computed(() => contactLinks(props.links))
-const initials = computed(() => props.name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => [...w][0]).join('').toUpperCase())
 </script>
 
 <style scoped>

@@ -35,6 +35,12 @@ describe('parseBibtex / format', () => {
     assert.equal(formatAuthors('A and B and C and D'), 'A et al.')
     assert.equal(formatAuthors('Knuth, Donald'), 'Donald Knuth')
   })
+  it('accents and special letters', () => {
+    const author = (a: string) => parseBibtex(`@misc{k, author = {${a}}}`)[0].fields.author
+    assert.equal(author(String.raw`Schr{\"o}dinger and Erd\H{o}s and Mart\'{\i}nez`), 'Schrödinger and Erdős and Martínez')
+    assert.equal(author(String.raw`{\O}rsted and Fran\c{c}ois and Gau{\ss} and Ho\v{r}ava and \'Eric`), 'Ørsted and François and Gauß and Hořava and Éric')
+  })
+  it('and others', () => assert.equal(formatAuthors('Knuth, Donald and others'), 'Donald Knuth et al.'))
   it('one reference', () => {
     assert.equal(formatEntry(entries[0]), 'Samuel Williams, Andrew Waterman, and David Patterson, *Roofline: An Insightful Visual Performance Model*, Communications of the ACM 52(4), 2009 [↗](https://doi.org/10.1145/1498765.1498785).')
     assert.equal(formatEntry(entries[2]), '*CUDA C++ Programming Guide*, NVIDIA [↗](https://docs.nvidia.com/cuda/).')

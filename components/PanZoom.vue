@@ -76,6 +76,7 @@ function reset() {
 }
 
 function key(e: KeyboardEvent) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return // the browser's own zoom
   const w = frame.value!.offsetWidth / 2
   const h = frame.value!.offsetHeight / 2
   if (e.key === '+' || e.key === '=') { e.stopPropagation(); zoomAt(1.25, w, h) }

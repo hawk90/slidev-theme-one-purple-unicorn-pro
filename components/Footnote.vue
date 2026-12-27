@@ -6,6 +6,7 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onResize } from '../utils/element-size'
 import { LAYOUT_CLASS } from '../utils/slidev-dom'
 
 // The footnote is pinned (position: fixed) and takes no room, so it tells its
@@ -16,7 +17,6 @@ import { LAYOUT_CLASS } from '../utils/slidev-dom'
 // stage indicator raises without resizing the footnote.
 const el = ref<HTMLElement>()
 let layout: HTMLElement | null = null
-let observer: ResizeObserver | undefined
 
 function update(leaving = false) {
   if (!layout) return
@@ -29,18 +29,13 @@ function update(leaving = false) {
   else layout.style.removeProperty('--footnote-reserve')
 }
 
+onResize(() => [el.value], () => update())
 onMounted(() => {
   layout = el.value?.closest<HTMLElement>(`.${LAYOUT_CLASS}`) ?? null
-  if (!layout || !el.value) return
-  observer = new ResizeObserver(() => update())
-  observer.observe(el.value)
   update()
 })
 
-onBeforeUnmount(() => {
-  observer?.disconnect()
-  update(true)
-})
+onBeforeUnmount(() => update(true))
 </script>
 
 <style scoped>

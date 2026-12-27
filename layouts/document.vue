@@ -25,8 +25,9 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useClickSteps } from '../utils/click-steps'
+import { onResize } from '../utils/element-size'
 import { releaseMouseFocus } from '../utils/pointer'
 
 const body = ref<HTMLElement>()
@@ -34,16 +35,16 @@ const heads = ref<string[]>([])
 // The sections are known once the Markdown has rendered
 onMounted(() => {
   heads.value = [...(body.value?.querySelectorAll('h2') ?? [])].map(h => h.textContent?.trim() ?? '')
-  nextTick(follow)
 })
 const { taken: index, goTo } = useClickSteps(() => heads.value.length - 1)
 
-function follow() {
+function follow(behavior: ScrollBehavior) {
   const el = body.value
   const h = el?.querySelectorAll('h2')[index.value] as HTMLElement | undefined
-  if (el && h) el.scrollTo({ top: h.offsetTop - el.offsetTop, behavior: 'smooth' })
+  if (el && h) el.scrollTo({ top: h.offsetTop - el.offsetTop, behavior })
 }
-watch(index, follow)
+watch(index, () => follow('smooth'))
+onResize(() => [body.value], () => follow('instant')) // where the clicks are as it is shown, too
 
 function jump(event: MouseEvent, i: number) {
   releaseMouseFocus(event)

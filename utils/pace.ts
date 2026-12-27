@@ -36,6 +36,13 @@ export function durationSeconds(value: unknown): number | null {
   return Number.isFinite(seconds) && seconds > 0 ? seconds : null
 }
 
+/** 5400 → "1 h 30 min", 90 → "1 min 30 s" */
+export function durationText(seconds: number): string {
+  const s = Math.round(seconds)
+  const amounts: [number, string][] = [[Math.floor(s / 3600), 'h'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 's']]
+  return amounts.filter(([n]) => n).map(([n, unit]) => `${n} ${unit}`).join(' ')
+}
+
 export type PaceState = 'on' | 'behind' | 'late'
 
 /**

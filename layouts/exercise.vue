@@ -7,7 +7,7 @@
   <div class="slidev-layout exercise">
     <div class="exercise-tag">
       <span class="exercise-number">{{ label }}</span>
-      <span v-if="minutes" class="exercise-time">⏱ {{ minutesText }}</span>
+      <span v-if="minutes" class="exercise-time">⏱ {{ durationText(minutes * 60) }}</span>
     </div>
     <div class="exercise-body">
       <div class="exercise-task">
@@ -32,7 +32,7 @@
 import { computed } from 'vue'
 import { useSlideContext } from '@slidev/client'
 import Countdown from '../components/Countdown.vue'
-import { durationSeconds } from '../utils/pace'
+import { durationSeconds, durationText } from '../utils/pace'
 import { isOff } from '../utils/frontmatter'
 import { richText } from '../utils/rich-text'
 
@@ -51,7 +51,6 @@ const minutes = computed(() => {
   if (typeof t === 'number' || /^\d+(\.\d+)?$/.test(String(t))) return Number(t)
   return (durationSeconds(t) ?? 0) / 60
 })
-const minutesText = computed(() => (minutes.value >= 60 ? `${Math.round(minutes.value / 6) / 10} h` : `${Math.round(minutes.value)} min`))
 const method = computed(() => String(fm.value.method ?? ''))
 const expected = computed(() => String(fm.value.expected ?? ''))
 const showCountdown = computed(() => minutes.value > 0 && !isOff(fm.value.countdown))

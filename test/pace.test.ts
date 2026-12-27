@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { durationSeconds, pace, timerElapsed } from '../utils/pace.ts'
+import { durationSeconds, durationText, pace, timerElapsed } from '../utils/pace.ts'
 
 describe('durationSeconds', () => {
   it('reads what Slidev reads', () => {
@@ -30,6 +30,10 @@ describe('pace', () => {
     assert.equal(pace(60_000, 1800, 80).state, 'on')
     assert.equal(pace(40 * 60_000, 1800, 100).percent, 100)
   })
+})
+
+describe('durationText', () => {
+  it('hours, minutes and seconds, those there are', () => assert.deepEqual([900, 90, 6000, 7200].map(durationText), ['15 min', '1 min 30 s', '1 h 40 min', '2 h']))
 })
 
 describe('timerElapsed', () => {

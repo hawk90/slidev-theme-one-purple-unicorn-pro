@@ -10,17 +10,19 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+
 const props = defineProps({
   errorTitle: { type: String, default: 'Error' },
   causeTitle: { type: String, default: 'Root cause' },
   fixTitle: { type: String, default: 'Fix' },
 })
 
-const panels = [
+const panels = computed(() => [
   { slot: 'error', icon: '✗', title: props.errorTitle },
   { slot: 'cause', icon: '?', title: props.causeTitle },
   { slot: 'fix', icon: '✓', title: props.fixTitle },
-]
+])
 </script>
 
 <style scoped>

@@ -26,6 +26,9 @@ const HOSTS: [RegExp, string][] = [
   [/(^|\.)bsky\.app$/, 'bluesky'],
 ]
 
+/** The first letters of a name's first two words */
+export const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => [...w][0]).join('').toUpperCase()
+
 const EMAIL = /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/
 
 /** What a URL is (a site's name, or web) and a short label for it */
@@ -49,7 +52,7 @@ function fromText(text: string): ContactLink[] {
   if (!s) return []
   const mail = s.replace(/^mailto:/, '')
   if (EMAIL.test(mail)) return [mailLink(mail)]
-  return [fromUrl(/^[a-z]+:\/\//i.test(s) ? s : `https://${s}`)]
+  return [fromUrl(/^([a-z]+:\/\/|tel:|[/.#])/i.test(s) ? s : `https://${s}`)]
 }
 
 /** One `github: name` of an entry; keys that aren't a site give nothing */
@@ -67,8 +70,7 @@ function fromHandle([key, name]: [string, unknown]): ContactLink[] {
 
 function fromEntry(entry: Record<string, unknown>): ContactLink[] {
   if (typeof entry.url !== 'string') return Object.entries(entry).flatMap(fromHandle)
-  const link = fromUrl(entry.url)
-  return [{ ...link, label: typeof entry.label === 'string' ? entry.label : link.label }]
+  return fromText(entry.url).map(link => ({ ...link, label: typeof entry.label === 'string' ? entry.label : link.label }))
 }
 
 export function contactLinks(value: unknown): ContactLink[] {

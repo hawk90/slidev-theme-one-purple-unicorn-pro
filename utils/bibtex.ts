@@ -74,10 +74,18 @@ export function parseBibtex(text: string): BibEntry[] {
   return entries
 }
 
-/** BibTeX text to plain text: braces, simple accents and escapes */
+// TeX's accents, as the combining marks that follow a letter
+const ACCENTS: Record<string, string> = {
+  '`': '\u0300', '\'': '\u0301', '^': '\u0302', '~': '\u0303', '=': '\u0304', u: '\u0306', '.': '\u0307',
+  '"': '\u0308', r: '\u030A', H: '\u030B', v: '\u030C', c: '\u0327', k: '\u0328',
+}
+const LETTERS: Record<string, string> = { ss: 'ß', o: 'ø', O: 'Ø', l: 'ł', L: 'Ł', ae: 'æ', AE: 'Æ', oe: 'œ', OE: 'Œ', aa: 'å', AA: 'Å', i: 'i', j: 'j' }
+
+/** BibTeX text to plain text: braces, accents and escapes */
 function clean(s: string): string {
   return s
-    .replace(/\\[`'^"~=.]\{?(\w)\}?/g, '$1')
+    .replace(/\\([`'^"~=.]\s*|[uvHckr](?:\s+|(?=\{)))(?:\{\s*\\?([a-z])\s*\}|\\?([a-z]))/gi, (_, accent: string, a?: string, b?: string) => ((a ?? b) + ACCENTS[accent.trim()]).normalize('NFC'))
+    .replace(/\\(ss|ae|AE|oe|OE|aa|AA|[oOlLij])(?![a-z])\s*/gi, (whole, name: string) => LETTERS[name] ?? whole)
     .replace(/\\&/g, '&').replace(/\\%/g, '%').replace(/\\_/g, '_')
     .replace(/--/g, '–')
     .replace(/[{}]/g, '')
@@ -91,7 +99,7 @@ export function formatAuthors(authors: string, max = 3): string {
     const [last, first] = a.split(/\s*,\s*/)
     return first ? `${first} ${last}` : last
   })
-  if (people.length > max) return `${people[0]} et al.`
+  if (people.length > max || people.at(-1) === 'others') return `${people[0]} et al.`
   if (people.length <= 2) return people.join(' and ')
   return `${people.slice(0, -1).join(', ')}, and ${people[people.length - 1]}`
 }

@@ -35,7 +35,7 @@ const items = computed(() => asObjects(props.layers, 'title'))
 const activeIndex = computed(() => {
   if (props.active === '' || props.active === undefined) return -1
   const n = Number(props.active)
-  if (Number.isInteger(n) && n > 0) return n - 1
+  if (Number.isInteger(n) && n > 0) return n <= items.value.length ? n - 1 : -1
   return items.value.findIndex(l => l.title === props.active)
 })
 </script>

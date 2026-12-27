@@ -10,6 +10,7 @@ const slides = [
   slide('Live', '<LiveDemo src="/logo.svg" video="/demo-loop.mp4" :timeout="600" height="8rem" />'),
   slide('Pictures', '<img src="/demo-loop.jpg" class="lightbox" width="100">\n\n<Interactive image="/demo-loop.jpg" alt="Demo" dialog width="200px"><p>Live</p></Interactive>'),
   { title: 'Poster', markdown: '---\nlayout: poster\ntransition: none\n---\n\n# <SwapText :words="[\'짧게\', \'아주 길고 긴 단어\']" />\n' },
+  { title: 'Document', markdown: `---\nlayout: document\ntransition: none\n---\n\n${['A', 'B', 'C'].map(h => `## ${h}\n\n${'Some text.\n\n'.repeat(9)}`).join('')}` },
   slide('Break', '<Countdown :minutes="1" />'),
   slide('EChart', '<EChart :option="{ xAxis: { data: [1, 2] }, yAxis: {}, series: [{ type: \'bar\', data: [3, 5] }] }" />'),
 ]
@@ -59,6 +60,16 @@ export const testActs = deck => describe('what a presenter does', SERIAL, () => 
     await view.page.waitForFunction(() => {
       const [title, slide] = ['.poster h1', '.poster'].map(s => document.querySelector(s))
       return title.innerText.includes('아주') && title.offsetWidth > slide.clientWidth / 2 && title.offsetWidth <= slide.clientWidth
+    }, null, { timeout: 4000 })
+  })
+  it('a document gone back to shows the section its clicks are at', async () => {
+    await view.go(no.Break)
+    await view.page.evaluate(() => window.__slidev__.nav.prev())
+    await view.page.waitForFunction(() => {
+      const body = document.querySelector('.doc-body')
+      const last = [...body.querySelectorAll('h2')].at(-1)
+      return document.querySelector('.doc-rail-active')?.innerText.includes('C')
+        && last.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 50
     }, null, { timeout: 4000 })
   })
   it('a countdown goes by the clock, not by its ticks', async () => {

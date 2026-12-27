@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { contactLinks } from '../utils/contact.ts'
+import { contactLinks, initials } from '../utils/contact.ts'
 
 describe('contactLinks', () => {
   it('URLs: the site and a short label', () => {
@@ -21,6 +21,12 @@ describe('contactLinks', () => {
     assert.equal(contactLinks([{ mastodon: '@jane@hachyderm.io' }])[0].url, 'https://hachyderm.io/@jane')
     assert.equal(contactLinks([{ email: 'a@b.co' }])[0].url, 'mailto:a@b.co')
   })
+  it('an address without https:// is not a page of the deck', () => {
+    assert.equal(contactLinks([{ label: 'Site', url: 'example.com' }])[0].url, 'https://example.com')
+    assert.equal(contactLinks([{ label: 'Paper', url: '/paper.pdf' }])[0].url, '/paper.pdf')
+    assert.equal(contactLinks('tel:010-1234')[0].url, 'tel:010-1234')
+  })
+  it('initials', () => assert.deepEqual(['Jane van Doe', '홍 길동', undefined].map(initials), ['JV', '홍길', '']))
   it('nothing for nothing', () => {
     assert.deepEqual(contactLinks(undefined), [])
     assert.deepEqual(contactLinks(['', null]), [])
