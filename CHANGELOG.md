@@ -15,6 +15,7 @@
 - **`<Typewriter>`** (#214): text typed out with a cursor, or several phrases in turn; Hangul is composed as on a keyboard.
 - **`<Marker>`** (#216): a highlighter drawn behind a phrase as the slide arrives or on a click, on across line breaks.
 - **`<FocusText>`** (#217): one phrase of a sentence in focus at a time, moving on with each click.
+- **`<SwapText>`** (#218): one word of a sentence changes on each click or on a timer, rolling or melting into the next.
 
 ## 4.7.1
 

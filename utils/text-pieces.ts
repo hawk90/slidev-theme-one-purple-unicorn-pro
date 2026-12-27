@@ -97,6 +97,20 @@ function gradientBehind(el: Element) {
 /** The part of a title's gradient that is behind a piece, in the piece's pixels */
 export interface Paint extends Rect { image: string }
 
+/** Gives `el` the part of the gradient around `from` that is behind `place`:
+ *  what moves is drawn apart from the title, whose own gradient misses it */
+export function paintBehind(el: HTMLElement, from: Element, place: Rect, root: HTMLElement, origin: Element): Paint | null {
+  const behind = gradientBehind(from)
+  if (!behind) return null
+  const box = ruler(root, origin)(behind.box.getBoundingClientRect())
+  const paint = { ...box, x: box.x - place.x, y: box.y - place.y, image: behind.image }
+  Object.assign(el.style, {
+    backgroundImage: paint.image, backgroundSize: `${paint.w}px ${paint.h}px`, backgroundPosition: `${paint.x}px ${paint.y}px`,
+    backgroundRepeat: 'no-repeat', webkitBackgroundClip: 'text', backgroundClip: 'text', webkitTextFillColor: 'transparent',
+  })
+  return paint
+}
+
 /** An element that looks as the piece does, to lay over it in `origin` */
 export function overlayPiece(piece: Piece, root: HTMLElement, origin: Element): { el: HTMLElement, paint: Paint | null } {
   const el = piece.whole ? piece.from.cloneNode(true) as HTMLElement : document.createElement('span')
@@ -109,13 +123,5 @@ export function overlayPiece(piece: Piece, root: HTMLElement, origin: Element): 
   for (const k of FONT) el.style[k] = s[k]
   el.style.lineHeight = `${piece.h}px`
   el.textContent = piece.text
-  const behind = gradientBehind(piece.from)
-  if (!behind) return { el, paint: null }
-  const box = ruler(root, origin)(behind.box.getBoundingClientRect())
-  const paint = { ...box, x: box.x - piece.x, y: box.y - piece.y, image: behind.image }
-  Object.assign(el.style, {
-    backgroundImage: paint.image, backgroundSize: `${paint.w}px ${paint.h}px`, backgroundPosition: `${paint.x}px ${paint.y}px`,
-    backgroundRepeat: 'no-repeat', webkitBackgroundClip: 'text', backgroundClip: 'text', webkitTextFillColor: 'transparent',
-  })
-  return { el, paint }
+  return { el, paint: paintBehind(el, piece.from, piece, root, origin) }
 }

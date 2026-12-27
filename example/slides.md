@@ -3481,6 +3481,22 @@ layout: section
 </div>
 
 ---
+
+# Swap 더 <SwapText :words="['빠르게', '싸게', '간단하게']" /> 만들기
+
+<div class="text-3xl mt-10">
+
+추론을 더 <SwapText effect="morph" :words="['빠르게', '싸게', 'Simpler']" /> 만든다.
+
+</div>
+
+<div class="mt-10">
+
+`<SwapText :words>`: one word changes on each click and the sentence makes room for it; `effect="morph"` melts it into the next; `every="2s"` changes it by itself.
+
+</div>
+
+---
 layout: section
 ---
 

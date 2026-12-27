@@ -110,6 +110,7 @@ export const CASES = {
   Stat: { ...numbers('value', { label: 'Users', delta: '+4%' }), counted: { value: 1234, count: true, label: 'Users' }, long: { value: LONG, label: LONG } },
   StickyNote: { usual: [{ title: 'Todo' }, 'Buy milk'], long: [{ title: LONG }, LONG] },
   StoryBox: { usual: [{ title: 'Once', year: '2020' }, 'Upon a time'], long: [{ title: LONG, source: LONG }, LONG] },
+  SwapText: { usual: { words: ['빠르게', 'Simpler'] }, morph: { words: ['빠르게', 'Simpler'], effect: 'morph' }, timed: { words: ['One', 'Two'], every: '0.3s' }, one: { words: ['Only'] }, empty: { words: [] } },
   TeamGrid: lists('people', name => ({ name, role: 'Engineer' })),
   TextIn: { usual: [{}, 'Words that rise, 하나씩'], blur: [{ by: 'letter', effect: 'blur' }, 'Sharp'], mask: [{ by: 'line', effect: 'mask' }, 'Two lines<br>of text'], decode: [{ effect: 'decode' }, '암호 2048'], draw: [{ effect: 'draw', delay: '0.1s' }, 'Outline'], empty: {}, long: [{ by: 'letter' }, LONG] },
   Timeline: {

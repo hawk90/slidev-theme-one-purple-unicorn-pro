@@ -725,6 +725,17 @@ title, variant (history insight warning tip person), year, source, color, icon |
 | `variant` | String | `"history"` |  |
 | `year` | String | `""` |  |
 
+### `<SwapText>`
+
+One word of a sentence that changes, on each click or on a timer; the words after it glide to make room. Exports show the last one
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `effect` | String | `"roll"` | roll (up and out, the next from below) or morph (melts into the next) |
+| `every` | String | `""` | A time ("2s") to change by itself, instead of on clicks |
+| `loop` | Boolean |  | With `every`: start over after the last word |
+| `words` (required) | Array |  | The words in turn; the first is there from the start |
+
 ### `<TeamGrid>`
 
 People in even rows: avatar (or initials), name, role

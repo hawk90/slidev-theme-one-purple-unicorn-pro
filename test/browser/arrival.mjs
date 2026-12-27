@@ -18,6 +18,7 @@ const MOVING = {
   'TextIn draw': '<TextIn effect="draw">Outline</TextIn>',
   'Typewriter': '<Typewriter text="Typed out" speed="20ms" delay="0s" />',
   'Marker': '<Marker>A marked phrase</Marker>',
+  'SwapText': '<SwapText :words="[\'One\', \'Another\']" every="300ms" loop />',
   'an entrance class': '<div class="anim-fade-up">Text</div>',
   'a stagger': `<div class="stagger">\n\n${LIST}\n\n</div>`,
 }

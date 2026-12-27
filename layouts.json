@@ -1479,6 +1479,30 @@
         }
       }
     },
+    "SwapText": {
+      "description": "One word of a sentence that changes, on each click or on a timer; the words after it glide to make room. Exports show the last one",
+      "props": {
+        "effect": {
+          "type": "String",
+          "default": "roll",
+          "description": "roll (up and out, the next from below) or morph (melts into the next)"
+        },
+        "every": {
+          "type": "String",
+          "default": "",
+          "description": "A time (\"2s\") to change by itself, instead of on clicks"
+        },
+        "loop": {
+          "type": "Boolean",
+          "description": "With `every`: start over after the last word"
+        },
+        "words": {
+          "type": "Array",
+          "required": true,
+          "description": "The words in turn; the first is there from the start"
+        }
+      }
+    },
     "TeamGrid": {
       "description": "People in even rows: avatar (or initials), name, role",
       "props": {
