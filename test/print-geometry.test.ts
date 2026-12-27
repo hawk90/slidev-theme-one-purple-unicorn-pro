@@ -21,7 +21,7 @@ describe('parseShadows', () => {
 describe('shadow extent', () => {
   const sh = { color: 'red', x: 2, y: 4, blur: 10, spread: 1 }
   it('reach: 1.5 × blur + spread + 1', () => assert.equal(shadowReach(sh), 17))
-  it('bounds of a 100×50 shape at 0,0', () => assert.deepEqual([...shadowBounds([sh], 0, 0, 100, 50)], [-15, -13, 119, 71]))
+  it('bounds of a 100×50 shape at 0,0', () => assert.deepEqual(shadowBounds([sh], { x: 0, y: 0, w: 100, h: 50 }), { x: -15, y: -13, w: 134, h: 84 }))
 })
 
 describe('gradientLine', () => {

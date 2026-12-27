@@ -12,7 +12,8 @@
 // the title came out twice, the copy in black. PowerPoint text has no
 // gradients, so there the text goes back to a solid color (solidifyGradientText).
 
-import { boundsOf, colorStops, fillRun, functionArgs, isTransparent, noPseudoClass, overlayCanvas, paddingBox, takeGradientAngle, textRuns } from './print-canvas'
+import { boundsOf, boxIn, colorStops, fillRun, functionArgs, isTransparent, noPseudoClass, overlayCanvas, paddingBox, takeGradientAngle, textRuns } from './print-canvas'
+import type { Box } from './print-geometry'
 import { gradientLine } from './print-geometry'
 
 export const GRADIENT_DONE = 'data-print-gradient'
@@ -43,7 +44,7 @@ export function materializePseudo(el: Element, which: '::before' | '::after', ps
 // A canvas gradient matching CSS linear-gradient(...) over a w×h box at (x, 0)
 // (CSS gradient-line geometry: the line passes through the box center and its
 // length makes the corners hit 0% and 100%)
-function linearGradient(ctx: CanvasRenderingContext2D, image: string, x: number, w: number, h: number) {
+function linearGradient(ctx: CanvasRenderingContext2D, image: string, { x, w, h }: Omit<Box, 'y'>) {
   const args = functionArgs(image)
   const { x0, y0, x1, y1, len } = gradientLine(takeGradientAngle(args), x, w, h)
   const g = ctx.createLinearGradient(x0, y0, x1, y1)
@@ -57,52 +58,67 @@ let paint: HTMLCanvasElement | null = null
 // Room around the text boxes for glyph overhang (italics, swashes)
 const OVERHANG = 6
 
+// Where the text is, in the element's coordinates, with room for overhang but
+// not past the element's own top left
+function textArea(box: ReturnType<typeof paddingBox>, runs: ReturnType<typeof textRuns>): Box {
+  const { x, y, w, h } = boxIn(box, boundsOf(runs))
+  const left = Math.max(0, x) - OVERHANG
+  const top = Math.max(0, y) - OVERHANG
+  return { x: left, y: top, w: x + w + OVERHANG - left, h: y + h + OVERHANG - top }
+}
+
+/** The background's first tile (at or before 0) and its width over a w wide box */
+function tiling(s: CSSStyleDeclaration, w: number) {
+  const size = s.backgroundSize.split(' ')[0]
+  const width = size.endsWith('px') ? Number.parseFloat(size) : w
+  const posX = s.backgroundPositionX
+  const pos = posX.endsWith('%') ? (w - width) * Number.parseFloat(posX) / 100 : Number.parseFloat(posX) || 0
+  const offset = pos % width
+  return { start: offset > 0 ? offset - width : offset, width }
+}
+
+// The gradient over the element, tiled like the background, on the scratch
+// canvas: with 'source-in' on the text's own, every fill would clear what the
+// previous tile left
+function paintGradient(target: HTMLCanvasElement, res: number, area: Box, s: CSSStyleDeclaration, w: number, h: number) {
+  paint ??= document.createElement('canvas')
+  paint.width = target.width // also clears it
+  paint.height = target.height
+  const ctx = paint.getContext('2d')
+  if (!ctx) return null
+  ctx.scale(res, res)
+  ctx.translate(-area.x, -area.y)
+  const tile = tiling(s, w)
+  for (let x = tile.start; x < w; x += tile.width) {
+    if (x + tile.width < area.x || x > area.x + area.w) continue // outside the canvas
+    ctx.fillStyle = linearGradient(ctx, s.backgroundImage, { x, w: tile.width, h })
+    ctx.fillRect(x, 0, tile.width, h)
+  }
+  return paint
+}
+
 export function redrawGradientText(el: HTMLElement, s: CSSStyleDeclaration) {
   // The gradient is kept for solidifyGradientText: the element's own is cleared below
   el.setAttribute(GRADIENT_DONE, s.backgroundImage)
   const box = paddingBox(el)
-  const { width: w, height: h, zoom } = box
   const runs = textRuns(el, ps => isTransparent(ps.webkitTextFillColor))
-  if (!w || !h || !runs.length) return
+  if (!box.width || !box.height || !runs.length) return
 
-  // The canvas covers only the text (in the element's coordinates); the
-  // gradient is still laid out over the whole element
-  const b = boundsOf(runs)
-  const x = Math.max(-OVERHANG, (b.left - box.left) / zoom - OVERHANG)
-  const y = Math.max(-OVERHANG, (b.top - box.top) / zoom - OVERHANG)
-  const cw = (b.right - box.left) / zoom + OVERHANG - x
-  const ch = (b.bottom - box.top) / zoom + OVERHANG - y
-  const made = overlayCanvas('print-gradient-text', cw, ch, x, y)
+  // The canvas covers only the text; the gradient is still laid out over the
+  // whole element
+  const area = textArea(box, runs)
+  const made = overlayCanvas('print-gradient-text', area)
   if (!made) return
   const { canvas, ctx, res } = made
-  ctx.translate(-x, -y)
+  const gradient = paintGradient(canvas, res, area, s, box.width, box.height)
+  if (!gradient) return
 
-  // 1. The text, in any solid color, at the positions the browser laid it out
-  for (const run of runs) fillRun(ctx, run, box.left, box.top, zoom)
-
-  // 2. The gradient (tiled like the background), kept only where the text is.
-  // Painted on the scratch canvas first: with 'source-in' every fill would
-  // clear what the previous tile left.
-  paint ??= document.createElement('canvas')
-  paint.width = canvas.width // also clears it
-  paint.height = canvas.height
-  const pctx = paint.getContext('2d')
-  if (!pctx) return
-  pctx.scale(res, res)
-  pctx.translate(-x, -y)
-  const size = s.backgroundSize.split(' ')[0]
-  const tile = size.endsWith('px') ? Number.parseFloat(size) : w
-  const posX = s.backgroundPositionX
-  const pos = posX.endsWith('%') ? (w - tile) * Number.parseFloat(posX) / 100 : Number.parseFloat(posX) || 0
-  const offset = pos % tile
-  for (let tx = offset > 0 ? offset - tile : offset; tx < w; tx += tile) {
-    if (tx + tile < x || tx > x + cw) continue // outside the canvas
-    pctx.fillStyle = linearGradient(pctx, s.backgroundImage, tx, tile, h)
-    pctx.fillRect(tx, 0, tile, h)
-  }
+  // The text in any solid color, then the gradient only where the text is
+  ctx.translate(-area.x, -area.y)
+  for (const run of runs) fillRun(ctx, run, box)
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.globalCompositeOperation = 'source-in'
-  ctx.drawImage(paint, 0, 0)
+  ctx.drawImage(gradient, 0, 0)
 
   // Only now that the image is complete: keep the original for layout and
   // text selection, hide its paint

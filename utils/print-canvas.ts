@@ -1,6 +1,8 @@
 // Shared pieces for redrawing slide effects as images in PDF export
 // (see print-export.ts): canvas setup, CSS value parsing, text measurement.
 
+import type { Box } from './print-geometry.ts'
+
 const RESOLUTION = 4 // canvas pixels per CSS pixel (text and rings)
 
 // "transparent", rgba(…, 0) or color(… / 0); not rgb(255, 0, 0), whose last
@@ -64,6 +66,16 @@ export function paddingBox(el: HTMLElement) {
   }
 }
 
+// A viewport rectangle in the coordinates of a padding box
+export function boxIn(box: ReturnType<typeof paddingBox>, r: { left: number, top: number, right: number, bottom: number }): Box {
+  return {
+    x: (r.left - box.left) / box.zoom,
+    y: (r.top - box.top) / box.zoom,
+    w: (r.right - r.left) / box.zoom,
+    h: (r.bottom - r.top) / box.zoom,
+  }
+}
+
 // The canvas features the redraw uses (Chromium 99+, Safari 16.4+, Firefox
 // 112+); without them effects are left to the CSS
 export const canRedraw = () =>
@@ -76,10 +88,10 @@ export const canRedraw = () =>
 const MAX_SIDE = 8192
 const MAX_AREA = 32 * 1024 * 1024
 
-// An absolutely placed canvas covering w×h CSS px at (x, y), drawn at
+// An absolutely placed canvas covering a box of its parent, drawn at
 // `resolution` canvas pixels per CSS pixel (less if it would be too big).
 // null when no canvas can be made; the caller then leaves the CSS as it is.
-export function overlayCanvas(className: string, w: number, h: number, x = 0, y = 0, resolution = RESOLUTION) {
+export function overlayCanvas(className: string, { x, y, w, h }: Box, resolution = RESOLUTION) {
   if (!(w > 0 && h > 0)) return null
   const res = Math.min(resolution, MAX_SIDE / w, MAX_SIDE / h, Math.sqrt(MAX_AREA / (w * h)))
   const canvas = document.createElement('canvas')
@@ -103,7 +115,7 @@ export const cornerRadii = (s: CSSStyleDeclaration) =>
   [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius]
     .map(v => Number.parseFloat(v) || 0)
 
-export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, radii: number[]) {
+export function roundRect(ctx: CanvasRenderingContext2D, { x, y, w, h }: Box, radii: number[]) {
   const max = Math.min(w, h) / 2
   ctx.roundRect(x, y, w, h, radii.map(r => Math.max(0, Math.min(r, max))))
 }
@@ -118,72 +130,69 @@ function charRect(node: Text, i: number) {
   return r && r.width > 0 ? r : null
 }
 
-// Text inside `el` as laid out, one run per line, for the text nodes whose
-// parent passes `accept` (only `el`'s own text nodes when `own`). A text node
-// on one line (the usual case) is measured as a whole; only a node that wraps
-// is measured per character to find its line breaks.
-export function textRuns(el: Element, accept: (parent: CSSStyleDeclaration) => boolean, own = false) {
-  const runs: TextRun[] = []
-  range ??= document.createRange()
+function textNodes(el: Element) {
   const nodes: Text[] = []
-  if (own) {
-    el.childNodes.forEach(n => n.nodeType === Node.TEXT_NODE && nodes.push(n as Text))
-  }
-  else {
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n as Text)
-  }
-  for (const node of nodes) {
-    const parent = node.parentElement
-    if (!parent) continue
-    const ps = getComputedStyle(parent)
-    if (!accept(ps)) continue
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  while (walker.nextNode()) nodes.push(walker.currentNode as Text)
+  return nodes
+}
 
-    range.selectNodeContents(node)
-    const lines = [...range.getClientRects()].filter(r => r.width > 0)
-    if (lines.length === 0) continue
+const ownTextNodes = (el: Element) => [...el.childNodes].filter((n): n is Text => n.nodeType === Node.TEXT_NODE)
 
-    if (lines.length === 1) {
-      // Collapse white space as the browser did; keep an edge space only if
-      // it was rendered (it is when the text continues after inline content)
-      let text = node.data
-      if (!ps.whiteSpace.startsWith('pre') && ps.whiteSpace !== 'break-spaces') {
-        const end = node.data.trimEnd().length
-        text = text.replace(/[\t\n\f\r ]+/g, ' ')
-        if (text.startsWith(' ') && !charRect(node, 0)) text = text.slice(1)
-        if (text.endsWith(' ') && (end === 0 || !charRect(node, end))) text = text.slice(0, -1)
-      }
-      const r = lines[0]
-      runs.push({ text, parent, left: r.left, top: r.top, right: r.right, bottom: r.bottom })
-      continue
+// A text's white space collapsed as the browser did; an edge space stays only
+// if it was rendered (it is when the text continues after inline content)
+function collapsed(node: Text, whiteSpace: string) {
+  if (whiteSpace.startsWith('pre') || whiteSpace === 'break-spaces') return node.data
+  let text = node.data.replace(/[\t\n\f\r ]+/g, ' ')
+  if (text.startsWith(' ') && !charRect(node, 0)) text = text.slice(1)
+  const end = node.data.trimEnd().length
+  if (text.endsWith(' ') && (end === 0 || !charRect(node, end))) text = text.slice(0, -1)
+  return text
+}
+
+// A text node that wraps: measured per character to find its line breaks
+function wrappedRuns(node: Text, parent: Element) {
+  const runs: TextRun[] = []
+  for (let i = 0; i < node.data.length; i++) {
+    const r = charRect(node, i)
+    if (!r) continue // collapsed white space
+    let run = runs.at(-1)
+    if (!run || Math.abs(r.top - run.top) > 1) {
+      run = { text: '', parent, left: r.left, top: r.top, right: r.right, bottom: r.bottom }
+      runs.push(run)
     }
-
-    let run: TextRun | null = null
-    for (let i = 0; i < node.data.length; i++) {
-      const r = charRect(node, i)
-      if (!r) continue // collapsed white space
-      if (!run || Math.abs(r.top - run.top) > 1) {
-        run = { text: '', parent, left: r.left, top: r.top, right: r.right, bottom: r.bottom }
-        runs.push(run)
-      }
-      run.text += node.data[i]
-      run.right = r.right
-      run.bottom = Math.max(run.bottom, r.bottom)
-    }
+    run.text += node.data[i]
+    run.right = r.right
+    run.bottom = Math.max(run.bottom, r.bottom)
   }
   return runs
 }
 
+// Text inside `el` as laid out, one run per line, for the text nodes whose
+// parent passes `accept` (only `el`'s own text nodes when `own`)
+export function textRuns(el: Element, accept: (parent: CSSStyleDeclaration) => boolean, own = false) {
+  range ??= document.createRange()
+  return (own ? ownTextNodes(el) : textNodes(el)).flatMap((node): TextRun[] => {
+    const parent = node.parentElement!
+    const ps = getComputedStyle(parent)
+    if (!accept(ps)) return []
+    range.selectNodeContents(node)
+    const lines = [...range.getClientRects()].filter(r => r.width > 0)
+    if (lines.length > 1) return wrappedRuns(node, parent)
+    return lines.map(({ left, top, right, bottom }) => ({ text: collapsed(node, ps.whiteSpace), parent, left, top, right, bottom }))
+  })
+}
+
 // Draw a text run with its parent's font at the laid-out position, stretched
-// to the laid-out width. (x0, y0, zoom) map viewport to canvas coordinates.
-export function fillRun(ctx: CanvasRenderingContext2D, run: TextRun, x0: number, y0: number, zoom: number) {
+// to the laid-out width; `origin`: the canvas's (0, 0) in the viewport
+export function fillRun(ctx: CanvasRenderingContext2D, run: TextRun, origin: { left: number, top: number, zoom: number }) {
   const ps = getComputedStyle(run.parent)
   ctx.font = `${ps.fontStyle} ${ps.fontWeight} ${ps.fontSize} ${ps.fontFamily}`
   ctx.letterSpacing = ps.letterSpacing === 'normal' ? '0px' : ps.letterSpacing
   const m = ctx.measureText(run.text)
   ctx.save()
-  ctx.translate((run.left - x0) / zoom, (run.top - y0) / zoom + m.fontBoundingBoxAscent)
-  if (m.width > 0) ctx.scale((run.right - run.left) / zoom / m.width, 1)
+  ctx.translate((run.left - origin.left) / origin.zoom, (run.top - origin.top) / origin.zoom + m.fontBoundingBoxAscent)
+  if (m.width > 0) ctx.scale((run.right - run.left) / origin.zoom / m.width, 1)
   ctx.fillText(run.text, 0, 0)
   ctx.restore()
 }

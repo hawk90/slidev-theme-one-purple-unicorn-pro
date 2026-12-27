@@ -7,9 +7,9 @@
 //   them and paints a translucent rectangle instead.
 // Both are drawn on canvases instead, which every viewer shows the same.
 
-import { boundsOf, colorStops, cornerRadii, fillRun, functionArgs, isTransparent, noPseudoClass, overlayCanvas, paddingBox, roundRect, textRuns } from './print-canvas'
-import type { Shadow } from './print-geometry'
-import { parseShadows, shadowBounds } from './print-geometry'
+import { boundsOf, boxIn, colorStops, cornerRadii, fillRun, functionArgs, isTransparent, noPseudoClass, overlayCanvas, paddingBox, roundRect, textRuns } from './print-canvas'
+import type { Box, Shadow } from './print-geometry'
+import { grown, parseShadows, shadowBounds } from './print-geometry'
 
 export const RING_DONE = 'data-print-ring'
 const BOX_SHADOW_DONE = 'data-print-box-shadow'
@@ -50,12 +50,13 @@ export function redrawRing(el: HTMLElement, which: '::before' | '::after', ps: C
   if (!w || !h) return
   const width = Number.parseFloat(ps.paddingTop) || 0
   const radii = cornerRadii(ps)
-  const made = overlayCanvas('print-ring', w, h)
+  const ring = { x: 0, y: 0, w, h }
+  const made = overlayCanvas('print-ring', ring)
   if (!made) return
   const { canvas, ctx } = made
   ctx.beginPath()
-  roundRect(ctx, 0, 0, w, h, radii)
-  roundRect(ctx, width, width, w - 2 * width, h - 2 * width, radii.map(r => r - width))
+  roundRect(ctx, ring, radii)
+  roundRect(ctx, grown(ring, -width), radii.map(r => r - width))
   ctx.fillStyle = conicGradient(ctx, ps.backgroundImage, w, h)
   ctx.fill('evenodd')
   canvas.style.zIndex = ps.zIndex
@@ -90,14 +91,13 @@ function hostFor(el: HTMLElement) {
   return { host, box: paddingBox(host) }
 }
 
-// A canvas for under the host's content covering the host-local rectangle
-// [x0, x1] × [y0, y1]; drawing uses host-local CSS px. The caller adds it to
-// the host once it is drawn.
-function shadowCanvas(x0: number, y0: number, x1: number, y1: number) {
-  const made = overlayCanvas('print-shadows', x1 - x0, y1 - y0, x0, y0, SHADOW_RESOLUTION)
+// A canvas for under the host's content covering a box of the host; drawing
+// uses host-local CSS px. The caller adds it to the host once it is drawn.
+function shadowCanvas(area: Box) {
+  const made = overlayCanvas('print-shadows', area, SHADOW_RESOLUTION)
   if (!made) return null
   made.canvas.style.zIndex = '-1'
-  made.ctx.translate(-x0, -y0)
+  made.ctx.translate(-area.x, -area.y)
   return made
 }
 
@@ -127,29 +127,25 @@ export function redrawBoxShadow(el: HTMLElement, s: CSSStyleDeclaration) {
   const found = hostFor(el)
   if (!found) return
   el.setAttribute(BOX_SHADOW_DONE, '')
-  const { host, box } = found
-  const x = (r.left - box.left) / box.zoom
-  const y = (r.top - box.top) / box.zoom
-  const w = r.width / box.zoom
-  const h = r.height / box.zoom
+  const shape = boxIn(found.box, r)
   const radii = cornerRadii(s)
-  const made = shadowCanvas(...shadowBounds(shadows, x, y, w, h))
+  const made = shadowCanvas(shadowBounds(shadows, shape))
   if (!made) return
   const { canvas, ctx, res } = made
   // The first shadow is on top, so draw the list backwards
   for (const sh of [...shadows].reverse()) {
     withShadow(ctx, res, sh, () => {
       ctx.beginPath()
-      roundRect(ctx, x - sh.spread, y - sh.spread, w + 2 * sh.spread, h + 2 * sh.spread, radii.map(c => c + sh.spread))
+      roundRect(ctx, grown(shape, sh.spread), radii.map(c => c + sh.spread))
       ctx.fill()
     })
   }
   // An outer shadow is not painted under its own box
   ctx.globalCompositeOperation = 'destination-out'
   ctx.beginPath()
-  roundRect(ctx, x, y, w, h, radii)
+  roundRect(ctx, shape, radii)
   ctx.fill()
-  host.prepend(canvas)
+  found.host.prepend(canvas)
   el.style.setProperty('box-shadow', 'none', 'important')
 }
 
@@ -186,16 +182,12 @@ function drawTextShadow(el: HTMLElement, shadows: Shadow[]) {
   const found = runs.length ? hostFor(el) : null
   if (!found) return false
   const { host, box } = found
-  const local = (vx: number, vy: number) => [(vx - box.left) / box.zoom, (vy - box.top) / box.zoom]
-  const b = boundsOf(runs)
-  const [x, y] = local(b.left, b.top)
-  const [x2, y2] = local(b.right, b.bottom)
-  const made = shadowCanvas(...shadowBounds(shadows, x, y, x2 - x, y2 - y))
+  const made = shadowCanvas(shadowBounds(shadows, boxIn(box, boundsOf(runs))))
   if (!made) return false
   const { canvas, ctx, res } = made
   for (const sh of [...shadows].reverse()) {
     withShadow(ctx, res, sh, () => {
-      for (const run of runs) fillRun(ctx, run, box.left, box.top, box.zoom)
+      for (const run of runs) fillRun(ctx, run, box)
     })
   }
   host.prepend(canvas)
