@@ -32,39 +32,44 @@ export function glossaryEntries(...maps: unknown[]): Map<string, { term: string,
 
 const SKIP = 'code, pre, a, kbd, .katex, .slidev-code-wrapper, h1, abbr, svg, button, .gloss, .no-glossary'
 
-/** Mark the first use of each term in `root` (a slide's layout) */
-export function markGlossary(root: Element, entries: Map<string, { term: string, text: string }>) {
-  const pattern = glossaryPattern([...entries.values()].map(e => e.term))
-  if (!pattern) return
-  const seen = new Set(root.querySelectorAll('.gloss').length ? [...root.querySelectorAll<HTMLElement>('.gloss')].map(g => g.dataset.term ?? '') : [])
+type Entries = ReturnType<typeof glossaryEntries>
+
+function markableTexts(root: Element) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: n => (n.parentElement?.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
   })
   const nodes: Text[] = []
   while (walker.nextNode()) nodes.push(walker.currentNode as Text)
-  // a match splits its node: the text after it goes back in the queue
-  for (let k = 0; k < nodes.length; k++) {
-    const node = nodes[k]
-    const text = node.data
-    pattern.lastIndex = 0
-    let m: RegExpExecArray | null
-    while ((m = pattern.exec(text))) {
+  return nodes
+}
+
+/** Wrap `length` characters at `at` in the term's mark; returns the text after it */
+function markTerm(node: Text, at: number, length: number, definition: string) {
+  const term = node.splitText(at)
+  const rest = term.splitText(length)
+  const abbr = document.createElement('abbr')
+  abbr.className = 'gloss'
+  abbr.dataset.def = definition // the tooltip (CSS), not title: no second, native one
+  abbr.setAttribute('aria-description', definition)
+  abbr.dataset.term = term.data.toLowerCase()
+  abbr.tabIndex = 0
+  term.replaceWith(abbr)
+  abbr.append(term)
+  return rest
+}
+
+/** Mark the first use of each term in `root` (a slide's layout) */
+export function markGlossary(root: Element, entries: Entries) {
+  const pattern = glossaryPattern([...entries.values()].map(e => e.term))
+  if (!pattern) return
+  const seen = new Set([...root.querySelectorAll<HTMLElement>('.gloss')].map(g => g.dataset.term))
+  const nextIn = (text: string) => [...text.matchAll(pattern)].find(([term]) => entries.has(term.toLowerCase()) && !seen.has(term.toLowerCase()))
+  for (let node of markableTexts(root)) {
+    // a mark splits its node: go on in the text after it
+    for (let m = nextIn(node.data); m; m = nextIn(node.data)) {
       const key = m[0].toLowerCase()
-      const entry = entries.get(key)
-      if (!entry || seen.has(key)) continue
       seen.add(key)
-      const term = node.splitText(m.index)
-      const rest = term.splitText(m[0].length)
-      const abbr = document.createElement('abbr')
-      abbr.className = 'gloss'
-      abbr.dataset.def = entry.text // the tooltip (CSS), not title: no second, native one
-      abbr.setAttribute('aria-description', entry.text)
-      abbr.dataset.term = key
-      abbr.tabIndex = 0
-      term.replaceWith(abbr)
-      abbr.append(term)
-      nodes.push(rest)
-      break
+      node = markTerm(node, m.index, m[0].length, entries.get(key)!.text)
     }
   }
 }

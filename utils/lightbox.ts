@@ -9,64 +9,58 @@ import { SLIDESHOW_ID } from './slidev-dom'
 
 const SKIP = '.slide-footer-logo, .qr-code img, .person-avatar, .team-avatar, .speech-avatar, .no-lightbox'
 
-export function watchLightbox(all: boolean): () => void {
-  let overlay: HTMLElement | null = null
+const PREVIEW_LINK = 'a.preview, a[data-preview]'
 
-  const close = () => {
-    overlay?.remove()
-    overlay = null
-    document.removeEventListener('keydown', onKey, true)
-  }
+interface Preview { content: HTMLElement, label: string }
+
+function pagePreview(link: HTMLAnchorElement): Preview {
+  const label = link.textContent?.trim() || link.href
+  return { content: Object.assign(document.createElement('iframe'), { className: 'lightbox-frame', src: link.dataset.preview || link.href, title: label }), label }
+}
+
+function imagePreview({ currentSrc, src, alt }: HTMLImageElement): Preview {
+  return { content: Object.assign(document.createElement('img'), { className: 'lightbox-img', src: currentSrc || src, alt }), label: alt || 'Image' }
+}
+
+/** What a click on `target` opens; undefined: nothing */
+function previewOf(target: HTMLElement, all: boolean): Preview | undefined {
+  const link = target.closest<HTMLAnchorElement>(PREVIEW_LINK)
+  if (link?.href) return pagePreview(link)
+  const opens = target instanceof HTMLImageElement && !target.closest(SKIP)
+    && (all || target.classList.contains('lightbox')) && target.closest(`#${SLIDESHOW_ID}`)
+  return opens ? imagePreview(target) : undefined
+}
+
+/** The overlay over the page; returns what closes it */
+function showOverlay({ content, label }: Preview): () => void {
+  const over = new AbortController()
+  const overlay = Object.assign(document.createElement('div'), { className: 'lightbox-overlay', role: 'dialog', ariaModal: 'true', ariaLabel: label })
+  const button = Object.assign(document.createElement('button'), { type: 'button', className: 'lightbox-close', ariaLabel: 'Close', textContent: '✕' })
+  const close = () => { overlay.remove(); over.abort() }
+  overlay.append(content, button)
+  overlay.addEventListener('click', (e) => { if (e.target !== content || content.tagName === 'IMG') close() })
   // capture: Esc closes, and no key moves the slides behind it
-  const onKey = (e: KeyboardEvent) => {
+  document.addEventListener('keydown', (e) => {
     e.stopPropagation()
     e.preventDefault()
     if (e.key === 'Escape') close()
-  }
+  }, { capture: true, signal: over.signal })
+  document.body.append(overlay)
+  button.focus()
+  return close
+}
 
-  const open = (content: HTMLElement, label: string) => {
-    close()
-    overlay = document.createElement('div')
-    overlay.className = 'lightbox-overlay'
-    overlay.setAttribute('role', 'dialog')
-    overlay.setAttribute('aria-modal', 'true')
-    overlay.setAttribute('aria-label', label)
-    const x = document.createElement('button')
-    x.type = 'button'
-    x.className = 'lightbox-close'
-    x.setAttribute('aria-label', 'Close')
-    x.textContent = '✕'
-    overlay.append(content, x)
-    overlay.addEventListener('click', (e) => { if (e.target !== content || content.tagName === 'IMG') close() })
-    document.body.append(overlay)
-    document.addEventListener('keydown', onKey, true)
-    x.focus()
-  }
-
+export function watchLightbox(all: boolean): () => void {
+  let close = () => {}
   const onClick = (e: MouseEvent) => {
     const target = e.target as HTMLElement
-    const link = target.closest<HTMLAnchorElement>('a.preview, a[data-preview]')
-    if (link?.href) {
-      e.preventDefault()
-      e.stopPropagation()
-      const frame = document.createElement('iframe')
-      frame.className = 'lightbox-frame'
-      frame.src = link.dataset.preview || link.href
-      frame.title = link.textContent?.trim() || link.href
-      open(frame, frame.title)
-      return
-    }
-    if (!(target instanceof HTMLImageElement) || target.closest(SKIP)) return
-    if (!all && !target.classList.contains('lightbox')) return
-    if (!target.closest(`#${SLIDESHOW_ID}`)) return
+    const preview = previewOf(target, all)
+    if (!preview) return
+    if (target.closest(PREVIEW_LINK)) e.preventDefault()
     e.stopPropagation()
-    const img = document.createElement('img')
-    img.className = 'lightbox-img'
-    img.src = target.currentSrc || target.src
-    img.alt = target.alt
-    open(img, target.alt || 'Image')
+    close()
+    close = showOverlay(preview)
   }
-
   document.addEventListener('click', onClick, true)
   // a hint for the images that open
   document.documentElement.classList.toggle('lightbox-all', all)
