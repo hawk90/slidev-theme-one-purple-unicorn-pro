@@ -74,3 +74,16 @@ describe('collect / apply', () => {
     assert.equal(warnings.length, 1)
   })
 })
+
+describe('parseBibtex: the format, not just the usual entry', () => {
+  const one = (text: string) => parseBibtex(text)[0]?.fields
+  it('a lone parenthesis in a value', () =>
+    assert.deepEqual(one('@article{a, title={1) First}, year=2020}'), { title: '1) First', year: '2020' }))
+  it('an entry in parentheses', () => assert.deepEqual(one('@article(a, title={T}, year=2020)'), { title: 'T', year: '2020' }))
+  it('braces inside quotes, and quotes inside those', () =>
+    assert.deepEqual(one('@article{a, title="The {"best"} way", year=1}'), { title: 'The "best" way', year: '1' }))
+  it('values joined by #', () => assert.deepEqual(one('@article{a, month="1~" # jan, year=1}'), { month: '1~jan', year: '1' }))
+  it('skips comments with what is in them, and goes on', () =>
+    assert.deepEqual(parseBibtex('@comment{@article{x, year=1}} @string{j = "J"} a@b.co @book{b, year=2}').map(e => e.key), ['b']))
+  it('an entry cut off at the end of the file', () => assert.deepEqual(one('@book{b, title={Half'), { title: 'Half' }))
+})

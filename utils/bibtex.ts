@@ -4,66 +4,74 @@
 
 export interface BibEntry { type: string, key: string, fields: Record<string, string> }
 
+/** Reads a text from left to right */
+class Reader {
+  private pos = 0
+  private readonly text: string
+  constructor(text: string) { this.text = text }
+
+  /** Moves to the next `char`; false when there is none */
+  seek(char: string) {
+    const at = this.text.indexOf(char, this.pos)
+    this.pos = at < 0 ? this.text.length : at
+    return at >= 0
+  }
+
+  /** Reads what `pattern` (sticky) matches here */
+  eat(pattern: RegExp) {
+    pattern.lastIndex = this.pos
+    const m = pattern.exec(this.text)
+    if (m) this.pos = pattern.lastIndex
+    return m
+  }
+
+  /** Reads up to the `close` that no brace encloses, and past it */
+  until(close: '}' | '"') {
+    const start = this.pos
+    for (let depth = 0; this.pos < this.text.length; this.pos++) {
+      const c = this.text[this.pos]
+      if (c === '\\') { this.pos++; continue }
+      if (c === close && depth === 0) return this.text.slice(start, this.pos++)
+      if (c === '{') depth++
+      else if (c === '}') depth = Math.max(0, depth - 1)
+    }
+    return this.text.slice(start)
+  }
+}
+
+// entry: @type{key, field, …}   (or in parentheses)
+function readEntry(r: Reader): BibEntry | null {
+  const head = r.eat(/@(\w+)\s*[{(]\s*/y)
+  if (!head) { r.eat(/@/y); return null }
+  const type = head[1].toLowerCase()
+  if (['comment', 'string', 'preamble'].includes(type)) { r.until('}'); return null }
+  const key = r.eat(/([^,\s]+)\s*,/y)?.[1]
+  return key ? { type, key, fields: readFields(r) } : null
+}
+
+// field: name = value
+function readFields(r: Reader) {
+  const fields: BibEntry['fields'] = {}
+  for (let name = r.eat(FIELD); name; name = r.eat(FIELD)) fields[name[1].toLowerCase()] = clean(readValue(r))
+  return fields
+}
+const FIELD = /[\s,]*([\w-]+)\s*=\s*/y
+
+// value: {…}, "…" or a bare word, joined by #
+function readValue(r: Reader): string {
+  const part = r.eat(/\{/y) ? r.until('}') : r.eat(/"/y) ? r.until('"') : r.eat(/[^,#\n})]*/y)![0].trim()
+  return r.eat(/\s*#\s*/y) ? part + readValue(r) : part
+}
+
 /** Read the entries of a .bib file (comments and @string/@preamble skipped) */
 export function parseBibtex(text: string): BibEntry[] {
-  const out: BibEntry[] = []
-  const re = /@(\w+)\s*[{(]\s*([^,\s]+)\s*,/g
-  let m: RegExpExecArray | null
-  while ((m = re.exec(text))) {
-    const type = m[1].toLowerCase()
-    if (type === 'comment' || type === 'string' || type === 'preamble') continue
-    // the entry's body: up to the brace that closes it
-    let depth = 1
-    let i = re.lastIndex
-    for (; i < text.length && depth > 0; i++) {
-      if (text[i] === '{' || text[i] === '(') depth++
-      else if (text[i] === '}' || text[i] === ')') depth--
-    }
-    const body = text.slice(re.lastIndex, i - 1)
-    re.lastIndex = i
-    out.push({ type, key: m[2], fields: parseFields(body) })
+  const r = new Reader(text)
+  const entries: BibEntry[] = []
+  while (r.seek('@')) {
+    const entry = readEntry(r)
+    if (entry) entries.push(entry)
   }
-  return out
-}
-
-/** The index of the `}` that closes the brace before `from` (or the end) */
-function closingBrace(s: string, from: number) {
-  let depth = 1
-  for (let i = from; i < s.length; i++) {
-    if (s[i] === '{') depth++
-    else if (s[i] === '}' && --depth === 0) return i
-  }
-  return s.length
-}
-
-function closingQuote(s: string, from: number) {
-  for (let i = from; i < s.length; i++)
-    if (s[i] === '"' && s[i - 1] !== '\\') return i
-  return s.length
-}
-
-/** A field's value at `i`, in braces, quotes or bare, and where it ends */
-function readValue(body: string, i: number): { value: string, end: number } {
-  if (body[i] === '{' || body[i] === '"') {
-    const close = body[i] === '{' ? closingBrace(body, i + 1) : closingQuote(body, i + 1)
-    return { value: body.slice(i + 1, close), end: close + 1 }
-  }
-  const length = body.slice(i).search(/[,\n]/)
-  const end = length === -1 ? body.length : i + length
-  return { value: body.slice(i, end).trim(), end }
-}
-
-function parseFields(body: string): Record<string, string> {
-  const fields: Record<string, string> = {}
-  const name = /\s*([\w-]+)\s*=\s*/y
-  for (let m = name.exec(body); m; m = name.exec(body)) {
-    const { value, end } = readValue(body, name.lastIndex)
-    fields[m[1].toLowerCase()] = clean(value)
-    const comma = body.indexOf(',', end)
-    if (comma === -1) break
-    name.lastIndex = comma + 1
-  }
-  return fields
+  return entries
 }
 
 /** BibTeX text to plain text: braces, simple accents and escapes */
