@@ -21,7 +21,7 @@ git config core.hooksPath .githooks
 ### 의존성 자동 동기화
 - `.githooks/`의 post-merge / post-checkout / post-rewrite 훅이 `scripts/sync-deps.sh`를 불러요. pull·checkout·rebase 뒤에 `package-lock.json`이 바뀌었을 때만 `npm ci`를 다시 돌리고, `commit --amend` 때는 건너뛰어요.
 - lockfile을 커밋하지 않는 `example/`은 `package.json`이 바뀌면 `npm install`을 돌려요.
-- 의존성 업데이트는 Renovate(`renovate.json`)가 월요일 아침에 묶음 PR로 올려요. CI가 없는 저장소라 자동 머지는 꺼져 있어요.
+- 의존성 업데이트는 Renovate(`renovate.json`)가 월요일 아침에 묶음 PR로 올려요. 자동 머지는 꺼져 있어요.
 
 ### 개발 워크플로우
 ```bash
@@ -30,6 +30,10 @@ npm run dev          # http://localhost:3031 (slides.md, theme: ../)
 ```
 - 테마 파일(CSS, Vue)을 수정하면 HMR로 바로 반영돼요. 새 파일이나 의존성을 추가했을 때는 서버를 재시작하세요.
 - `example/slides.md`가 모든 레이아웃·컴포넌트·효과의 데모예요. 기능을 추가하면 여기에도 슬라이드를 추가하세요.
+
+### CI
+- `.github/workflows/ci.yml`이 `main` push와 PR마다 네 작업을 나란히 돌려요: 린트·타입·단위 테스트(`npm run lint`), 브라우저 테스트(`npm run test:browser`), 글자 대비(`check:contrast`), Slidev 내부와 패키지(`check:slidev`, `check:pack`).
+- 브라우저 테스트가 실패하면 그때의 화면을 `browser-failures`로 내려받을 수 있어요(내 컴퓨터에서는 `test/browser/failures/`).
 
 ## 규칙
 
@@ -62,6 +66,7 @@ npm run lint -- --fix    # 자동으로 고칠 수 있는 것은 고쳐요
 변경 전후로 데모 덱 전체를 다크·라이트로 캡처해서 비교하면 의도하지 않은 변경을 잡을 수 있어요. 특히 선택자 우선순위를 바꾸는 리팩터링은 꼭 비교하세요.
 ```bash
 npm test                         # 단위 테스트 (node --test)
+npm run test:browser             # 모든 컴포넌트를 Chromium에서: 이상한 값, 클릭 앞뒤, 애니메이션 끝, 내보내기 (사례: test/browser/cases.mjs)
 npm run regress -- --base main   # 데모 덱: main과 작업 트리 비교, 결과는 regress-out/index.html
 npm run regress -- --base main --engine dev --clicks   # 클릭 단계마다도 비교 ("4.2" = 4번 슬라이드의 두 번째 클릭)
 ```

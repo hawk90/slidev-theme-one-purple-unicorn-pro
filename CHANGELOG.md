@@ -4,10 +4,22 @@
 
 ### Fixes
 
+- **Long words** (a Korean label without spaces, an identifier): wrap inside `<ChevronFlow>`, `<TeamGrid>`,
+  `<LogoWall>`, `<ProsCons>`, `<Cycle>` and `<BlockDiagram>` instead of running out of them or the slide.
+- **`<Transcript>`**: no "↑ 1 above" on its first turn; a turn without a `role` is the agent's.
+- **`fit: true` with a chart or picture as wide as the slide**: it gets smaller too, not only the text around it.
+- **Reduced motion**: scrolling jumps instead of gliding.
 - **`fit: true` in previews** (#290): the overviews and the presenter's next slide show a fitted slide at the size
   it has in the talk.
 - **PDF in one piece**: a Twoslash popup shows on its own slide only, not on every page after it, and the PDF
   no longer ends in an empty page.
+
+### Development
+
+- **Browser tests** (#274, #275): `npm run test:browser` opens every component in Chromium, with usual and odd
+  data (empty, one, twenty, long Korean text, zero, negative, huge, missing), in light and dark, at each click
+  forwards and backwards, opened at a click, animated and exported. A component without a case fails `npm test`.
+- **CI** (#277): lint, unit tests, browser tests and the checks run on every push to `main` and pull request.
 
 ## 4.7.0
 

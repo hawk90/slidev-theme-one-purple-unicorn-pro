@@ -36,7 +36,7 @@
       "groupName": "node"
     },
     {
-      "description": "Non-major updates: one weekly PR, merged by hand (no CI here)",
+      "description": "Non-major updates: one weekly PR, merged by hand",
       "matchUpdateTypes": [
         "minor",
         "patch",
