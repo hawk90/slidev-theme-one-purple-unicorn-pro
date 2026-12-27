@@ -22,7 +22,11 @@ import { replaceLines } from '../utils/fences'
 import { blobUrl, dedent, parseSnippet, pickLines, snippetLang } from '../utils/snippets'
 import type { BibEntry } from '../utils/bibtex'
 import { parseBibtex } from '../utils/bibtex'
+import type { Numbered } from '../utils/references'
 import { apply, collect } from '../utils/references'
+import type { DeckOrder } from '../utils/deck-order'
+import { followFiles, readDeckOrder } from '../utils/deck-order'
+import type { Stamp } from '../utils/structure'
 import { newStructure, structureSlide } from '../utils/structure'
 import { replaceMissingAssets } from '../utils/missing-assets'
 import { layoutNeedsAlt, picturesWithoutAlt } from '../utils/alt-lint'
@@ -72,7 +76,14 @@ function snippetBlock(ref: SnippetRef, root: string, repoOf: (dir: string) => Re
   return [...block, '', `<a class="snippet-source" href="${url}" target="_blank" rel="noopener">${name}#${place} ↗</a>`]
 }
 
-interface Deck { root: string, headmatter: Record<string, any> }
+interface Deck {
+  root: string
+  headmatter: Record<string, any>
+  order: DeckOrder
+  /** The slide Slidev is transforming */
+  at: ReturnType<typeof followFiles>
+  references: References
+}
 
 function snippetRanges({ root, headmatter }: Deck): PreparserExtension {
   const repos = new Map<string, Repo | null>()
@@ -96,7 +107,7 @@ function snippetRanges({ root, headmatter }: Deck): PreparserExtension {
   }
 }
 
-function readBibliography({ root, headmatter }: Deck) {
+function readBibliography(root: string, headmatter: Deck['headmatter']) {
   const bib = new Map<string, BibEntry>()
   for (const f of [headmatter.bibliography].flat().filter(Boolean).map(String)) {
     const file = path.resolve(root, f.replace(/^@\//, ''))
@@ -109,11 +120,17 @@ function readBibliography({ root, headmatter }: Deck) {
 // Citations and numbered labels (utils/references.ts): `bibliography:
 // refs.bib` (or a list) in the headmatter, [@key] in the text, and
 // <References /> where the list goes
-const references = (deck: Deck): PreparserExtension => ({
+interface References { numbered: Numbered, bib: Map<string, BibEntry> }
+
+/** Numbered as shown; what only hidden slides have comes last */
+function readReferences({ shown, files }: DeckOrder, bib: References['bib']): References {
+  const lines = [...shown.map(s => s.source), ...files.flat()].flatMap(s => s.raw.split('\n'))
+  return { numbered: collect(lines, k => bib.has(k)), bib }
+}
+
+const references = ({ references: { numbered, bib } }: Deck): PreparserExtension => ({
   name: 'one-purple-unicorn:references',
   transformRawLines(lines) {
-    const bib = readBibliography(deck)
-    const numbered = collect(lines, k => bib.has(k))
     if (!numbered.cites.length && !numbered.labels.size && !lines.some(l => /<References\b/.test(l))) return
     apply(lines, numbered, bib, w => console.warn(`[theme] reference: ${w}`))
   },
@@ -141,36 +158,52 @@ const missingAssets = ({ root }: Deck): PreparserExtension => ({
 
 // Pictures without alt text: a warning each (utils/alt-lint.ts);
 // `altLint: false` turns it off
-function altLint({ headmatter }: Deck): PreparserExtension {
-  let no = 0
-  return {
-    name: 'one-purple-unicorn:alt-lint',
-    transformRawLines() { no = 0 },
-    async transformSlide(content, frontmatter) {
-      no++
-      if (isOff(headmatter.altLint)) return undefined
-      for (const src of picturesWithoutAlt(content)) console.warn(`[theme] slide ${no}: ${src} has no alt text (alt="" if it is decoration)`)
-      if (layoutNeedsAlt(frontmatter)) console.warn(`[theme] slide ${no}: layout ${frontmatter.layout} has no \`alt:\` for its picture (alt: "" if it is decoration)`)
-      return undefined
-    },
-  }
-}
+const altLint = ({ headmatter, at }: Deck): PreparserExtension => ({
+  name: 'one-purple-unicorn:alt-lint',
+  async transformSlide(content, frontmatter) {
+    const { no } = at
+    if (!no || isOff(headmatter.altLint)) return undefined
+    for (const src of picturesWithoutAlt(content)) console.warn(`[theme] slide ${no}: ${src} has no alt text (alt="" if it is decoration)`)
+    if (layoutNeedsAlt(frontmatter)) console.warn(`[theme] slide ${no}: layout ${frontmatter.layout} has no \`alt:\` for its picture (alt: "" if it is decoration)`)
+    return undefined
+  },
+})
 
 // Sections, transitions and continued titles (utils/structure.ts), with
 // `structure: true` (or `structure: { transitions: false }`)
-function structured({ headmatter }: Deck): PreparserExtension {
-  const state = newStructure() // one for all the files of a deck (`src:`)
+function structured({ headmatter, order, at, references: { numbered, bib } }: Deck): PreparserExtension {
+  const opt = headmatter.structure
+  const stamps = new Map<unknown, Stamp>()
+  if (opt && !isOff(opt)) {
+    const state = newStructure()
+    for (const { source, content, frontmatter } of order.shown) {
+      const lines = content.split('\n')
+      apply(lines, numbered, bib)
+      const stamp = structureSlide(state, lines.join('\n'), frontmatter, opt.transitions !== false)
+      if (!stamps.has(source)) stamps.set(source, stamp) // shown twice: as the first time
+    }
+  }
   return {
     name: 'one-purple-unicorn:structure',
     async transformSlide(content, frontmatter) {
-      const opt = headmatter.structure
-      if (!opt || isOff(opt)) return undefined
-      return structureSlide(state, content, frontmatter, opt.transitions !== false)
+      const stamp = stamps.get(at.slide)
+      Object.assign(frontmatter, stamp?.frontmatter)
+      return stamp?.heading && `# ${stamp.heading}\n\n${content}`
     },
   }
 }
 
-const EXTENSIONS = [snippetRanges, references, missingAssets, altLint, structured]
+const follow = ({ at }: Deck): PreparserExtension => ({
+  name: 'one-purple-unicorn:follow',
+  transformRawLines() { at.nextFile() },
+  async transformSlide() { at.nextSlide(); return undefined },
+})
 
-export default definePreparserSetup(({ filepath, headmatter }) =>
-  EXTENSIONS.map(extension => extension({ root: path.dirname(filepath), headmatter })))
+const EXTENSIONS = [follow, snippetRanges, references, missingAssets, altLint, structured]
+
+export default definePreparserSetup(async ({ filepath, headmatter }) => {
+  const root = path.dirname(filepath)
+  const order = await readDeckOrder(filepath, root)
+  const deck: Deck = { root, headmatter, order, at: followFiles(order), references: readReferences(order, readBibliography(root, headmatter)) }
+  return EXTENSIONS.map(extension => extension(deck))
+})

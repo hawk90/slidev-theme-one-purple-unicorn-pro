@@ -35,6 +35,7 @@
 - **`"1,024"` and `"5 GB"`** are numbers for `<Meter>`, `<Benchmark>` and `<Chart>`; `10^-6` is a superscript.
 - **Lightbox and `<Interactive dialog>`** open and close from the keyboard, keep their keys from the slides, and close when the slide changes.
 - **`<EChart>`** draws in the overview; a `poster` title fits again when its word changes.
+- **Decks of several files**, as they are shown: sections, equation, theorem and citation numbers and the alt-text warnings follow the slides' order over all files (each file began at 1); hidden slides no longer leave a gap in the numbers.
 
 ## 4.7.1
 

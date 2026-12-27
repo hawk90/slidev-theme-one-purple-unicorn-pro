@@ -7,6 +7,7 @@ import type { ResolvedSlidevOptions } from '@slidev/types'
 import { defineVitePluginsSetup } from '@slidev/types'
 import type { Plugin } from 'vite'
 import { isOff } from '../utils/frontmatter'
+import { people } from '../utils/talk-info'
 import { deckText, handoutHtml } from '../utils/handout'
 
 const text = (v: unknown) => typeof v === 'string' ? v : undefined
@@ -28,7 +29,7 @@ function handout({ data }: ResolvedSlidevOptions): Plugin {
       const slides = data.slides.map((s, i) => ({ no: i + 1, title: s.title ?? '', content: s.content, note: s.note ?? '' }))
       const info = {
         title: String(hm.title ?? slides[0]?.title ?? 'Slides'),
-        author: text(hm.author),
+        author: people(hm).map(p => p.name).join(', '),
         event: text(hm.event),
         date: hm.date ? String(hm.date) : undefined,
         url: text(hm.seoMeta?.ogUrl),

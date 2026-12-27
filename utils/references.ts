@@ -6,8 +6,7 @@
 //   {#fig:…} {#tab:…}       the same, Figure / Table
 //   <References />          the cited entries, in order of first citation
 //
-// Numbered in the order they appear in the deck file, not with CSS counters
-// (which skip hidden slides and restart per slide).
+// Numbered in the order the slides are shown, whatever file they are in.
 
 import type { BibEntry } from './bibtex.ts'
 import { formatEntry, shortEntry } from './bibtex.ts'

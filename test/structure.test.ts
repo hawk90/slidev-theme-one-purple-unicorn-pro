@@ -4,7 +4,10 @@ import { newStructure, structureSlide } from '../utils/structure.ts'
 
 function run(slides: [string, Record<string, any>][]) {
   const st = newStructure()
-  return slides.map(([c, fm]) => ({ content: structureSlide(st, c, fm) ?? c, fm }))
+  return slides.map(([c, fm]) => {
+    const { frontmatter, heading } = structureSlide(st, c, fm)
+    return { content: heading ? `# ${heading}\n\n${c}` : c, fm: { ...fm, ...frontmatter } }
+  })
 }
 
 describe('structureSlide', () => {
@@ -26,11 +29,6 @@ describe('structureSlide', () => {
     assert.deepEqual([r[5].fm.sectionTitle, r[5].fm.sectionNo, r[5].fm.transition], ['Compute', 2, 'slide-left'])
     // slidev-addon-chapters' object; timing-bar's own `section:` untouched
     assert.deepEqual([r[6].fm.sectionTitle, r[6].fm.sectionNo, r[6].fm.section], ['I/O', 3, { duration: '5m' }])
-  })
-  it('a slide that stands for another file is left to that file', () => {
-    const r = run([['# Talk', {}], ['', { src: './part1.md' }], ['# Memory', { layout: 'section' }]])
-    assert.deepEqual(r[1].fm, { src: './part1.md' })
-    assert.equal(r[2].fm.sectionNo, 1)
   })
   it('a continued slide carries the last title over', () => {
     const r = run([
