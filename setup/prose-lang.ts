@@ -10,7 +10,6 @@ const PROSE_LANGS = new Set(['prose', 'quote'])
 const prose: LanguageRegistration = { name: 'prose', scopeName: 'text.prose', repository: {}, patterns: [] }
 const quote: LanguageRegistration = { name: 'quote', scopeName: 'text.quote', repository: {}, patterns: [] }
 
-/** For setup/shiki.ts `langs` (Slidev's record form) */
 export const proseLangs = { prose: async () => [prose], quote: async () => [quote] }
 
 /** Marks the block (class slidev-prose, and slidev-prose-quote for ```quote) */

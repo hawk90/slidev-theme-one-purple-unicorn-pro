@@ -22,7 +22,6 @@ function animate(el: HTMLElement) {
   // The light's radius stays under the box height (animations.css), or on a
   // short box it reaches the opposite edge at a corner and looks like two
   el.style.setProperty('--_ab-len-max', `${Math.round(0.75 * Math.min(bw, bh))}px`)
-  // Corners as keyframes at one speed along every edge (beam-path.ts)
   try {
     const anim = el.animate(beamKeyframes(bw, bh), {
       pseudoElement: '::before',
@@ -77,7 +76,6 @@ export function setupBorderBeams() {
     }
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
 
-  // Browser print: show the static ring
   window.matchMedia('print').addEventListener('change', (e) => {
     document.querySelectorAll<HTMLElement>('.anim-border').forEach((el) => {
       if (e.matches) { running.get(el)?.cancel(); el.classList.remove('ab-beam') }

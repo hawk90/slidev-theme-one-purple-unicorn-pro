@@ -38,7 +38,7 @@ npm run dev          # http://localhost:3031 (slides.md, theme: ../)
 ## 규칙
 
 - **Slidev 내부에 기대는 곳**: 공개 API가 아니라서 Slidev를 올리면 `npm run check:slidev`(scripts/check-slidev-internals.mjs)로 아직 있는지 확인해요. JS 쪽 이름은 `utils/slidev-dom.ts` 한 곳에 있어요.
-  - DOM: `#slide-content > #slideshow`, 슬라이드마다 `.slidev-page[data-slidev-no]`(나머지는 v-show로 `display: none`), `.slidev-layout`, 내보내기 페이지의 `.print-slide-container`, 슬라이드 전환의 `*-enter-from/-active`, `slidev export`가 기다리는 `.slidev-slide-loading`
+  - DOM: `#slide-content > #slideshow`, 슬라이드마다 `.slidev-page[data-slidev-no]`(나머지는 v-show로 `display: none`), `.slidev-layout`, 내보내기 페이지의 `.print-slide-container`, 슬라이드 전환의 `*-enter-from/-active`, `slidev export`가 기다리는 `.slidev-slide-loading`과 `[data-slidev-export-pending]`
   - CSS: `.slidev-code-tab[style*="tab-active-text-color"]`(code-theme.css), 변수 `--slidev-code-radius`·`--slidev-code-font-size`·`--slidev-transition-duration`
 - **파일을 넘나드는 비공개 변수**: 이름이 `--_`로 시작하면 테마 내부용이에요. 여러 파일이 같이 쓰는 건 다음 둘이에요.
   - `--_root-*` (light-theme.css): 라이트 모드가 바꾸기 전 루트 값의 복사본이에요. 어두운 레이아웃 복원에 쓰이고, 라이트 모드에서도 다크 값을 그대로 써야 하는 곳(animations.css의 반짝임 색, code-theme.css의 코드 창 제목·줄 번호)이 직접 읽어요.
@@ -73,10 +73,10 @@ npm run regress -- --base main --engine dev --clicks   # 클릭 단계마다도 
 
 regress는 슬라이드를 번호로 짝지어요. 슬라이드를 추가한 브랜치에서는 그 뒤가 전부 밀려서 달라 보이니, 그럴 때는 `--range`로 앞부분만 보거나 아래 `check:decks`로 main의 데모 덱을 두 테마로 비교하세요.
 
-배포 전에는 이 테마를 쓰는 실제 덱으로 확인하세요. 덱마다 지금 쓰는 테마와 이 저장소의 테마로 각각 Slidev를 띄워 모든 슬라이드를 캡처하고, 달라진 슬라이드를 diff 이미지와 함께 `./deck-check`에 남겨요. 덱 프로젝트는 건드리지 않아요.
+배포 전에는 이 테마를 쓰는 실제 덱으로 확인하세요. 덱마다 main의 테마와 지금 작업 트리의 테마로 각각 Slidev를 띄워 모든 슬라이드를 캡처하고, 달라진 슬라이드를 diff 이미지와 함께 `./deck-check`에 남겨요. 덱 프로젝트는 건드리지 않아요.
 ```bash
 npm run check:decks -- ../career_slide/slides.md --mode both
-# --pages 1-20, --current <theme>(테마를 CLI로 지정하는 덱), --out <dir>, --threshold <pixels>, --clicks(클릭 단계마다)
+# --pages 1-20, --baseline installed(덱에 설치된 테마와 비교), --out <dir>, --threshold <pixels>, --clicks(클릭 단계마다)
 ```
 
 npm에 올라가는 모습 그대로도 확인하세요. 패키지를 묶어 새 덱에 설치하고, `slidev build --base /sub/`로 하위 경로에 빌드한 뒤 모든 슬라이드를 열어서 404, 페이지 오류, `/sub/` 밖에서 불러오는 이미지·배경을 찾아요. `package.json`의 `files`에서 빠진 파일도 여기서 걸려요.

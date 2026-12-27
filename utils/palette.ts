@@ -134,7 +134,6 @@ export interface PaletteConfig {
 
 type Vars = Record<string, string>
 
-/** The brand's scale, dark and light */
 function primaryVars(P: Oklch, rgb: number[]): Vars {
   const hex = toHex(P) // 400 is exactly the given color
   const scale = Object.entries(SCALE).map(([k, offsets]) => [`--primary-${k}`, k === '400' ? hex : toHex(step(P, ...offsets))])

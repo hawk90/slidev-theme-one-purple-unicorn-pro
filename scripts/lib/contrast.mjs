@@ -125,7 +125,6 @@ export function readTexts(no) {
     .filter(p => !p.closest('.slide-chrome')).map(p => p.getBoundingClientRect()).filter(r => r.width > 8 && r.height > 8)
   const overPicture = r => pictures.some(p => p.left < r.right && p.right > r.left && p.top < r.bottom && p.bottom > r.top)
 
-  // the first text of each element
   const found = new Map()
   const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT)
   while (walker.nextNode()) {

@@ -52,7 +52,6 @@ const props = defineProps({
 
 const staggerSeconds = 0.12
 
-// One click per item
 const { taken, active: stepping } = useClickSteps(props.steps ? props.items.length : 0)
 const shown = computed(() => stepping.value ? taken.value : props.items.length)
 const activeIndex = computed(() => stepping.value ? shown.value - 1 : Number(props.active))

@@ -28,14 +28,14 @@
 - **Titles with a text effect** (`# <TextIn>Title</TextIn>`, `# <Handwriting text="Title" />`) keep their words in stages, sections and the
   chapter list.
 - **`loop` effects** (`<Typewriter>`, `<SwapText>`) stop when their slide is left, instead of going on unseen.
-- **Decks of several files** (`src:`): the handout and `llms.txt` hold every slide, not the last file's only, with the numbers the slides have; sections are numbered through; a `#` comment in code is no longer taken for a title.
+- **Decks of several files** (`src:`): the handout and `llms.txt` hold every slide, not the last file's only, with the numbers the slides have. Sections, equation, theorem and citation numbers and the alt-text warnings follow the slides' order over all files (each file began at 1); hidden slides no longer leave a gap in the numbers.
+- **A `#` comment in code** is no longer taken for a slide's title.
 - **A picture name with a `%`** (`/100%.png`) no longer stops the build.
 - **`<LiveDemo>`** starts its timeout when its slide is shown, not when Slidev preloads it: it no longer goes offline unseen.
 - **`<Countdown>`** goes by the clock: a busy or hidden tab no longer slows it.
 - **`"1,024"` and `"5 GB"`** are numbers for `<Meter>`, `<Benchmark>` and `<Chart>`; `10^-6` is a superscript.
 - **Lightbox and `<Interactive dialog>`** open and close from the keyboard, keep their keys from the slides, and close when the slide changes.
 - **`<EChart>`** draws in the overview; a `poster` title fits again when its word changes.
-- **Decks of several files**, as they are shown: sections, equation, theorem and citation numbers and the alt-text warnings follow the slides' order over all files (each file began at 1); hidden slides no longer leave a gap in the numbers.
 - **`layout: document`** gone back to shows the section its clicks are at, not the top.
 - **`layout: exercise`** says `1 min 30 s` and `1 h 40 min` as its countdown does; **`<StackDiagram active>`** past the last layer no longer dims them all; **`<PanZoom>`** leaves the browser's own zoom keys alone.
 - **Bibliography names** keep their accents (`Schr{\"o}dinger`), `and others` reads "et al."; a contact's `url: example.com` is no longer a broken link; the handout names all `authors:`.

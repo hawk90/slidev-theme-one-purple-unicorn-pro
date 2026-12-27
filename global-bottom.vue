@@ -34,7 +34,6 @@
 
   <LayoutGuide v-if="layoutGuide && !isPrintMode" />
 
-  <!-- ide: true: file tabs and a status bar (it shows the page) -->
   <IdeChrome v-if="ide" :options="ide" />
 
   <div v-if="showPageNumber && !ide" class="slide-indicator slide-chrome">

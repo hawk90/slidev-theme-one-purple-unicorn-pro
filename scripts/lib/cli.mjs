@@ -14,7 +14,6 @@ export const option = (name, fallback = '') => {
   return i < 0 ? fallback : args[i + 1]
 }
 export const flag = name => args.includes(`--${name}`)
-/** The deck files given */
 export const decks = () => args.filter(a => a.endsWith('.md'))
 
 /** The slides of "3-9", "4", or all `total` of them */

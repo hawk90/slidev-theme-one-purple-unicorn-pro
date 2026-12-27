@@ -60,7 +60,6 @@ export function pickLines(lines: string[], range: string): Lines | { error: stri
   return numbers ? pickNumbers(numbers, range, lines.length) : pickAnchors(range, lines)
 }
 
-/** Drop the indent the lines share */
 export function dedent(lines: string[]): string[] {
   const indents = lines.filter(l => l.trim()).map(l => /^[ \t]*/.exec(l)![0].length)
   const cut = indents.length ? Math.min(...indents) : 0

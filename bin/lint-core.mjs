@@ -13,7 +13,6 @@ const SLIDEV_LAYOUTS = new Set([
   'image', 'image-left', 'image-right', 'intro', 'none', 'quote', 'section', 'statement', 'two-cols', 'two-cols-header',
 ])
 
-/** Slidev's built-in components */
 const SLIDEV_COMPONENTS = new Set([
   'Arrow', 'AutoFitText', 'Link', 'LightOrDark', 'PoweredBySlidev', 'RenderWhen', 'SlideCurrentNo', 'SlidesTotal',
   'Toc', 'Transform', 'Tweet', 'VAfter', 'VClick', 'VClicks', 'VDrag', 'VDragArrow', 'VSwitch', 'Youtube', 'SlidevVideo',
@@ -67,11 +66,9 @@ export function componentTags(content) {
 
 const error = message => ({ level: 'error', message })
 const warning = message => ({ level: 'warning', message })
-/** " (did you mean …?)", or nothing without a near miss */
 const didYouMean = (hint, show = h => h) => (hint ? ` (did you mean ${show(hint)}?)` : '')
 const code = s => `\`${s}\``
 
-/** A slide's `layout:` exists */
 function* layoutExists({ frontmatter: { layout } }, { layouts }) {
   if (layout === undefined || layouts[layout] || SLIDEV_LAYOUTS.has(String(layout))) return
   const hint = nearMiss(String(layout), [...Object.keys(layouts), ...SLIDEV_LAYOUTS])
@@ -87,7 +84,6 @@ function* layoutProps({ frontmatter }, { layouts }) {
   }
 }
 
-/** A <PascalCase> tag is a component of the theme, Slidev or the deck */
 function* componentExists({ name }, { components, own }) {
   if ([SLIDEV_COMPONENTS, THEME_SYNTAX, own].some(known => known.has(name)) || components[name]) return
   const hint = nearMiss(name, Object.keys(components))

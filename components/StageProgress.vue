@@ -78,7 +78,6 @@ function onStageClick(event: MouseEvent, index: number) {
 }
 
 function goToStage(index: number) {
-  // Automatic stages: the section's first slide
   if (auto.value) {
     const start = sections.value.starts[index]
     if (start !== undefined) go(start)

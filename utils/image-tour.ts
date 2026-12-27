@@ -1,5 +1,3 @@
-// Image walkthrough geometry (components/ImageTour.vue).
-
 /**
  * The transform that zooms an image (origin at its top-left) onto a spot:
  * scaled so the spot (w × h, fractions) fills the frame, at most `maxScale`,

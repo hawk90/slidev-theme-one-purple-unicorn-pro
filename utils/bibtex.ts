@@ -4,7 +4,6 @@
 
 export interface BibEntry { type: string, key: string, fields: Record<string, string> }
 
-/** Reads a text from left to right */
 class Reader {
   private pos = 0
   private readonly text: string

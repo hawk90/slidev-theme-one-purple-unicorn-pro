@@ -26,7 +26,6 @@ const HOSTS: [RegExp, string][] = [
   [/(^|\.)bsky\.app$/, 'bluesky'],
 ]
 
-/** The first letters of a name's first two words */
 export const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => [...w][0]).join('').toUpperCase()
 
 const EMAIL = /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/

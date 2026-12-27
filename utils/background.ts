@@ -32,7 +32,6 @@ export function opacityOf(value: unknown): number | null {
   return Math.min(1, Math.max(0, v))
 }
 
-/** `bg`: one of the generated patterns, or null */
 export function patternOf(value: unknown): BgPattern | null {
   const v = String(value ?? '').trim().toLowerCase()
   return (BG_PATTERNS as readonly string[]).includes(v) ? v as BgPattern : null

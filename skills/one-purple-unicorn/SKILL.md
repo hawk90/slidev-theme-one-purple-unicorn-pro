@@ -27,10 +27,11 @@ The first slide is the cover (`layout: cover` is implied by the headmatter slide
 ## Choose a layout
 
 - Plain content: no `layout:` (title pinned at the top, content below). Too long? `fit: true` shrinks it; better, split it, or `continued: true` on the next slide carries the title over.
-- Chapter break: `layout: section`. Title, about, Q&A: `cover`, `intro`, `speaker`, `end` (`questions: true`, `contact:`).
+- Chapter break: `layout: section`, or `layout: chapter` (its number and where in the talk this is). Title, about, Q&A: `cover`, `intro`, `speaker`, `end` (`questions: true`, `contact:`).
 - Side by side: `two-cols` / `three-cols` with `::left::` `::right::` (`leftWidth: 2` → 2fr), `divider: true`.
 - A picture or video with text: `image` (`image:`, `side: left|right`, `alt:` always), full-bleed: `full-image`, `full-split`. A live page: `iframe` (`url:`, `poster:` for the PDF).
-- One big message: `statement`, `fact` (a number), `quote`.
+- One big message: `statement`, `fact` (a number), `quote`, `poster` (one word as wide as the slide).
+- Several results at a glance: `bento` (`areas:` draws the grid, one slot a cell).
 - A long spec stepped through: `layout: document` (its `##` headings, one per click). A lab: `layout: exercise` (`exercise:`, `time:`, `method:`, `expected:`).
 
 ## Pick a component (details in reference.md)
@@ -39,6 +40,8 @@ The first slide is the cover (`layout: cover` is implied by the headmatter slide
 |---|---|
 | a number that matters | `<Stat value label delta>`, `<Meter>`, `<Benchmark :results>` |
 | data | `<Chart :data :labels type>`, `<Radar>`, `<EChart :option>` |
+| words that move | `<TextIn>`, `<Typewriter>`, `<SwapText>`, `<RollingNumber>`, `<SplitFlap>`, `<Handwriting>` (one a slide at most) |
+| a phrase to notice | `<Marker>`, `<FocusText>` |
 | a process or hierarchy | `<ChevronFlow>`, `<Pyramid>`, `<Cycle>`, `<Timeline>`, `<StackDiagram>`, `<BlockDiagram>` |
 | code and its effect | fenced code with `{lines|clicks}`, `<<< @/file.cu[9-15]` (real source lines), `<ErrorSpotlight>`, `<BeforeAfter>`, `playground: true` |
 | a screenshot walkthrough | `<ImageTour :spots>`, `<ImageCompare>`, `<PanZoom>`, `<Browser>`, `<Phone>` |

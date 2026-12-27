@@ -20,5 +20,4 @@ const cuda: LanguageRegistration = {
 
 const withCpp = async () => [...(await bundledLanguages.cpp()).default, cuda]
 
-/** For setup/shiki.ts `langs` (Slidev's record form) */
 export const cudaLangs = { cuda: withCpp, cu: withCpp, cuh: withCpp }

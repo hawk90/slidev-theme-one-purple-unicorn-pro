@@ -18,7 +18,6 @@ const VARS: Record<ColorName, string> = {
   gray: 'var(--text-muted)',
 }
 
-/** The CSS color for a color prop; undefined when it is empty */
 export function colorValue(color?: string | null): string | undefined {
   const c = color?.trim()
   if (!c) return undefined
