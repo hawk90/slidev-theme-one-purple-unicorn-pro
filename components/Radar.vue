@@ -5,8 +5,8 @@
   <figure ref="root" class="radar" :class="{ 'radar-growing': growing }">
     <svg viewBox="-150 -130 300 260" class="radar-svg" role="img" :aria-label="title || 'Radar chart'">
       <g class="radar-grid">
-        <polygon v-for="k in rings" :key="k" :points="attr(axes.map(() => (k / rings) * top))" />
-        <line v-for="(p, i) in pts(axes.map(() => top))" :key="i" x1="0" y1="0" :x2="p[0]" :y2="p[1]" />
+        <polygon v-for="k in rings" :key="k" :points="attr(axes.map(() => k / rings))" />
+        <line v-for="(p, i) in pts(axes.map(() => 1))" :key="i" x1="0" y1="0" :x2="p[0]" :y2="p[1]" />
       </g>
       <text
         v-for="(a, i) in axes"
@@ -18,8 +18,8 @@
         dy="0.32em"
       >{{ a }}</text>
       <g v-for="(s, si) in series" :key="si" class="radar-series" :style="{ '--_c': color(s, si), transitionDelay: `${si * 120}ms` }">
-        <polygon class="radar-area" :points="attr(s.values)" />
-        <circle v-for="(p, i) in pts(s.values)" :key="i" :cx="p[0]" :cy="p[1]" r="3" class="radar-dot" />
+        <polygon class="radar-area" :points="attr(shown[si])" />
+        <circle v-for="(p, i) in pts(shown[si])" :key="i" :cx="p[0]" :cy="p[1]" r="3" class="radar-dot" />
       </g>
     </svg>
     <div v-if="series.length > 1 || series[0]?.name" class="chart-legend">
@@ -33,6 +33,7 @@ import { computed, ref } from 'vue'
 import { colorValue } from '../utils/colors'
 import { radarPoints, SERIES_COLORS, toSeries } from '../utils/chart'
 import { onSlideArrival } from '../utils/slide-motion'
+import { useTween } from '../utils/tween'
 
 const props = defineProps({
   axes: { type: Array as () => string[], required: true },
@@ -47,13 +48,19 @@ const R = 100
 const rings = 4
 const series = computed(() => toSeries(props.data))
 const top = computed(() => props.max ?? Math.max(1, ...series.value.flatMap(s => s.values)))
-const pts = (values: number[]) => radarPoints(values, top.value, R)
+// Shares of the outer ring, gliding to new ones when the data changes
+const root = ref<HTMLElement>()
+const { values: drawn } = useTween(root, () => series.value.flatMap(s => s.values.map(v => v / top.value)))
+const shown = computed(() => {
+  let k = 0
+  return series.value.map(s => s.values.map(() => drawn.value[k++]))
+})
+const pts = (values: number[]) => radarPoints(values, 1, R)
 const attr = (values: number[]) => pts(values).map(p => p.join(',')).join(' ')
-const label = (i: number) => radarPoints(props.axes.map((_, j) => (j === i ? top.value : 0)), top.value, R + 14)[i]
+const label = (i: number) => radarPoints(props.axes.map((_, j) => (j === i ? 1 : 0)), 1, R + 14)[i]
 const color = (s: { color?: string }, i: number) => (s.color ? colorValue(s.color) : undefined) ?? SERIES_COLORS[i % SERIES_COLORS.length]
 
 // Like <Chart>: the series grow out from the centre once the slide has arrived
-const root = ref<HTMLElement>()
 const growing = ref(false)
 onSlideArrival(root, () => { growing.value = true }, () => requestAnimationFrame(() => { growing.value = false }))
 </script>

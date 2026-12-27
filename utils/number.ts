@@ -50,3 +50,7 @@ export function formatNumber(n: number, like: ParsedNumber): string {
   const sign = n < 0 && Number(fixed) !== 0 ? '-' : ''
   return `${like.prefix}${sign}${grouped}${fraction ? `.${fraction}` : ''}${like.suffix}`
 }
+
+/** Between two lists of the same length; exactly `to` at the end */
+export const between = (from: number[], to: number[], p: number) =>
+  to.map((v, i) => (p >= 1 || !Number.isFinite(from[i]) ? v : from[i] + (v - from[i]) * p))

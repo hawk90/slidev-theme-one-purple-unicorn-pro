@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { easingOf, linePath, niceScale, pointFractions, radarPoints, shortNumber, timeAtProgress, toSeries } from '../utils/chart.ts'
+import { easingOf, linePath, niceDomain, niceScale, pointFractions, radarPoints, shortNumber, timeAtProgress, toSeries } from '../utils/chart.ts'
 
 describe('chart helpers', () => {
   it('niceScale', () => {
@@ -8,6 +8,15 @@ describe('chart helpers', () => {
     assert.deepEqual(niceScale(12.8), { top: 15, step: 5 })
     assert.deepEqual(niceScale(2039), { top: 2500, step: 500 })
     assert.deepEqual(niceScale(0), { top: 1, step: 0.25 })
+  })
+  it('niceDomain: as niceScale from 0, whole steps below it with negatives', () => {
+    assert.deepEqual(niceDomain(0, 87), { bottom: 0, top: 100, step: 20 })
+    assert.deepEqual(niceDomain(-30, 87), { bottom: -50, top: 100, step: 50 })
+    assert.deepEqual(niceDomain(-12, 0), { bottom: -12.5, top: 0, step: 2.5 })
+    for (const [min, max] of [[-1, 1000], [-0.3, 0.6], [-1000, 1], [-7, 7], [-99, 101], [-1e-3, 0]]) {
+      const { bottom, top, step } = niceDomain(min, max)
+      assert.ok(bottom <= min && top >= max - 1e-9 && (top - bottom) / step < 5.5, `${min}..${max}: ${bottom}..${top} by ${step}`)
+    }
   })
   it('toSeries', () => {
     assert.deepEqual(toSeries([1, '2', 3]), [{ name: '', values: [1, 2, 3] }])

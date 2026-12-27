@@ -10,15 +10,16 @@ import { onSlideEnter } from '@slidev/client'
 import { isPrintMode } from './print-mode'
 import { PAGE_CLASS } from './slidev-dom'
 
+/** Nothing moves: an export, or reduced motion */
+export const isStill = () => isPrintMode() || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 /**
  * `reset()` puts the motion at its start when the slide is entered, `play()`
  * runs it when the slide has arrived. Outside a slide it plays on mount.
  */
 export function onSlideArrival(el: Ref<HTMLElement | null | undefined>, reset: () => void, play: () => void) {
-  const still = () => isPrintMode()
-    || window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const enter = () => {
-    if (still()) return
+    if (isStill()) return
     reset()
     // The transition classes come with the same navigation: look a frame later
     requestAnimationFrame(() => {

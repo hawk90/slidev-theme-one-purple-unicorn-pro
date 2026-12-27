@@ -405,7 +405,7 @@
       }
     },
     "Benchmark": {
-      "description": "Benchmark bars: one per result, the winner lit, each with its value and how it compares to the baseline (the first)",
+      "description": "Benchmark bars: one per result, the winner lit, each with its value and how it compares to the baseline (the first); the bars grow in once the slide has arrived",
       "props": {
         "lowerIsBetter": {
           "type": "Boolean",
@@ -498,7 +498,7 @@
         },
         "max": {
           "type": "Number",
-          "description": "The top of the axis; by default a round number above the largest value"
+          "description": "The top of the axis; by default a round number above the largest value. A value above it is marked as cut off"
         },
         "smooth": {
           "type": "Boolean",

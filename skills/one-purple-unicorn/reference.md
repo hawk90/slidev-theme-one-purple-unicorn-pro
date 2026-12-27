@@ -236,7 +236,7 @@ Before and after, side by side with an arrow between (slots before / after: code
 
 ### `<Benchmark>`
 
-Benchmark bars: one per result, the winner lit, each with its value and how it compares to the baseline (the first)
+Benchmark bars: one per result, the winner lit, each with its value and how it compares to the baseline (the first); the bars grow in once the slide has arrived
 
 | Prop | Type | Default | |
 |---|---|---|---|
@@ -277,7 +277,7 @@ A bar or line chart, drawn in SVG (no chart library): one or several series over
 |---|---|---|---|
 | `data` (required) | Array |  | Numbers (one series), or [{ name, values, color }] |
 | `labels` | Array | `[]` |  |
-| `max` | Number |  | The top of the axis; by default a round number above the largest value |
+| `max` | Number |  | The top of the axis; by default a round number above the largest value. A value above it is marked as cut off |
 | `smooth` | Boolean | `true` | Lines: a smooth curve through the points (monotone: no overshoot); false: straight segments |
 | `title` | String | `""` |  |
 | `type` | String | `"bar"` | bar (default) \| line |

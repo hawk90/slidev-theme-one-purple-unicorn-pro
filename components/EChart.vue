@@ -14,8 +14,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { easingOf, SERIES_COLORS } from '../utils/chart'
 import { durationMs } from '../utils/number'
-import { isPrintMode } from '../utils/print-mode'
-import { onSlideArrival } from '../utils/slide-motion'
+import { isStill, onSlideArrival } from '../utils/slide-motion'
 
 const props = defineProps({
   /** An ECharts option object */
@@ -59,9 +58,6 @@ async function load() {
   return echarts
 }
 
-/** Exports and reduced motion: drawn at once, never animated */
-const still = () => isPrintMode() || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
 /**
  * One chart per mount. `replay` clears it first so the entrance plays from
  * nothing (a slide arrival); otherwise a changed option animates from what
@@ -100,7 +96,7 @@ async function draw(replay = false) {
     color: p.color,
     textStyle: { color: p.text, fontFamily: p.font, textBorderWidth: 0 },
     legend: { textStyle: { color: p.text } },
-    animation: !still(),
+    animation: !isStill(),
     ...timing,
     ...option,
   }, { notMerge: replay })
@@ -108,7 +104,7 @@ async function draw(replay = false) {
 
 // Animated: empty while the slide comes in, drawn once it has arrived, again
 // on each visit (the entrance is seen). Still: drawn on mount.
-onMounted(() => { if (still()) draw() })
+onMounted(() => { if (isStill()) draw() })
 onSlideArrival(root, () => chart?.clear(), () => draw(true))
 watch(() => props.option, () => draw(), { deep: true })
 onBeforeUnmount(() => chart?.dispose())

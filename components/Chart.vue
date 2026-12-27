@@ -5,35 +5,37 @@
   <figure ref="root" class="chart" :class="{ 'chart-growing': growing }">
     <figcaption v-if="title" class="chart-title">{{ title }}</figcaption>
     <svg :viewBox="`0 0 ${W} ${H}`" class="chart-svg" role="img" :aria-label="title || 'Chart'">
-      <!-- grid and axis labels -->
+      <!-- grid and axis labels: when the axis changes, the old lines fade as
+           the new ones come in, all of them moving with the scale -->
       <g class="chart-grid">
-        <template v-for="t in ticks" :key="t">
-          <line :x1="PAD_L" :x2="W - PAD_R" :y1="y(t)" :y2="y(t)" />
-          <text :x="PAD_L - 6" :y="y(t)" dy="0.32em" text-anchor="end">{{ shortNumber(t) }}{{ t === scale.top ? unitSuffix : '' }}</text>
+        <template v-for="t in gridLines" :key="t.v">
+          <line :x1="PAD_L" :x2="W - PAD_R" :y1="y(t.v)" :y2="y(t.v)" :class="{ 'chart-zero': t.v === 0 && scale.bottom < 0 }" :opacity="t.opacity" />
+          <text :x="PAD_L - 6" :y="y(t.v)" dy="0.32em" text-anchor="end" :opacity="t.opacity">{{ shortNumber(t.v) }}{{ t.v === scale.top ? unitSuffix : '' }}</text>
         </template>
       </g>
       <g class="chart-labels">
         <text v-for="(l, i) in labels" :key="l + i" :x="cx(i)" :y="H - 6" text-anchor="middle">{{ l }}</text>
       </g>
-      <!-- bars: the series side by side in each slot. They rise out of the
-           axis (cut off below it), so their corners stay round as they grow -->
+      <!-- bars: the series side by side in each slot. They grow out of the
+           zero line (cut off on its other side), up or down, so their corners
+           stay round as they grow -->
       <template v-if="type === 'bar'">
-        <clipPath :id="clipId">
-          <rect x="0" y="0" :width="W" :height="y(0)" />
-        </clipPath>
-        <g v-for="(s, si) in series" :key="si" :clip-path="`url(#${clipId})`" :style="{ '--_c': color(s, si) }">
-          <rect
-            v-for="(v, i) in s.values"
-            :key="i"
-            class="chart-bar"
-            :x="cx(i) - slot / 2 + slot * 0.12 + si * barW"
-            :y="y(v)"
-            :width="Math.max(1, barW - 2)"
-            :height="Math.max(0, y(0) - y(v))"
-            :style="{ transitionDelay: barDelay(i) }"
-          >
-            <title>{{ s.name ? `${s.name}: ` : '' }}{{ labels[i] }} {{ v }}{{ unitSuffix }}</title>
-          </rect>
+        <clipPath :id="`${clipId}-up`"><rect x="0" y="-20" :width="W" :height="y(0) + 20" /></clipPath>
+        <clipPath :id="`${clipId}-down`"><rect x="0" :y="y(0)" :width="W" :height="H" /></clipPath>
+        <g v-for="(s, si) in series" :key="si" :style="{ '--_c': color(s, si) }">
+          <g v-for="(v, i) in s.values" :key="i" :clip-path="`url(#${clipId}-${shown[si][i] < 0 ? 'down' : 'up'})`">
+            <rect
+              class="chart-bar"
+              :class="{ 'chart-bar-down': shown[si][i] < 0 }"
+              :x="barX(si, i)"
+              :y="Math.min(y(0), py(shown[si][i]))"
+              :width="Math.max(1, barW - 2)"
+              :height="Math.abs(y(0) - py(shown[si][i]))"
+              :style="{ transitionDelay: barDelay(i) }"
+            >
+              <title>{{ s.name ? `${s.name}: ` : '' }}{{ labels[i] }} {{ v }}{{ unitSuffix }}</title>
+            </rect>
+          </g>
         </g>
       </template>
       <!-- lines -->
@@ -41,19 +43,27 @@
         <g v-for="(s, si) in series" :key="si" :style="{ '--_c': color(s, si) }">
           <path class="chart-line" :d="linePath(points[si], smooth)" pathLength="1" />
           <!-- each dot comes in as the line reaches it -->
-          <circle
-            v-for="(v, i) in s.values"
-            :key="i"
-            class="chart-dot"
-            :cx="cx(i)"
-            :cy="y(v)"
-            r="3.5"
-            :style="{ transitionDelay: dotDelay(si, i) }"
-          >
-            <title>{{ s.name ? `${s.name}: ` : '' }}{{ labels[i] }} {{ v }}{{ unitSuffix }}</title>
-          </circle>
+          <template v-for="(v, i) in s.values" :key="i">
+            <circle
+              v-if="!isCut(v)"
+              class="chart-dot"
+              :cx="cx(i)"
+              :cy="py(shown[si][i])"
+              r="3.5"
+              :style="{ transitionDelay: dotDelay(si, i) }"
+            >
+              <title>{{ s.name ? `${s.name}: ` : '' }}{{ labels[i] }} {{ v }}{{ unitSuffix }}</title>
+            </circle>
+          </template>
         </g>
       </template>
+      <!-- a value above the top of the axis (`max`): a break near the end of
+           its bar, or an arrow in place of its dot, and the value itself -->
+      <g v-for="c in cuts" :key="`${c.si}-${c.i}`" class="chart-cut" :style="{ '--_c': color(series[c.si], c.si) }">
+        <path v-if="type === 'bar'" class="chart-break" :d="`M${c.x - barW / 2 - 1},${PAD_T + 15}l${barW + 1},-6`" />
+        <path v-else class="chart-arrow" :d="`M${c.x},${PAD_T - 5}l5,8h-10z`" />
+        <text :x="c.x" :y="type === 'bar' ? PAD_T - 3 : PAD_T - 7" text-anchor="middle">{{ shortNumber(c.v) }}</text>
+      </g>
     </svg>
     <div v-if="series.length > 1 || series[0]?.name" class="chart-legend">
       <span v-for="(s, si) in series" :key="si" class="chart-key" :style="{ '--_c': color(s, si) }">{{ s.name }}</span>
@@ -62,10 +72,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { colorValue } from '../utils/colors'
-import { linePath, niceScale, pointFractions, SERIES_COLORS, shortNumber, timeAtProgress, toSeries } from '../utils/chart'
+import { growthDelay, linePath, niceDomain, pointFractions, SERIES_COLORS, shortNumber, timeAtProgress, toSeries } from '../utils/chart'
 import { onSlideArrival } from '../utils/slide-motion'
+import { useTween } from '../utils/tween'
 
 const props = defineProps({
   /** bar (default) | line */
@@ -75,7 +86,8 @@ const props = defineProps({
   labels: { type: Array as () => string[], default: () => [] },
   title: { type: String, default: '' },
   unit: { type: String, default: '' },
-  /** The top of the axis; by default a round number above the largest value */
+  /** The top of the axis; by default a round number above the largest value.
+   *  A value above it is marked as cut off */
   max: { type: Number, default: undefined },
   /** Lines: a smooth curve through the points (monotone: no overshoot); false: straight segments */
   smooth: { type: Boolean, default: true },
@@ -90,23 +102,53 @@ const PAD_B = 26
 
 const series = computed(() => toSeries(props.data))
 const count = computed(() => Math.max(props.labels.length, ...series.value.map(s => s.values.length), 1))
-const scale = computed(() => niceScale(props.max ?? Math.max(0, ...series.value.flatMap(s => s.values))))
-const ticks = computed(() => Array.from({ length: Math.round(scale.value.top / scale.value.step) + 1 }, (_, i) => i * scale.value.step))
+const all = computed(() => series.value.flatMap(s => s.values))
+const scale = computed(() => niceDomain(Math.min(0, ...all.value), props.max ?? Math.max(0, ...all.value)))
 const slot = computed(() => (W - PAD_L - PAD_R) / count.value)
 const barW = computed(() => (slot.value * 0.76) / Math.max(1, series.value.length))
 const cx = (i: number) => PAD_L + slot.value * (i + 0.5)
-const y = (v: number) => PAD_T + (1 - Math.max(0, Math.min(1, v / scale.value.top))) * (H - PAD_T - PAD_B)
+
+// What is drawn: the axis and the values, gliding to new ones when the data
+// changes (`:data="$clicks ? after : before"`)
+const root = ref<HTMLElement>()
+const { values: drawn, progress } = useTween(root, () => [scale.value.bottom, scale.value.top, ...all.value])
+const shown = computed(() => {
+  let k = 2
+  return series.value.map(s => s.values.map(() => drawn.value[k++]))
+})
+const at = (v: number, bottom: number, top: number) => PAD_T + (1 - (v - bottom) / (top - bottom)) * (H - PAD_T - PAD_B)
+const y = (v: number) => at(v, drawn.value[0], drawn.value[1])
+/** A value's place, held at the top of the axis */
+const py = (v: number) => Math.max(PAD_T, y(v))
+
+const ticksOf = (s: { bottom: number, top: number, step: number }) =>
+  Array.from({ length: Math.round((s.top - s.bottom) / s.step) + 1 }, (_, i) => (i + Math.round(s.bottom / s.step)) * s.step)
+const ticks = computed(() => ticksOf(scale.value))
+const oldTicks = ref<number[]>([])
+watch(ticks, (_, before) => { oldTicks.value = before })
+const gridLines = computed(() => {
+  const p = progress.value
+  if (p >= 1) return ticks.value.map(v => ({ v, opacity: 1 }))
+  // one still outside the axis waits until it is on it
+  const onAxis = (v: number) => y(v) >= PAD_T - 1 && y(v) <= H - PAD_B + 1
+  return [
+    ...ticks.value.map(v => ({ v, opacity: !onAxis(v) ? 0 : oldTicks.value.includes(v) ? 1 : p })),
+    ...oldTicks.value.filter(v => !ticks.value.includes(v)).map(v => ({ v, opacity: onAxis(v) ? 1 - p : 0 })),
+  ]
+})
+
+const barX = (si: number, i: number) => cx(i) - slot.value / 2 + slot.value * 0.12 + si * barW.value
+const isCut = (v: number) => v > scale.value.top
+const cuts = computed(() => series.value.flatMap((s, si) => s.values.flatMap((v, i) =>
+  isCut(v) ? [{ si, i, v, x: props.type === 'bar' ? barX(si, i) + (barW.value - 2) / 2 : cx(i) }] : [])))
 const color = (s: { color?: string }, i: number) => (s.color ? colorValue(s.color) : undefined) ?? SERIES_COLORS[i % SERIES_COLORS.length]
 const unitSuffix = computed(() => (props.unit ? ` ${props.unit}` : ''))
 
 const clipId = `chart-clip-${useId()}`
-// Bars start one after another, 60ms apart, all within the first 30% of the
-// growth however many there are
-const barDelay = (i: number) => `min(${i * 60}ms, calc(var(--motion-slow, 1.2s) * ${(0.3 * i / Math.max(1, count.value - 1)).toFixed(3)}))`
-const points = computed(() => series.value.map(s => s.values.map((v, i): [number, number] => [cx(i), y(v)])))
+const barDelay = (i: number) => growthDelay(i, count.value)
+const points = computed(() => series.value.map((s, si) => s.values.map((_, i): [number, number] => [cx(i), py(shown.value[si][i])])))
 const fractions = computed(() => points.value.map(pointFractions))
 
-const root = ref<HTMLElement>()
 const growing = ref(false)
 // The line's own duration and curve, read when it plays (theme variables)
 const lineTiming = ref({ fn: 'linear', ms: 0 })
@@ -146,6 +188,7 @@ onSlideArrival(root, () => {
 }
 
 .chart-grid line { stroke: color-mix(in srgb, var(--text-muted) 25%, transparent); stroke-width: 1; }
+.chart-grid .chart-zero { stroke: color-mix(in srgb, var(--text-muted) 80%, transparent); }
 .chart-grid text,
 .chart-labels text { fill: var(--text-secondary); font-size: 11px; }
 
@@ -156,6 +199,7 @@ onSlideArrival(root, () => {
   transition: translate var(--motion-slow, 1.2s) var(--motion-ease, ease);
 }
 .chart-growing .chart-bar { translate: 0 100%; transition: none; }
+.chart-growing .chart-bar-down { translate: 0 -100%; }
 
 .chart-line {
   fill: none;
@@ -177,6 +221,13 @@ onSlideArrival(root, () => {
   transition: opacity calc(var(--motion-base, 0.4s) * 0.5) var(--motion-ease, ease), scale var(--motion-base, 0.4s) var(--motion-ease, ease);
 }
 .chart-growing .chart-dot { opacity: 0; scale: 0; transition: none; }
+
+/* in once its bar or line is there */
+.chart-cut { transition: opacity calc(var(--motion-base, 0.4s) * 0.5) var(--motion-ease, ease) calc(var(--motion-slow, 1.2s) * 0.6); }
+.chart-growing .chart-cut { opacity: 0; transition: none; }
+.chart-cut text { fill: var(--text-primary); font-size: 10px; font-weight: 600; }
+.chart-break { fill: none; stroke: var(--slide-bg, var(--dark-bg)); stroke-width: 3; }
+.chart-arrow { fill: var(--_c); }
 
 .chart-legend {
   display: flex;

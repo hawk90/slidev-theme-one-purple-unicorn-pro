@@ -10,6 +10,19 @@ export function niceScale(max: number, ticks = 4): { top: number, step: number }
   return { top: Math.ceil(max / step) * step, step }
 }
 
+/**
+ * The axis for values from `min` to `max`, 0 always on it: as niceScale, and
+ * below 0 by whole steps when there are negative values.
+ */
+export function niceDomain(min: number, max: number, ticks = 4): { bottom: number, top: number, step: number } {
+  if (!(min < 0)) return { bottom: 0, ...niceScale(max, ticks) }
+  const up = Math.max(0, max)
+  const mag = 10 ** Math.floor(Math.log10((up - min) / ticks))
+  const steps = (v: number, s: number) => Math.max(0, Math.ceil(v / s - 1e-9))
+  const step = [1, 2, 2.5, 5, 10, 20, 50].map(m => m * mag).find(s => steps(up, s) + steps(-min, s) <= ticks + 1)!
+  return { bottom: -steps(-min, step) * step, top: steps(up, step) * step, step }
+}
+
 export interface Series { name: string, values: number[], color?: string }
 
 /** `data` as series: a list of numbers is one series, else [{ name, values, color }] */
@@ -39,6 +52,11 @@ export function shortNumber(n: number): string {
   if (abs >= 1e3) return f(n / 1e3, 'k')
   return String(Number.parseFloat(n.toFixed(2)))
 }
+
+/** Bars start one after another, 60ms apart, all within the first 30% of the
+ *  growth however many there are (a CSS transition-delay) */
+export const growthDelay = (i: number, count: number) =>
+  `min(${i * 60}ms, calc(var(--motion-slow, 1.2s) * ${(0.3 * i / Math.max(1, count - 1)).toFixed(3)}))`
 
 /** The theme's series colors, in order (CSS variables, so they follow light mode and themeConfig) */
 export const SERIES_COLORS = ['var(--primary-400)', 'var(--one-dark-cyan)', 'var(--one-dark-yellow)', 'var(--one-dark-green)', 'var(--one-dark-red)', 'var(--secondary-400)']
